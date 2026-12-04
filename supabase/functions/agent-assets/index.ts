@@ -4,6 +4,7 @@
 // verify_jwt ist aus, die Funktion prüft das Ticket selbst.
 //   {action:'list',  client_id}                                  → {files:[{name,kind,type,path,url}]}   (signierte Links, 1 h)
 //   {action:'clear', client_id}                                  → entfernt die bisherigen Board-Renderings aus brands.data.files
+//   {action:'creative', client_id, post_id, index, source_url, node}   → Figma-Rendering als fertige Gestaltung eines Beitrags (creative/…)
 //   {action:'put',   client_id, source_url, name, format, node}  → lädt ein Figma-Rendering (www.figma.com/api/mcp/asset/…) in den Speicher
 //                                                                  und hängt es als kind 'board' an brands.data.files an
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
@@ -22,6 +23,27 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const cid = Number(body.client_id);
     if (!cid) return json({ error: "client_id fehlt" }, 400);
+
+    // Fertige Gestaltung eines Beitrags (Figma-Rendering) – ohne Markenprofil, landet wie bei figma-render unter creative/
+    if (body.action === "creative") {
+      const src = String(body.source_url ?? "");
+      if (!src.startsWith("https://www.figma.com/api/mcp/asset/")) return json({ error: "Nur Figma-Renderings" }, 400);
+      const { data: cl } = await sb.from("clients").select("id").eq("id", cid).maybeSingle();
+      if (!cl) return json({ error: "Kunde nicht gefunden" }, 404);
+      const r = await fetch(src);
+      if (!r.ok) return json({ error: "Rendering nicht ladbar (" + r.status + ")" }, 400);
+      const type = (r.headers.get("content-type") || "image/png").split(";")[0];
+      const buf = new Uint8Array(await r.arrayBuffer());
+      if (buf.length > 12 * 1024 * 1024) return json({ error: "Bild zu groß" }, 400);
+      const pid = String(body.post_id ?? "x").replace(/[^0-9a-z]/gi, "");
+      const idx = String(Number(body.index) || 1).padStart(2, "0");
+      const node = String(body.node ?? "").replace(/[^0-9]+/g, "-");
+      const path = `${cid}/creative/${pid}-${idx}-${node}.${type.includes("jpeg") ? "jpg" : "png"}`;
+      const up = await sb.storage.from("brand-files").upload(path, buf, { contentType: type, upsert: true });
+      if (up.error) return json({ error: up.error.message }, 500);
+      await sb.from("events").insert({ type: "figma.render", client_id: cid, payload: { post: pid, node: body.node ?? null, by: "Figma-Agent" } });
+      return json({ ok: true, path });
+    }
     const { data: br } = await sb.from("brands").select("data").eq("client_id", cid).maybeSingle();
     if (!br) return json({ error: "Markenprofil fehlt" }, 404);
     const data = (br.data ?? {}) as Record<string, unknown>;
