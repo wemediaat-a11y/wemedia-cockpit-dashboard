@@ -8,3 +8,13 @@ Die ganze Seite ist über `middleware.js` (Vercel Routing Middleware) mit einem 
 Öffentlich bleiben nur: Terminbuchung im CRM (`?book=1`) und der Kunden-Fragebogen im Cockpit (`?onboarding=…`).
 Abmelden: `/__logout`.
 Passwort ändern: `node -e "const c=require(\"crypto\");const t=c.pbkdf2Sync(process.argv[1],\"wemedia-cockpit-v1\",100000,32,\"sha256\").toString(\"hex\");console.log(c.createHash(\"sha256\").update(t).digest(\"hex\"))" "NEUES-PASSWORT"` und den Wert bei `TOKEN_HASH` in **beiden** Repos eintragen.
+
+
+## Projekte & To-dos (internes Projektmanagement)
+Eigener Bereich im Cockpit (`projekte.js`, `projekte.css`): Aufgaben im Team zuschieben, Arbeitsschritte je Person, Kommentare, lückenloser Verlauf, Board, Projekte, Tagesreport (werktags 16:30) und WE-Update (Mittwoch 10:30).
+- Daten: Tabellen `pm_*` in Supabase (Migration `20261222000011_projekte_todos.sql`). Den Verlauf (`pm_activity`) schreibt die Datenbank per Trigger – der Browser kann ihn nicht ändern.
+- Rechte: nur Team; Kunden sehen nichts. Tagesreports sieht nur die eigene Person und der Admin.
+- Zeiten ändern: `PM_REPORT` und `PM_MEET` oben in `projekte.js`.
+
+## 3D-Grafiken
+`iso.js` zeichnet die animierten isometrischen Grafiken (wie im Kraftwerk-Portal). Einbau: `<div class="iso" data-iso="admin"></div>` und `isoMount()`. Szenen: admin, sales, smm, grafik, performance, kunde, projekte.
