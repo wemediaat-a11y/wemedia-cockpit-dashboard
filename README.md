@@ -24,3 +24,7 @@ Die Rollen-Seite (Anmeldung / Vorschau) hat dieselbe Aufteilung wie das Cockpit:
 ## Neue Version ausliefern
 
 Bei jedem Go-live zwei Stellen gleich hochzählen: `APP_V` in `index.html` und `v` in `version.json` (dazu die `?v=` an `projekte.css`, `iso.js`, `projekte.js`). Offene Tabs prüfen alle 5 Minuten `version.json` und zeigen bei einem Unterschied den Hinweis „Neue Version – jetzt neu laden“.
+
+## Kundenlogos
+
+Fertige Logo-Kacheln liegen in `logos/<kunde>.jpg` (quadratisch). Am Kunden steht im Feld `logo` der Pfad (z. B. `logos/mayduna.jpg`). Die Kunden-Box und der Kopf im Kundenprofil zeigen dieses Logo; ohne Eintrag wird das Logo aus dem Markenprofil genommen, sonst der Anfangsbuchstabe.
