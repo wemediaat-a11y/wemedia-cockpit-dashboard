@@ -495,7 +495,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=6">
+<link rel="stylesheet" href="projekte.css?v=7">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -707,8 +707,8 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=6"></script>
-<script src="projekte.js?v=6"></script>
+<script src="iso.js?v=7"></script>
+<script src="projekte.js?v=7"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -776,8 +776,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if
 load();
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const teamName=(r,f)=>{const u=(S.users||[]).find(x=>x.role===r);return u?u.name:(f||'—')};const allClients=()=>(S.clients||[]).slice();const seesFees=()=>['admin','sales'].includes(S.role);const brandLogo=cid=>{const b=S.brands[cid];if(!b||!b.files)return null;return b.files.find(f=>f.kind==='logo-png')||b.files.find(f=>f.kind==='logo-vec'&&/svg/.test(f.type))||null};const cl=id=>allClients().find(c=>c.id==id);const post=id=>S.posts.find(p=>p.id==id);
-const dDE=(iso,o={day:'numeric',month:'short'})=>new Date(iso+'T12:00').toLocaleDateString('de-AT',o);
+const teamName=(r,f)=>{const u=(S.users||[]).find(x=>x.role===r);return u?u.name:(f||'—')};const allClients=()=>(S.clients||[]).slice();const seesFees=()=>['admin','sales'].includes(S.role);const brandLogo=cid=>{const b=S.brands[cid];if(!b||!b.files)return null;const dark=f=>!/wei(ß|ss)|white|negativ|invers/i.test(f.name||''),vec=b.files.filter(f=>f.kind==='logo-vec'&&/svg/i.test((f.type||'')+(f.name||''))&&f.data),png=b.files.filter(f=>f.kind==='logo-png'&&f.data);return vec.find(dark)||png.find(dark)||vec[0]||png[0]||b.files.find(f=>f.kind==='logo-png')||null};const cl=id=>allClients().find(c=>c.id==id);const post=id=>S.posts.find(p=>p.id==id);
+const dDE=(iso,o={day:'numeric',month:'short'})=>{const x=new Date(iso+'T12:00');return isNaN(x)?'—':x.toLocaleDateString('de-AT',o)};
 function toast(m,ms=2400){const t=$('#toast');t.textContent=m;t.onclick=null;t.style.cursor='';t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),ms)}
 const stPill=s=>({konzept:'',themen:'warn',briefing:'violet',produktion:'blue',intern:'warn',freigabe:'warn',aenderung:'rose',freigegeben:'acc',geplant:'acc',live:'good'})[s]||'';
 const stName=s=>S.role==='kunde'?({freigabe:'Ihre Freigabe',aenderung:'Wird überarbeitet',freigegeben:'Freigegeben',geplant:'Freigegeben · geplant',live:'Veröffentlicht'})[s]||'In Arbeit':s==='aenderung'?'Änderung angefragt':SN[s];
@@ -881,10 +881,10 @@ function rKamp(){const ks=S.camps;const open=ks.filter(k=>['freigabe','aenderung
   $('#ka-list').innerHTML=list.map(k=>campCard(k,false)).join('')||'<div class="card" style="color:var(--faint)">Keine Kampagnen in dieser Ansicht.</div>'}
 $('#ka-filter').addEventListener('click',e=>{const b=e.target.closest('button');if(b){kaFilter=b.dataset.f;rKamp()}});
 $('#so-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){soTab=b.dataset.t;rSocial()}});
-function rClients(){const tot=S.posts.filter(p=>p.date.startsWith(PLAN_MONTHS[0].ym)).length,soll=allClients().reduce((a,c)=>a+c.soll,0);
+function rClients(){const tot=S.posts.filter(p=>String(p.date||'').startsWith(PLAN_MONTHS[0].ym)).length,soll=allClients().reduce((a,c)=>a+(+c.soll||0),0);
   $('#so-kpis').innerHTML=[['Betreute Kunden',allClients().length,'Social-Media-Retainer'],[MON0+' geplant',`${tot} / ${soll}`,'Beiträge Ist / Soll'],['In Kundenfreigabe',S.posts.filter(p=>p.status==='freigabe').length,'warten auf Rückmeldung'],['Änderungen offen',S.posts.filter(p=>p.status==='aenderung').length,'zurück an Grafik']].map(x=>`<div class="card kpi"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('');
-  $('#clients').innerHTML=allClients().map(c=>{const n=planned(c.id),pct=c.soll?Math.min(100,Math.round(n/c.soll*100)):100,fg=S.posts.filter(p=>p.client===c.id&&p.status==='freigabe').length,ae=S.posts.filter(p=>p.client===c.id&&p.status==='aenderung').length;
-    return `<div class="card cl" data-client="${c.id}"><div class="hd"><span class="co">${esc(c.name[0])}</span><div><b>${esc(c.name)}</b><span>${c.branche} · ${c.pf.join(' / ')}</span></div><span style="margin-left:auto;display:flex;gap:6px">${pkgOf(c)?`<span class="pill" style="background:var(--lav);color:var(--lav-ink)">${esc(pkgOf(c).short)}</span>`:''}${c.fromDeal&&onbOpen().includes(c)?'<span class="pill warn">Onboarding</span>':''}</span></div><div class="nums"><div><span>${MON0} geplant</span><b class="num">${c.soll?n+'/'+c.soll:'–'}</b></div><div><span>Freigabe</span><b class="num" style="color:${fg?'var(--warn)':'inherit'}">${fg}</b></div><div><span>Änderung</span><b class="num" style="color:${ae?'var(--rose)':'inherit'}">${ae}</b></div></div><div class="bar"><i class="${pct<50?'lo':pct<80?'mid':''}" style="width:${pct}%"></i></div><div class="plan"><span>Planung bis ${lastDate(c.id)} · ${esc(CONTACT[c.id]||c.contact||'')}</span><span class="go">Profil →</span></div></div>`}).join('')}
+  $('#clients').innerHTML=allClients().sort((a,b)=>String(a.name).localeCompare(String(b.name),'de')).map(c=>{const lg=brandLogo(c.id),n=planned(c.id),pct=c.soll?Math.min(100,Math.round(n/c.soll*100)):100,fg=S.posts.filter(p=>p.client===c.id&&p.status==='freigabe').length,ae=S.posts.filter(p=>p.client===c.id&&p.status==='aenderung').length;
+    return `<div class="card cl" data-client="${c.id}"><div class="hd"><span class="co glas ${lg?'logo':''}">${lg?`<img src="${esc(lg.data||'')}" alt="" loading="lazy">`:esc(String(c.name||'?').replace(/^(Das|Der|Die)\s+/i,'')[0].toUpperCase())}</span><div><b>${esc(c.name)}</b><span>${[c.branche,(c.pf||[]).join(' / ')].filter(Boolean).map(esc).join(' · ')}</span></div><span style="margin-left:auto;display:flex;gap:6px">${pkgOf(c)?`<span class="pill" style="background:var(--lav);color:var(--lav-ink)">${esc(pkgOf(c).short)}</span>`:''}${c.fromDeal&&onbOpen().includes(c)?'<span class="pill warn">Onboarding</span>':''}</span></div><div class="nums"><div><span>${MON0} geplant</span><b class="num">${c.soll?n+'/'+c.soll:'–'}</b></div><div><span>Freigabe</span><b class="num" style="color:${fg?'var(--warn)':'inherit'}">${fg}</b></div><div><span>Änderung</span><b class="num" style="color:${ae?'var(--rose)':'inherit'}">${ae}</b></div></div><div class="bar"><i class="${pct<50?'lo':pct<80?'mid':''}" style="width:${pct}%"></i></div><div class="plan"><span>Planung bis ${lastDate(c.id)} · ${esc(CONTACT[c.id]||c.contact||'')}</span><span class="go">Profil →</span></div></div>`}).join('')}
 function lastDate(cid){const d=S.posts.filter(p=>p.client==cid&&p.status!=='konzept').map(p=>p.date).sort().pop();return d?dDE(d):'—'}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-client]');if(c){planClient=profClient=+c.dataset.client;kpTab='profil';location.hash='kunde';if(location.hash==='#kunde')route()}});
 function rPlan(){const sel=$('#plan-client');sel.innerHTML=allClients().map(c=>`<option value="${c.id}" ${c.id===planClient?'selected':''}>${esc(c.name)}</option>`).join('');
@@ -1262,7 +1262,7 @@ function flowItems(){const r=S.role,out=[],nx=PLAN_MONTHS[1].ym;
     if(['admin','performance'].includes(r)){const k=S.camps.filter(x=>x.client===c.id&&x.status==='freigegeben');if(k.length)out.push([`${nm} · ${k.length} Kampagne${k.length>1?'n':''} in Meta anlegen`,'Performance · Budget vom Kunden freigegeben','performance'])}}
   return out}
 
-function shift(iso,d){const x=new Date(iso+'T12:00');x.setDate(x.getDate()+d);return x.toISOString().slice(0,10)}
+function shift(iso,d){const x=new Date(iso+'T12:00');if(isNaN(x))return '';x.setDate(x.getDate()+d);return x.toISOString().slice(0,10)}
 $('#br-gen').onclick=()=>{const p=post($('#br-post').value);if(!p)return;const b=$('#br-gen');b.disabled=true;b.textContent='Agent schreibt …';
   setTimeout(()=>{S.briefs[p.id]=briefingFor(p,$('#br-notes').value.trim());if(p.status==='konzept')p.status='briefing';save();$('#br-out').innerHTML=S.briefs[p.id];$('#br-out').style.color='';$('#br-status').textContent='Erzeugt · an Content-Team & Grafik';b.disabled=false;b.textContent='Briefing generieren';toast('Briefing gespeichert – Beitrag steht auf „Briefing“')},1400)};
 // ---------- agent suggestions ----------
@@ -1901,7 +1901,7 @@ const sk=(t,k)=>t+':'+k;
 // --- Tabellenzeilen → Cockpit-Objekte ---
 function fromRow(t,r,contracts){
   if(t==='clients'){const c={...r.data,id:r.id,name:r.name};const con=contracts&&contracts[r.id];if(con){c.fromDeal=c.fromDeal||{};if(con.value!=null)c.fromDeal.value=con.value;if(con.offer)c.fromDeal.offer=con.offer}return c}
-  if(t==='posts'){const p={...r.data,id:r.id,client:r.client_id,status:r.status};if(p._brief){S.briefs=S.briefs||{};S.briefs[r.id]=p._brief}delete p._brief;return p}
+  if(t==='posts'){const p={...r.data,id:r.id,client:r.client_id,status:r.status};if(typeof p.date!=='string')p.date='';if(!Array.isArray(p.comments))p.comments=[];if(p._brief){S.briefs=S.briefs||{};S.briefs[r.id]=p._brief}delete p._brief;return p}
   if(t==='campaigns')return {...r.data,id:r.id,client:r.client_id,status:r.status};
   if(t==='suggestions'||t==='tasks')return {...r.data,id:r.id};
   if(t==='brands'){const d=r.data||{};(d.files||[]).forEach(f=>{if(f.path&&DB.urls[f.path])f.data=DB.urls[f.path]});return d}
@@ -2097,7 +2097,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-23-6';
+const APP_V='2026-12-23-7';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
