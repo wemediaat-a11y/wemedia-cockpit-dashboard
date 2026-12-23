@@ -223,6 +223,15 @@ function pmRow(t, o) {
   return `<div class="pm-row ${done ? 'done' : ''}" data-pmopen="${t.id}"><button class="pm-check ${done ? 'on' : ''}" data-pmdone="${t.id}" title="${done ? 'Wieder öffnen' : 'Als erledigt abhaken'}"></button><div class="mid"><div class="t">${esc(t.title)}</div>${meta ? `<div class="s">${meta}</div>` : ''}</div>${!done && (t.prio === 'dringend' || t.prio === 'hoch') ? `<span class="pill ${t.prio === 'dringend' ? 'rose' : 'warn'}">${PM_PN[t.prio]}</span>` : ''}${pmDue(t)}${o.who === false ? '' : pmAv(t.assignee)}</div>`;
 }
 const pmGroup = (title, list, o, empty) => (list.length || empty ? `<div class="section-title">${title}${list.length ? ' · ' + list.length : ''}</div><div class="pm-list">${list.map((t) => pmRow(t, o)).join('') || `<div class="pm-empty">${empty}</div>`}</div>` : '');
+// Aus Social Media: was für die eigene Rolle gerade ansteht. Wird live aus den Beiträgen gelesen –
+// nichts doppelt zu pflegen; der Eintrag verschwindet, sobald die Beiträge weitergegeben sind.
+function pmSocial() {
+  const role = S.role, ps = S.posts || [];
+  const by = (list) => { const m = new Map(); list.forEach((p) => { const c = cl(p.client); if (!c) return; const g = m.get(c.id) || { c, ps: [] }; g.ps.push(p); m.set(c.id, g); }); return [...m.values()]; };
+  if (role === 'grafik') return by(ps.filter((p) => ['briefing', 'produktion'].includes(p.status))).map((g) => { const due = g.ps.map((p) => shift(p.date, -6)).sort()[0], kor = g.ps.filter((p) => p.korrektur).length; return { c: g.c, n: g.ps.length, due, late: due < pmToday(), text: `${g.ps.length} ${g.ps.length === 1 ? 'Beitrag' : 'Beiträge'} gestalten`, sub: `erste Abgabe ${dDE(due)}${kor ? ` · ${kor} mit Korrektur` : ''}`, go: 'grafik', btn: 'Zur Queue' }; }).sort((a, b) => a.due.localeCompare(b.due));
+  if (role === 'smm') return by(ps.filter((p) => p.status === 'intern')).map((g) => { const due = g.ps.map((p) => shift(p.date, -3)).sort()[0]; return { c: g.c, n: g.ps.length, due, late: due < pmToday(), text: `${g.ps.length} ${g.ps.length === 1 ? 'Beitrag' : 'Beiträge'} intern prüfen`, sub: `Kundenfreigabe bis ${dDE(due)}`, go: 'plan:' + g.c.id, btn: 'Zum Kunden' }; }).sort((a, b) => a.due.localeCompare(b.due));
+  return [];
+}
 function pmVMine() {
   const meId = pmMe(), td = pmToday(), wk = pmAdd(td, 7), mine = PM.tasks.filter((t) => t.assignee === meId && pmOpen(t)).sort(pmSort);
   const g = { late: [], today: [], week: [], later: [] }; mine.forEach((t) => (!t.due ? g.later : t.due < td ? g.late : t.due === td ? g.today : t.due <= wk ? g.week : g.later).push(t));
@@ -230,10 +239,12 @@ function pmVMine() {
   const free = PM.tasks.filter((t) => !t.assignee && pmOpen(t)).sort(pmSort);
   const doneT = PM.tasks.filter((t) => !pmOpen(t) && t.done_by === meId && pmDay(t.done_at) === td);
   const mySteps = PM.steps.filter((s) => s.assignee === meId && !s.done).map((s) => ({ s, t: pmTask(s.task_id) })).filter((x) => x.t && pmOpen(x.t) && x.t.assignee !== meId);
+  const soc = pmSocial();
   const q = PM.qa, load = pmTeam().map((u) => ({ u, n: PM.tasks.filter((t) => t.assignee === u.uid && pmOpen(t)).length })), mx = Math.max(1, ...load.map((x) => x.n));
   return `<div class="grid g-12"><div class="c-8">
     <form class="pm-quick" data-pmform="quick"><input class="t" id="pm-q-title" placeholder="Neue Aufgabe … mit Enter anlegen" value="${esc(q.title)}" autocomplete="off">${pmWho(q.who || meId, 'pm-q-who')}<input type="date" id="pm-q-due" value="${esc(q.due)}" title="Fällig am">${pmClients().length ? pmCliSel(q.kunde, 'pm-q-kunde') : ''}${pmProjSel(q.proj, 'pm-q-proj')}<button class="btn primary" type="submit">Anlegen</button></form>
-    ${mine.length ? '' : '<div class="pm-list"><div class="pm-empty">Du hast gerade keine offenen To-dos. Oben kannst du eine Aufgabe anlegen – für dich oder für jemanden im Team.</div></div>'}
+    ${soc.length ? `<div class="section-title">Aus Social Media · ${soc.reduce((a, x) => a + x.n, 0)}</div><div class="pm-list">${soc.map((x) => `<div class="pm-row soc" data-go="${x.go}"><span class="pm-socic">✦</span><div class="mid"><div class="t">${esc(x.text)}</div><div class="s"><span class="pm-cli">${esc(x.c.name)}</span> · ${x.sub}</div></div><span class="pill ${x.late ? 'rose' : ''}">${x.late ? 'überfällig' : esc(x.btn) + ' →'}</span></div>`).join('')}</div>` : ''}
+    ${mine.length || soc.length ? '' : '<div class="pm-list"><div class="pm-empty">Du hast gerade keine offenen To-dos. Oben kannst du eine Aufgabe anlegen – für dich oder für jemanden im Team.</div></div>'}
     ${pmGroup('Überfällig', g.late, { from: 1, who: false })}${pmGroup('Heute', g.today, { from: 1, who: false })}${pmGroup('Diese Woche', g.week, { from: 1, who: false })}${pmGroup(g.late.length + g.today.length + g.week.length ? 'Später · ohne Termin' : 'Offen', g.later, { from: 1, who: false })}
     ${mySteps.length ? `<div class="section-title">Meine Arbeitsschritte in Aufgaben anderer · ${mySteps.length}</div><div class="pm-list">${mySteps.map((x) => pmRow(x.t, { step: x.s.title })).join('')}</div>` : ''}
     ${pmGroup('Von mir vergeben · wartet auf andere', deleg, {})}${pmGroup('Noch niemandem zugewiesen', free, {})}${pmGroup('Heute erledigt', doneT, { who: false })}

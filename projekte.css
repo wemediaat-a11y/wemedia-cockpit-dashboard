@@ -179,3 +179,11 @@ textarea.pm-in{height:auto;min-height:92px;padding:10px 14px;resize:vertical;wid
 /* Hinweis: neue Version */
 #v-bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:14px;background:#141416;color:#fff;padding:10px 12px 10px 20px;border-radius:99px;box-shadow:0 14px 40px #0006;font-size:14px;max-width:calc(100vw - 24px)}
 #v-bar .btn{height:36px;white-space:nowrap}
+
+/* Einträge aus Social Media + H1/Subline */
+.pm-socic{width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent,#141416);display:grid;place-items:center;font-size:12px;flex:none}
+.ag-item .r1.ag-h1{margin-top:8px;flex-wrap:nowrap}.ag-item .r1.ag-h1 input{flex:1;min-width:0}
+@media(max-width:620px){.ag-item .r1.ag-h1{flex-wrap:wrap}}
+/* Erinnerung darf die Knöpfe im geöffneten Seitenfenster nicht verdecken */
+body:has(#drawer.open) .pm-nudge{right:auto;left:292px}
+@media(max-width:900px){body:has(#drawer.open) .pm-nudge{left:12px;right:12px;bottom:92px}}
