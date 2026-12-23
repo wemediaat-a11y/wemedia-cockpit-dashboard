@@ -27,8 +27,11 @@
 
 /* ---------- Bereich Projekte & To-dos ---------- */
 .pm-hero{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);padding:30px 36px;gap:10px}
-.pm-hero .iso{height:236px;margin:-26px -24px -30px 0}
-@media(max-width:900px){.pm-hero{grid-template-columns:minmax(0,1fr);padding:26px}.pm-hero .iso{height:190px;margin:-10px -10px -26px}}
+.hero .iso svg{position:absolute;inset:0}
+.hero .iso{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20%);mask-image:linear-gradient(90deg,transparent 0,#000 20%)}
+@media(max-width:900px){.hero .iso{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%);mask-image:linear-gradient(180deg,transparent 0,#000 18%)}}
+.pm-hero .iso{align-self:stretch;height:auto;min-height:236px;margin:-30px -36px -30px 0}
+@media(max-width:900px){.pm-hero{grid-template-columns:minmax(0,1fr);padding:26px}.pm-hero .iso{align-self:auto;height:200px;min-height:0;margin:-6px -26px -26px}}
 .pm-kpis .kpi{cursor:pointer;transition:transform .15s var(--ease)}.pm-kpis .kpi:hover{transform:translateY(-2px)}
 .pm-kpis .kpi .v{font-size:26px;margin-top:2px}.pm-kpis .kpi .k{color:var(--muted);font-size:12.5px}
 .pm-kpis .kpi.hot{background:var(--accent)}.pm-kpis .kpi.hot .k,.pm-kpis .kpi.hot .d{color:#141416b3}
@@ -148,8 +151,8 @@ textarea.pm-in{height:auto;min-height:92px;padding:10px 14px;resize:vertical;wid
 .lg-hero .login-h{font-size:clamp(30px,3.4vw,48px);margin:0 0 12px}
 .lg-hero .login-h span{color:#ffffff80}
 .login-box .lg-hero p{color:#ffffffbf;margin:0;max-width:52ch;font-size:15.5px}
-.lg-hero .iso{height:290px;margin:-34px -30px -34px 0}
-@media(max-width:900px){.lg-hero{grid-template-columns:minmax(0,1fr);padding:26px;min-height:0}.lg-hero .iso{height:210px;margin:-6px -10px -26px}}
+.lg-hero .iso{align-self:stretch;height:auto;min-height:290px;margin:-34px -38px -34px 0}
+@media(max-width:900px){.lg-hero{grid-template-columns:minmax(0,1fr);padding:26px;min-height:0}.lg-hero .iso{align-self:auto;height:210px;min-height:0;margin:-6px -26px -26px}}
 #lg-title{margin:22px 0 12px}
 .login-box .demo{color:var(--faint);margin:28px 0 0}
 .lg-main .modebar span{color:var(--muted)}.lg-main .modebar .btn{background:var(--card);color:var(--ink);border:0}.lg-main .modebar .btn:hover{background:var(--card-2)}
