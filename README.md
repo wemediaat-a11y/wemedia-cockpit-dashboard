@@ -20,3 +20,7 @@ Eigener Bereich im Cockpit (`projekte.js`, `projekte.css`): Aufgaben im Team zus
 `iso.js` zeichnet die animierten isometrischen Grafiken im eigenen Wemedia-Look (Blöcke mit runden Kanten aus getöntem Glas). Einbau: `<div class="iso" data-iso="admin"></div>` und `isoMount()`. Szenen: admin, sales, smm, grafik, performance, kunde, projekte, cockpit (Gesamtübersicht im Banner der Rollen-Seite).
 
 Die Rollen-Seite (Anmeldung / Vorschau) hat dieselbe Aufteilung wie das Cockpit: Sidebar mit den Bereichen, Banner mit Headline, darunter die Kacheln.
+
+## Neue Version ausliefern
+
+Bei jedem Go-live zwei Stellen gleich hochzählen: `APP_V` in `index.html` und `v` in `version.json` (dazu die `?v=` an `projekte.css`, `iso.js`, `projekte.js`). Offene Tabs prüfen alle 5 Minuten `version.json` und zeigen bei einem Unterschied den Hinweis „Neue Version – jetzt neu laden“.
