@@ -4,7 +4,7 @@
 // Mit ?demo=1 liegt alles wie der Rest der Demo im Browser.
 const PM = { ready: false, loading: false, err: null, tab: 'meine', cur: null, chan: null, tick: 0,
   projects: [], tasks: [], steps: [], comments: [], activity: [], reports: [], topics: [], meetings: [],
-  f: { who: 'alle', proj: 'alle', act: 'alle' }, qa: { title: '', who: null, due: '', proj: '' }, tmp: { step: '', cmt: '', topic: '' },
+  f: { who: 'alle', proj: 'alle', kunde: 'alle', act: 'alle' }, qa: { title: '', who: null, due: '', proj: '', kunde: '' }, tmp: { step: '', cmt: '', topic: '' },
   draft: null, repDay: null, notes: {} };
 const PM_T = { projects: 'pm_projects', tasks: 'pm_tasks', steps: 'pm_steps', comments: 'pm_comments', activity: 'pm_activity', reports: 'pm_reports', topics: 'pm_topics', meetings: 'pm_meetings' };
 const PM_STATUS = [['offen', 'Offen'], ['arbeit', 'In Arbeit'], ['pruefung', 'Prüfung'], ['erledigt', 'Erledigt']];
@@ -46,6 +46,12 @@ const pmSort = (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || pmP
 const pmMyReport = (day, uid) => PM.reports.find((r) => r.user_id === (uid || pmMe()) && r.day === day);
 const pmMeetDay = () => { const td = pmToday(), d = pmDow(td); return pmAdd(td, (PM_MEET.dow - d + 7) % 7); };
 const pmWho = (sel, id, none) => `<select id="${id}" ${id.startsWith('pm-q') ? '' : 'class="pm-in"'}>${none ? `<option value="">${none}</option>` : ''}${pmTeam().map((u) => `<option value="${esc(u.uid)}" ${u.uid === sel ? 'selected' : ''}>${esc(u.first)}${u.uid === pmMe() ? ' (ich)' : ''}</option>`).join('')}</select>`;
+// Kunde einer Aufgabe: eigener Kunde, sonst der Kunde des Projekts
+const pmClients = () => allClients().sort((a, b) => String(a.name).localeCompare(String(b.name), 'de'));
+const pmCliId = (t) => (t && (t.client_id || (pmProj(t.project_id) || {}).client_id)) || null;
+const pmCli = (t) => { const id = pmCliId(t); return id ? cl(id) || null : null; };
+const pmCliSel = (sel, id, none) => `<select id="${id}" ${id.startsWith('pm-q') ? '' : 'class="pm-in"'} title="Kunde"><option value="">${none || 'Ohne Kunde'}</option>${pmClients().map((c) => `<option value="${c.id}" ${c.id == sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>`;
+const pmItCliId = (it) => ('client_id' in it ? it.client_id : pmCliId(pmTask(it.task_id))) || null;
 const pmProjSel = (sel, id) => `<select id="${id}" ${id.startsWith('pm-q') ? '' : 'class="pm-in"'}><option value="">Ohne Projekt</option>${PM.projects.filter((p) => p.status !== 'fertig' || p.id == sel).map((p) => `<option value="${p.id}" ${p.id == sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>`;
 function pmDue(t) { if (!t.due) return ''; const td = pmToday(), o = pmOpen(t); const c = o && t.due < td ? 'late' : o && t.due === td ? 'today' : ''; return `<span class="pm-due ${c}">${c === 'late' ? 'überfällig · ' : ''}${t.due === td ? 'heute' : t.due === pmAdd(td, 1) ? 'morgen' : dDE(t.due)}</span>`; }
 
@@ -92,7 +98,7 @@ function pmLog(task_id, kind, title, data) { PM.activity.push({ id: uid(), task_
 async function pmIns(k, row) {
   if (pmLive()) { const { data, error } = await sb.from(PM_T[k]).insert(row).select().single(); if (error) return pmFail(error); return pmPut(k, data); }
   const now = new Date().toISOString(), meId = pmMe(); let r;
-  if (k === 'tasks') { r = Object.assign({ id: uid(), project_id: null, note: '', status: 'offen', prio: 'normal', assignee: null, due: null, est_min: null }, row, { created_by: meId, created_at: now, updated_at: now }); r.done_at = r.status === 'erledigt' ? now : null; r.done_by = r.done_at ? meId : null; pmLog(r.id, 'erstellt', r.title, { an: r.assignee, faellig: r.due }); }
+  if (k === 'tasks') { r = Object.assign({ id: uid(), project_id: null, client_id: null, note: '', status: 'offen', prio: 'normal', assignee: null, due: null, est_min: null }, row, { created_by: meId, created_at: now, updated_at: now }); r.done_at = r.status === 'erledigt' ? now : null; r.done_by = r.done_at ? meId : null; pmLog(r.id, 'erstellt', r.title, { an: r.assignee, faellig: r.due }); }
   else if (k === 'steps') { r = Object.assign({ id: uid(), assignee: null, done: false, done_by: null, done_at: null, pos: 0 }, row, { created_by: meId, created_at: now }); pmLog(r.task_id, 'schritt_neu', (pmTask(r.task_id) || {}).title, { schritt: r.title, an: r.assignee }); }
   else if (k === 'comments') { r = Object.assign({ id: uid() }, row, { author: meId, created_at: now }); pmLog(r.task_id, 'kommentar', (pmTask(r.task_id) || {}).title, { text: String(r.body).slice(0, 160) }); }
   else if (k === 'projects') r = Object.assign({ id: uid(), note: '', client_id: null, status: 'aktiv', lead: null, due: null }, row, { created_by: meId, created_at: now, updated_at: now });
@@ -111,6 +117,7 @@ async function pmUpd(k, id, patch) {
     if ((cur.due || null) !== (old.due || null)) pmLog(id, 'faellig', cur.title, { von: old.due, zu: cur.due });
     if (cur.title !== old.title) pmLog(id, 'umbenannt', cur.title, { von: old.title });
     if ((cur.project_id || null) != (old.project_id || null)) pmLog(id, 'projekt', cur.title, { von: old.project_id, zu: cur.project_id });
+    if ((cur.client_id || null) != (old.client_id || null)) pmLog(id, 'kunde', cur.title, { von: old.client_id, zu: cur.client_id, name: cur.client_id ? (cl(cur.client_id) || {}).name : null });
     if (cur.prio !== old.prio) pmLog(id, 'prio', cur.title, { von: old.prio, zu: cur.prio });
     if (cur.note !== old.note) pmLog(id, 'beschreibung', cur.title); }
   if (k === 'steps') { const t = (pmTask(cur.task_id) || {}).title;
@@ -130,7 +137,7 @@ async function pmDel(k, id) {
   return true;
 }
 async function pmSaveReport(day, items, note) {
-  items = items.filter((x) => String(x.text || '').trim()).map((x) => ({ text: String(x.text).trim().slice(0, 300), min: +x.min || 0, task_id: x.task_id || null }));
+  items = items.filter((x) => String(x.text || '').trim()).map((x) => ({ text: String(x.text).trim().slice(0, 300), min: +x.min || 0, task_id: x.task_id || null, client_id: pmItCliId(x) }));
   if (pmLive()) { const { data, error } = await sb.from('pm_reports').upsert({ user_id: pmMe(), day, items, note: note || '' }, { onConflict: 'user_id,day' }).select().single(); if (error) return pmFail(error); return pmPut('reports', data); }
   const now = new Date().toISOString(); let r = pmMyReport(day); const tot = items.reduce((a, x) => a + x.min, 0);
   if (r) Object.assign(r, { items, note: note || '', total_min: tot, updated_at: now }); else { r = { id: uid(), user_id: pmMe(), day, items, note: note || '', total_min: tot, created_at: now, updated_at: now }; PM.reports.push(r); pmLog(null, 'tagesreport', '', { tag: day }); }
@@ -150,7 +157,7 @@ function pmSuggest(day) {
     const o = map.get(a.task_id) || { id: a.task_id, title: a.title, done: false, steps: [], touched: false }, d = a.data || {};
     if (a.kind === 'status') { o.done = d.zu === 'erledigt'; o.touched = true; }
     else if (a.kind === 'schritt_erledigt') o.steps.push(d.schritt);
-    else if (!['erstellt', 'zugewiesen', 'faellig', 'prio', 'projekt', 'umbenannt', 'schritt_zugewiesen'].includes(a.kind)) o.touched = true;
+    else if (!['erstellt', 'zugewiesen', 'faellig', 'prio', 'projekt', 'kunde', 'umbenannt', 'schritt_zugewiesen'].includes(a.kind)) o.touched = true;
     if (o.done || o.steps.length || o.touched) map.set(a.task_id, o);
   });
   return [...map.values()].map((o) => { const t = pmTask(o.id), title = t ? t.title : o.title; return { task_id: o.id, text: o.done ? `${title} – erledigt` : o.steps.length ? `${title}: ${[...new Set(o.steps)].join(', ')}` : `${title} – weitergearbeitet`, min: o.done && t && t.est_min ? Math.min(480, t.est_min) : 30 }; });
@@ -212,7 +219,7 @@ function pmBody() {
 // ---------- Ansichten ----------
 function pmRow(t, o) {
   o = o || {}; const st = pmStepsOf(t.id), dn = st.filter((s) => s.done).length, nc = pmCmtsOf(t.id).length, p = pmProj(t.project_id), done = !pmOpen(t);
-  const meta = [p ? `<span class="pm-proj">${esc(p.name)}</span>` : '', !done && t.status !== 'offen' ? PM_SN[t.status] : '', st.length ? `${dn}/${st.length} Schritte` : '', nc ? `${nc} ${nc === 1 ? 'Kommentar' : 'Kommentare'}` : '', o.from && t.created_by !== t.assignee ? 'von ' + esc(pmName(t.created_by)) : '', o.step ? 'Dein Schritt: ' + esc(o.step) : ''].filter(Boolean).join(' · ');
+  const k = pmCli(t), meta = [k ? `<span class="pm-cli">${esc(k.name)}</span>` : '', p ? `<span class="pm-proj">${esc(p.name)}</span>` : '', !done && t.status !== 'offen' ? PM_SN[t.status] : '', st.length ? `${dn}/${st.length} Schritte` : '', nc ? `${nc} ${nc === 1 ? 'Kommentar' : 'Kommentare'}` : '', o.from && t.created_by !== t.assignee ? 'von ' + esc(pmName(t.created_by)) : '', o.step ? 'Dein Schritt: ' + esc(o.step) : ''].filter(Boolean).join(' · ');
   return `<div class="pm-row ${done ? 'done' : ''}" data-pmopen="${t.id}"><button class="pm-check ${done ? 'on' : ''}" data-pmdone="${t.id}" title="${done ? 'Wieder öffnen' : 'Als erledigt abhaken'}"></button><div class="mid"><div class="t">${esc(t.title)}</div>${meta ? `<div class="s">${meta}</div>` : ''}</div>${!done && (t.prio === 'dringend' || t.prio === 'hoch') ? `<span class="pill ${t.prio === 'dringend' ? 'rose' : 'warn'}">${PM_PN[t.prio]}</span>` : ''}${pmDue(t)}${o.who === false ? '' : pmAv(t.assignee)}</div>`;
 }
 const pmGroup = (title, list, o, empty) => (list.length || empty ? `<div class="section-title">${title}${list.length ? ' · ' + list.length : ''}</div><div class="pm-list">${list.map((t) => pmRow(t, o)).join('') || `<div class="pm-empty">${empty}</div>`}</div>` : '');
@@ -225,7 +232,7 @@ function pmVMine() {
   const mySteps = PM.steps.filter((s) => s.assignee === meId && !s.done).map((s) => ({ s, t: pmTask(s.task_id) })).filter((x) => x.t && pmOpen(x.t) && x.t.assignee !== meId);
   const q = PM.qa, load = pmTeam().map((u) => ({ u, n: PM.tasks.filter((t) => t.assignee === u.uid && pmOpen(t)).length })), mx = Math.max(1, ...load.map((x) => x.n));
   return `<div class="grid g-12"><div class="c-8">
-    <form class="pm-quick" data-pmform="quick"><input class="t" id="pm-q-title" placeholder="Neue Aufgabe … mit Enter anlegen" value="${esc(q.title)}" autocomplete="off">${pmWho(q.who || meId, 'pm-q-who')}<input type="date" id="pm-q-due" value="${esc(q.due)}" title="Fällig am">${pmProjSel(q.proj, 'pm-q-proj')}<button class="btn primary" type="submit">Anlegen</button></form>
+    <form class="pm-quick" data-pmform="quick"><input class="t" id="pm-q-title" placeholder="Neue Aufgabe … mit Enter anlegen" value="${esc(q.title)}" autocomplete="off">${pmWho(q.who || meId, 'pm-q-who')}<input type="date" id="pm-q-due" value="${esc(q.due)}" title="Fällig am">${pmClients().length ? pmCliSel(q.kunde, 'pm-q-kunde') : ''}${pmProjSel(q.proj, 'pm-q-proj')}<button class="btn primary" type="submit">Anlegen</button></form>
     ${mine.length ? '' : '<div class="pm-list"><div class="pm-empty">Du hast gerade keine offenen To-dos. Oben kannst du eine Aufgabe anlegen – für dich oder für jemanden im Team.</div></div>'}
     ${pmGroup('Überfällig', g.late, { from: 1, who: false })}${pmGroup('Heute', g.today, { from: 1, who: false })}${pmGroup('Diese Woche', g.week, { from: 1, who: false })}${pmGroup(g.late.length + g.today.length + g.week.length ? 'Später · ohne Termin' : 'Offen', g.later, { from: 1, who: false })}
     ${mySteps.length ? `<div class="section-title">Meine Arbeitsschritte in Aufgaben anderer · ${mySteps.length}</div><div class="pm-list">${mySteps.map((x) => pmRow(x.t, { step: x.s.title })).join('')}</div>` : ''}
@@ -236,13 +243,14 @@ function pmVMine() {
   </div></div>`;
 }
 function pmCard(t) {
-  const st = pmStepsOf(t.id), dn = st.filter((s) => s.done).length, p = pmProj(t.project_id), nc = pmCmtsOf(t.id).length;
-  return `<div class="pm-card" draggable="true" data-pmdrag="${t.id}" data-pmopen="${t.id}"><div class="t">${esc(t.title)}</div>${st.length ? `<div class="bar"><i style="width:${Math.round((dn / st.length) * 100)}%"></i></div>` : ''}<div class="m">${p ? `<span class="pill">${esc(p.name)}</span>` : ''}${pmOpen(t) && (t.prio === 'dringend' || t.prio === 'hoch') ? `<span class="pill ${t.prio === 'dringend' ? 'rose' : 'warn'}">${PM_PN[t.prio]}</span>` : ''}${pmDue(t)}${st.length ? `<span>${dn}/${st.length}</span>` : ''}${nc ? `<span>💬 ${nc}</span>` : ''}${pmAv(t.assignee)}</div></div>`;
+  const st = pmStepsOf(t.id), dn = st.filter((s) => s.done).length, p = pmProj(t.project_id), nc = pmCmtsOf(t.id).length, k = pmCli(t);
+  return `<div class="pm-card" draggable="true" data-pmdrag="${t.id}" data-pmopen="${t.id}"><div class="t">${esc(t.title)}</div>${st.length ? `<div class="bar"><i style="width:${Math.round((dn / st.length) * 100)}%"></i></div>` : ''}<div class="m">${k ? `<span class="pill pm-clip">${esc(k.name)}</span>` : ''}${p ? `<span class="pill">${esc(p.name)}</span>` : ''}${pmOpen(t) && (t.prio === 'dringend' || t.prio === 'hoch') ? `<span class="pill ${t.prio === 'dringend' ? 'rose' : 'warn'}">${PM_PN[t.prio]}</span>` : ''}${pmDue(t)}${st.length ? `<span>${dn}/${st.length}</span>` : ''}${nc ? `<span>💬 ${nc}</span>` : ''}${pmAv(t.assignee)}</div></div>`;
 }
 function pmVBoard() {
   const f = PM.f, d14 = pmAdd(pmToday(), -14);
-  const list = PM.tasks.filter((t) => (f.who === 'alle' || (f.who === 'none' ? !t.assignee : t.assignee === f.who)) && (f.proj === 'alle' || (f.proj === 'none' ? !t.project_id : t.project_id == f.proj)) && (pmOpen(t) || pmDay(t.done_at) >= d14));
+  const list = PM.tasks.filter((t) => (f.who === 'alle' || (f.who === 'none' ? !t.assignee : t.assignee === f.who)) && (f.proj === 'alle' || (f.proj === 'none' ? !t.project_id : t.project_id == f.proj)) && (f.kunde === 'alle' || (f.kunde === 'none' ? !pmCliId(t) : pmCliId(t) == f.kunde)) && (pmOpen(t) || pmDay(t.done_at) >= d14));
   return `<div class="pm-filter"><select class="sel" id="pm-f-who"><option value="alle">Alle Personen</option>${pmTeam().map((u) => `<option value="${esc(u.uid)}" ${f.who === u.uid ? 'selected' : ''}>${esc(u.first)}</option>`).join('')}<option value="none" ${f.who === 'none' ? 'selected' : ''}>Nicht zugewiesen</option></select>
+    ${pmClients().length ? `<select class="sel" id="pm-f-kunde"><option value="alle">Alle Kunden</option>${pmClients().map((c) => `<option value="${c.id}" ${f.kunde == c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="none" ${f.kunde === 'none' ? 'selected' : ''}>Ohne Kunde</option></select>` : ''}
     <select class="sel" id="pm-f-proj"><option value="alle">Alle Projekte</option>${PM.projects.map((p) => `<option value="${p.id}" ${f.proj == p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}<option value="none" ${f.proj === 'none' ? 'selected' : ''}>Ohne Projekt</option></select>
     <span class="pm-note">Karte ziehen oder antippen, um den Status zu ändern. Erledigtes bleibt 14 Tage sichtbar.</span></div>
     <div class="board pm-board">${PM_STATUS.map(([s, n]) => { const col = list.filter((t) => t.status === s).sort(s === 'erledigt' ? (a, b) => String(b.done_at).localeCompare(String(a.done_at)) : pmSort); return `<div class="col" data-pmcol="${s}"><div class="col-head">${n}<span class="cnt">${col.length}</span></div>${col.map(pmCard).join('') || '<div class="pm-empty" style="padding:8px">–</div>'}</div>`; }).join('')}</div>`;
@@ -259,19 +267,21 @@ function pmVProj() {
 }
 function pmVReport() {
   const td = pmToday(), meId = pmMe(), day = PM.repDay || td; if (!PM.draft || PM.draft.day !== day || PM.draft.uid !== meId) PM.draft = pmDraft(day);
-  const D = PM.draft, ex = pmMyReport(day), tot = D.items.reduce((a, x) => a + (+x.min || 0), 0), adm = pmAdmin();
+  const D = PM.draft, ex = pmMyReport(day), tot = D.items.reduce((a, x) => a + (+x.min || 0), 0), adm = pmAdmin(), cls = pmClients();
+  const byC = new Map(); D.items.filter((x) => String(x.text || '').trim()).forEach((x) => { const id = pmItCliId(x) || 0; byC.set(id, (byC.get(id) || 0) + (+x.min || 0)); });
+  const byCli = [...byC.entries()].some(([id]) => id) ? [...byC.entries()].sort((a, b) => b[1] - a[1]).map(([id, m]) => `<span><b>${id ? esc((cl(id) || {}).name || 'Kunde') : 'Ohne Kunde'}</b> ${pmDur(m)}</span>`).join('') : '';
   const days = [...Array(7)].map((_, i) => pmAdd(td, -i)).filter((d) => d === td || (pmDow(d) >= 1 && pmDow(d) <= 5) || pmMyReport(d));
   const have = new Set(D.items.map((x) => x.task_id).filter(Boolean)), chips = PM.tasks.filter((t) => t.assignee === meId && !have.has(t.id) && (t.status === 'arbeit' || t.status === 'pruefung' || (!pmOpen(t) && pmDay(t.done_at) === day))).slice(0, 8);
   const mon = pmAdd(day, -((pmDow(day) + 6) % 7)), week = [0, 1, 2, 3, 4].map((i) => pmAdd(mon, i)), team = pmTeam();
   const rows = adm ? team : team.filter((u) => u.uid === meId);
   return `<div class="pm-days">${days.map((d) => `<button data-pma="rep-day" data-day="${d}" class="${d === day ? 'active' : ''}">${d === td ? 'Heute' : pmShort(d)}${pmMyReport(d) ? ' <span class="ok">✓</span>' : ''}</button>`).join('')}</div>
   <div class="grid g-12"><div class="c-7"><div class="card"><div class="card-head"><div><h2>Tagesreport · ${pmLong(day)}</h2><div class="sub">${ex ? `Abgegeben ${pmWhen(ex.updated_at || ex.created_at)} – du kannst ihn jederzeit ergänzen.` : D.auto ? `Noch nicht abgegeben – ${D.auto} ${D.auto === 1 ? 'Zeile ist' : 'Zeilen sind'} aus deinem Verlauf vorbereitet. Zeiten prüfen, abgeben.` : 'Noch nicht abgegeben – was hast du heute erledigt und wie lange hat es ungefähr gedauert?'}</div></div><span class="pill ${ex ? 'good' : 'warn'}">${ex ? 'Abgegeben' : 'Offen'}</span></div>
-    ${D.items.map((it, i) => `<div class="pm-rep"><input class="pm-in" id="pm-r-t${i}" data-pmrep="text" data-i="${i}" value="${esc(it.text)}" placeholder="Was hast du gemacht?"><select class="pm-in" id="pm-r-m${i}" data-pmrep="min" data-i="${i}">${[...new Set(PM_MIN.concat(+it.min || 30))].sort((a, b) => a - b).map((m) => `<option value="${m}" ${m === (+it.min || 30) ? 'selected' : ''}>${pmDur(m)}</option>`).join('')}</select><button class="pm-x" data-pma="rep-del" data-i="${i}" title="Zeile entfernen" type="button">×</button></div>`).join('')}
+    ${D.items.map((it, i) => `<div class="pm-rep"><input class="pm-in" id="pm-r-t${i}" data-pmrep="text" data-i="${i}" value="${esc(it.text)}" placeholder="Was hast du gemacht?">${cls.length ? `<select class="pm-in k" id="pm-r-k${i}" data-pmrep="kunde" data-i="${i}" title="Kunde"><option value="">Ohne Kunde</option>${cls.map((c) => `<option value="${c.id}" ${c.id == pmItCliId(it) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>` : ''}<select class="pm-in" id="pm-r-m${i}" data-pmrep="min" data-i="${i}">${[...new Set(PM_MIN.concat(+it.min || 30))].sort((a, b) => a - b).map((m) => `<option value="${m}" ${m === (+it.min || 30) ? 'selected' : ''}>${pmDur(m)}</option>`).join('')}</select><button class="pm-x" data-pma="rep-del" data-i="${i}" title="Zeile entfernen" type="button">×</button></div>`).join('')}
     <div class="pm-chips"><button data-pma="rep-row" type="button">+ Zeile</button>${chips.length ? '<span>aus deinen Aufgaben:</span>' + chips.map((t) => `<button type="button" data-pma="rep-add" data-id="${t.id}">+ ${esc(t.title)}</button>`).join('') : ''}${!ex ? '<button type="button" data-pma="rep-auto" title="Vorschlag neu aus dem Verlauf bauen">↻ Vorschlag neu</button>' : ''}</div>
     <div class="field"><label>Offen geblieben · Hinweise fürs Team ${typeof MIC !== 'undefined' ? MIC : ''}</label><textarea id="pm-r-note" data-pmrep="note" placeholder="z. B. Warte auf Fotos vom Kunden, morgen als Erstes …">${esc(D.note)}</textarea></div>
-    <div class="pm-sum"><div class="tot num">${pmDur(tot)}<small>Gesamt für ${day === td ? 'heute' : dDE(day)}</small></div><button class="btn primary" data-pma="rep-save">${ex ? 'Änderungen speichern' : 'Tagesreport abgeben'}</button></div></div></div>
+    <div class="pm-sum"><div class="tot num">${pmDur(tot)}<small>Gesamt für ${day === td ? 'heute' : dDE(day)}</small></div>${byCli ? `<div class="pm-bycli">${byCli}</div>` : ''}<button class="btn primary" data-pma="rep-save">${ex ? 'Änderungen speichern' : 'Tagesreport abgeben'}</button></div></div></div>
   <div class="c-5"><div class="card"><div class="card-head"><div><h2>${adm ? 'Team · ' + (day === td ? 'heute' : dDE(day)) : 'Dein Report'}</h2><div class="sub">${adm ? 'Wer hat abgegeben, was wurde gemacht' : 'Die Zeiten sehen nur du und die Geschäftsführung.'}</div></div></div>
-    ${rows.map((u) => { const r = pmMyReport(day, u.uid); return `<div class="row-list"><div class="row" style="border:0;padding:8px 0;align-items:flex-start">${pmAv(u.uid)}<div style="flex:1;min-width:0"><div class="t" style="font-size:13.5px">${esc(u.name)}</div>${r ? (r.items || []).map((x) => `<div class="pm-ritem"><span>${esc(x.text)}</span><b>${pmDur(x.min)}</b></div>`).join('') + (r.note ? `<div class="pm-note" style="margin-top:4px">„${esc(r.note)}“</div>` : '') : '<div class="s">noch kein Report</div>'}</div><span class="pill ${r ? 'good' : ''}">${r ? pmDur(r.total_min) : 'offen'}</span></div></div>`; }).join('')}</div>
+    ${rows.map((u) => { const r = pmMyReport(day, u.uid); return `<div class="row-list"><div class="row" style="border:0;padding:8px 0;align-items:flex-start">${pmAv(u.uid)}<div style="flex:1;min-width:0"><div class="t" style="font-size:13.5px">${esc(u.name)}</div>${r ? (r.items || []).map((x) => `<div class="pm-ritem"><span>${x.client_id && cl(x.client_id) ? `<i class="pm-cli">${esc(cl(x.client_id).name)}</i> · ` : ''}${esc(x.text)}</span><b>${pmDur(x.min)}</b></div>`).join('') + (r.note ? `<div class="pm-note" style="margin-top:4px">„${esc(r.note)}“</div>` : '') : '<div class="s">noch kein Report</div>'}</div><span class="pill ${r ? 'good' : ''}">${r ? pmDur(r.total_min) : 'offen'}</span></div></div>`; }).join('')}</div>
     <div class="card" style="margin-top:var(--gap)"><div class="card-head"><div><h2>Woche ab ${dDE(mon)}</h2><div class="sub">Stunden laut Tagesreport</div></div></div><table class="pm-week"><thead><tr><th></th>${week.map((d) => `<th>${['Mo', 'Di', 'Mi', 'Do', 'Fr'][week.indexOf(d)]}</th>`).join('')}<th>Σ</th></tr></thead><tbody>${rows.map((u) => { let s = 0; return `<tr><td>${esc(u.first)}</td>${week.map((d) => { const r = pmMyReport(d, u.uid); if (r) s += r.total_min; return `<td class="${r ? '' : 'z'}">${r ? pmHrs(r.total_min) : d < td ? '–' : ''}</td>`; }).join('')}<td class="t">${pmHrs(s)}</td></tr>`; }).join('')}</tbody></table></div>
     <div class="card" style="margin-top:var(--gap)"><div class="pm-note"><b>So läuft der Tagesreport:</b> Werktags um 16:30 erinnert dich das Cockpit. Alles, was du heute in Aufgaben abgehakt, kommentiert oder weitergeschoben hast, steht schon als Zeile da – du ergänzt nur die ungefähre Zeit.</div></div></div></div>`;
 }
@@ -307,6 +317,7 @@ function pmActText(a) {
     case 'faellig': return `${n} hat den Termin von ${T} ${d.zu ? 'auf ' + dDE(d.zu) + ' gesetzt' : 'entfernt'}`;
     case 'umbenannt': return `${n} hat „${esc(d.von)}“ umbenannt in ${T}`;
     case 'projekt': return `${n} hat ${T} ${d.zu ? (pmProj(d.zu) ? 'ins Projekt „' + esc(pmProj(d.zu).name) + '“ verschoben' : 'in ein anderes Projekt verschoben') : 'aus dem Projekt genommen'}`;
+    case 'kunde': return d.zu ? `${n} hat ${T} dem Kunden <b>${esc((cl(d.zu) || {}).name || d.name || 'Kunde')}</b> zugeteilt` : `${n} hat bei ${T} den Kunden entfernt`;
     case 'prio': return `${n} hat die Priorität von ${T} auf <b>${PM_PN[d.zu] || esc(d.zu)}</b> gesetzt`;
     case 'beschreibung': return `${n} hat die Beschreibung von ${T} geändert`;
     case 'schritt_neu': return `${n} hat bei ${T} den Schritt ${s} angelegt${d.an ? ` für <b>${esc(pmName(d.an))}</b>` : ''}`;
@@ -344,7 +355,7 @@ function pmDrawer() {
     <div class="ball ${mine && pmOpen(t) ? 'me' : ''}"><span>Am Ball</span><b>${pmOpen(t) ? esc(pmName(t.assignee)) : '✓ Erledigt'}</b><i>${pmOpen(t) ? (t.assignee ? (mine ? 'das liegt bei dir' : 'vergeben von ' + esc(pmName(t.created_by))) : 'noch niemandem zugewiesen') : 'von ' + esc(pmName(t.done_by))}</i></div>
     <div class="f-row"><div class="field"><label>Zuständig</label>${pmWho(t.assignee, 'pm-t-who', 'Niemand')}</div><div class="field"><label>Fällig am</label><input type="date" id="pm-t-due" value="${esc(t.due || '')}"></div></div>
     <div class="f-row"><div class="field"><label>Projekt</label>${pmProjSel(t.project_id, 'pm-t-proj')}</div><div class="field"><label>Priorität</label><select id="pm-t-prio">${PM_PRIO.map((p) => `<option value="${p[0]}" ${t.prio === p[0] ? 'selected' : ''}>${p[1]}</option>`).join('')}</select></div></div>
-    <div class="f-row"><div class="field"><label>Geschätzter Aufwand</label><select id="pm-t-est"><option value="">–</option>${[...new Set(PM_MIN.concat(t.est_min || 30))].sort((a, b) => a - b).map((m) => `<option value="${m}" ${t.est_min === m ? 'selected' : ''}>${pmDur(m)}</option>`).join('')}</select></div><div></div></div>
+    <div class="f-row"><div class="field"><label>Geschätzter Aufwand</label><select id="pm-t-est"><option value="">–</option>${[...new Set(PM_MIN.concat(t.est_min || 30))].sort((a, b) => a - b).map((m) => `<option value="${m}" ${t.est_min === m ? 'selected' : ''}>${pmDur(m)}</option>`).join('')}</select></div><div class="field"><label>Kunde</label>${pmCliSel(t.client_id, 'pm-t-kunde', !t.client_id && pmCli(t) ? 'Wie Projekt: ' + esc(pmCli(t).name) : 'Ohne Kunde')}</div></div>
     <div class="field"><label>Beschreibung</label><textarea id="pm-t-note" placeholder="Worum geht es? Links, Vorgaben, Ziel …">${esc(t.note || '')}</textarea></div>
     <div class="section-title">Arbeitsschritte${st.length ? ` · ${st.filter((s) => s.done).length} von ${st.length} erledigt` : ''}</div>
     ${st.map((s) => `<div class="pm-step ${s.done ? 'done' : ''}"><button class="pm-check sm ${s.done ? 'on' : ''}" data-pma="step-toggle" data-id="${s.id}" title="${s.done ? 'Wieder öffnen' : 'Erledigt'}"></button><input id="pm-st-${s.id}" data-pmstep="${s.id}" value="${esc(s.title)}" maxlength="300">${s.done ? `<span class="by" title="${esc(pmWhen(s.done_at))}">✓ ${esc(pmName(s.done_by))} · ${esc(pmWhen(s.done_at))}</span>` : `<select id="pm-sw-${s.id}" data-pmstepwho="${s.id}"><option value="">offen</option>${pmTeam().map((u) => `<option value="${esc(u.uid)}" ${u.uid === s.assignee ? 'selected' : ''}>${esc(u.first)}</option>`).join('')}</select>`}<button class="pm-x" data-pma="step-del" data-id="${s.id}" title="Schritt löschen">×</button></div>`).join('')}
@@ -365,7 +376,8 @@ function pmNewTask(o) {
   pmModal(`<h2>Neue Aufgabe</h2><form data-pmform="task" data-topic="${o.topic || ''}">
     <div class="field"><label>Was ist zu tun?</label><input id="pm-n-title" value="${esc(o.title || '')}" maxlength="300" placeholder="z. B. Reel-Cover für Jänner gestalten" required></div>
     <div class="f-row"><div class="field"><label>Zuständig</label>${pmWho(o.who || pmMe(), 'pm-n-who', 'Niemand')}</div><div class="field"><label>Fällig am</label><input type="date" id="pm-n-due"></div></div>
-    <div class="f-row"><div class="field"><label>Projekt</label>${pmProjSel(o.proj || (PM.f.proj !== 'alle' && PM.f.proj !== 'none' ? PM.f.proj : ''), 'pm-n-proj')}</div><div class="field"><label>Priorität</label><select id="pm-n-prio">${PM_PRIO.map((p) => `<option value="${p[0]}" ${p[0] === 'normal' ? 'selected' : ''}>${p[1]}</option>`).join('')}</select></div></div>
+    <div class="f-row"><div class="field"><label>Kunde</label>${pmCliSel(o.kunde || (PM.f.kunde !== 'alle' && PM.f.kunde !== 'none' ? PM.f.kunde : ''), 'pm-n-kunde')}</div><div class="field"><label>Projekt</label>${pmProjSel(o.proj || (PM.f.proj !== 'alle' && PM.f.proj !== 'none' ? PM.f.proj : ''), 'pm-n-proj')}</div></div>
+    <div class="f-row"><div class="field"><label>Priorität</label><select id="pm-n-prio">${PM_PRIO.map((p) => `<option value="${p[0]}" ${p[0] === 'normal' ? 'selected' : ''}>${p[1]}</option>`).join('')}</select></div><div></div></div>
     <div class="field"><label>Beschreibung</label><textarea id="pm-n-note" placeholder="Worum geht es? Links, Vorgaben, Ziel …">${esc(o.note || '')}</textarea></div>
     <div class="field"><label>Arbeitsschritte (eine Zeile pro Schritt, optional)</label><textarea id="pm-n-steps" placeholder="Briefing lesen&#10;Entwurf bauen&#10;Intern prüfen"></textarea></div>
     <div class="mf"><button class="btn ghost" type="button" data-pma="modal-close">Abbrechen</button><button class="btn primary" type="submit">Aufgabe anlegen</button></div></form>`);
@@ -427,9 +439,9 @@ document.addEventListener('click', async (e) => {
 }, true);
 document.addEventListener('submit', async (e) => {
   const f = e.target.closest('[data-pmform]'); if (!f) return; e.preventDefault(); const k = f.dataset.pmform;
-  if (k === 'quick') { const title = pmVal('pm-q-title').trim(); if (!title) { $('#pm-q-title').focus(); return; } const who = pmVal('pm-q-who') || null; const t = await pmIns('tasks', { title, assignee: who, due: pmVal('pm-q-due') || null, project_id: +pmVal('pm-q-proj') || null }); if (t) { PM.qa.title = ''; $('#pm-q-title').value = ''; toast(who && who !== pmMe() ? `An ${pmName(who)} übergeben ✓` : 'Aufgabe angelegt ✓'); } pmRefresh(); }
+  if (k === 'quick') { const title = pmVal('pm-q-title').trim(); if (!title) { $('#pm-q-title').focus(); return; } const who = pmVal('pm-q-who') || null; const t = await pmIns('tasks', { title, assignee: who, due: pmVal('pm-q-due') || null, project_id: +pmVal('pm-q-proj') || null, client_id: +pmVal('pm-q-kunde') || null }); if (t) { PM.qa.title = ''; $('#pm-q-title').value = ''; toast(who && who !== pmMe() ? `An ${pmName(who)} übergeben ✓` : 'Aufgabe angelegt ✓'); } pmRefresh(); }
   else if (k === 'task') { const title = pmVal('pm-n-title').trim(); if (!title) return; const who = pmVal('pm-n-who') || null, steps = pmVal('pm-n-steps').split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 30);
-    const t = await pmIns('tasks', { title, assignee: who, due: pmVal('pm-n-due') || null, project_id: +pmVal('pm-n-proj') || null, prio: pmVal('pm-n-prio') || 'normal', note: pmVal('pm-n-note').trim() }); if (!t) return;
+    const t = await pmIns('tasks', { title, assignee: who, due: pmVal('pm-n-due') || null, project_id: +pmVal('pm-n-proj') || null, client_id: +pmVal('pm-n-kunde') || null, prio: pmVal('pm-n-prio') || 'normal', note: pmVal('pm-n-note').trim() }); if (!t) return;
     for (let i = 0; i < steps.length; i++) await pmIns('steps', { task_id: t.id, title: steps[i].slice(0, 300), assignee: who, pos: i });
     if (f.dataset.topic) await pmUpd('topics', f.dataset.topic, { task_id: t.id });
     pmModalClose(); pmRefresh(); toast(who && who !== pmMe() ? `Aufgabe an ${pmName(who)} übergeben ✓` : 'Aufgabe angelegt ✓'); }
@@ -443,19 +455,21 @@ document.addEventListener('submit', async (e) => {
 });
 document.addEventListener('input', (e) => {
   const el = e.target; if (!el || !el.id || !el.id.startsWith('pm-')) return;
-  if (el.dataset.pmrep && PM.draft) { PM.draft.edited = true; if (el.dataset.pmrep === 'note') PM.draft.note = el.value; else { const it = PM.draft.items[+el.dataset.i]; if (it) { if (el.dataset.pmrep === 'text') it.text = el.value; else it.min = +el.value; } } }
+  if (el.dataset.pmrep && PM.draft) { PM.draft.edited = true; if (el.dataset.pmrep === 'note') PM.draft.note = el.value; else { const it = PM.draft.items[+el.dataset.i]; if (it) { if (el.dataset.pmrep === 'text') it.text = el.value; else if (el.dataset.pmrep === 'min') it.min = +el.value; } } }
   else if (el.id === 'pm-q-title') PM.qa.title = el.value; else if (el.id === 'pm-s-new') PM.tmp.step = el.value; else if (el.id === 'pm-c-new') PM.tmp.cmt = el.value; else if (el.id === 'pm-o-new') PM.tmp.topic = el.value;
   else if (el.dataset.pmmeet) PM.notes[el.dataset.pmmeet] = el.value;
 });
 document.addEventListener('change', async (e) => {
   const el = e.target; if (!el || !el.id || !el.id.startsWith('pm-')) return; const id = el.id, t = pmTask(PM.cur);
+  if (el.dataset.pmrep === 'kunde' && PM.draft) { PM.draft.edited = true; const it = PM.draft.items[+el.dataset.i]; if (it) it.client_id = +el.value || null; pmBody(); const n = document.getElementById(id); if (n) n.focus(); return; }
   if (el.dataset.pmrep === 'min' && PM.draft) { PM.draft.edited = true; const it = PM.draft.items[+el.dataset.i]; if (it) it.min = +el.value; pmBody(); const n = document.getElementById(id); if (n) n.focus(); return; }
-  if (id === 'pm-q-who') PM.qa.who = el.value; else if (id === 'pm-q-due') PM.qa.due = el.value; else if (id === 'pm-q-proj') PM.qa.proj = el.value;
-  else if (id === 'pm-f-who') { PM.f.who = el.value; pmRefresh(); } else if (id === 'pm-f-proj') { PM.f.proj = el.value === 'alle' || el.value === 'none' ? el.value : +el.value; pmRefresh(); } else if (id === 'pm-f-act') { PM.f.act = el.value; pmRefresh(); }
+  if (id === 'pm-q-who') PM.qa.who = el.value; else if (id === 'pm-q-due') PM.qa.due = el.value; else if (id === 'pm-q-proj') PM.qa.proj = el.value; else if (id === 'pm-q-kunde') PM.qa.kunde = el.value;
+  else if (id === 'pm-f-who') { PM.f.who = el.value; pmRefresh(); } else if (id === 'pm-f-proj') { PM.f.proj = el.value === 'alle' || el.value === 'none' ? el.value : +el.value; pmRefresh(); } else if (id === 'pm-f-kunde') { PM.f.kunde = el.value === 'alle' || el.value === 'none' ? el.value : +el.value; pmRefresh(); } else if (id === 'pm-f-act') { PM.f.act = el.value; pmRefresh(); }
   else if (t && id === 'pm-t-title') { const v = el.value.trim(); if (!v) { el.value = t.title; return; } if (v !== t.title) { await pmUpd('tasks', t.id, { title: v }); pmRefresh(); } }
   else if (t && id === 'pm-t-who') { await pmUpd('tasks', t.id, { assignee: el.value || null }); pmRefresh(); if (el.value && el.value !== pmMe()) toast(`An ${pmName(el.value)} übergeben ✓`); }
   else if (t && id === 'pm-t-due') { await pmUpd('tasks', t.id, { due: el.value || null }); pmRefresh(); }
   else if (t && id === 'pm-t-proj') { await pmUpd('tasks', t.id, { project_id: +el.value || null }); pmRefresh(); }
+  else if (t && id === 'pm-t-kunde') { await pmUpd('tasks', t.id, { client_id: +el.value || null }); pmRefresh(); }
   else if (t && id === 'pm-t-prio') { await pmUpd('tasks', t.id, { prio: el.value }); pmRefresh(); }
   else if (t && id === 'pm-t-est') { await pmUpd('tasks', t.id, { est_min: +el.value || null }); pmRefresh(); }
   else if (t && id === 'pm-t-note') { if (el.value !== (t.note || '')) { await pmUpd('tasks', t.id, { note: el.value }); pmRefresh(); } }

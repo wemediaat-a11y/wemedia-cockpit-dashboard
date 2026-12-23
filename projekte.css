@@ -42,7 +42,7 @@
 .pm-quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--card);border-radius:var(--r-lg);padding:12px;margin-bottom:var(--gap)}
 .pm-quick input,.pm-quick select,.pm-in{height:42px;padding:0 14px;border-radius:14px;border:1px solid #1414161a;background:#fff;outline:0;color:var(--ink);font:inherit;min-width:0}
 .pm-quick input:focus,.pm-quick select:focus,.pm-in:focus{border-color:#141416;box-shadow:0 0 0 3px var(--accent-soft)}
-.pm-quick .t{flex:1 1 200px}.pm-quick select{flex:0 1 138px;padding:0 10px}.pm-quick input[type=date]{flex:0 0 142px;padding:0 10px}.pm-quick .btn{flex:none}
+.pm-quick .t{flex:1 1 150px}.pm-quick select{flex:0 1 122px;padding:0 10px}.pm-quick input[type=date]{flex:0 0 136px;padding:0 10px}.pm-quick .btn{flex:none}
 textarea.pm-in{height:auto;min-height:92px;padding:10px 14px;resize:vertical;width:100%;line-height:1.45}
 
 .pm-list{background:var(--card);border-radius:var(--r-lg);padding:6px;display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
@@ -168,3 +168,10 @@ textarea.pm-in{height:auto;min-height:92px;padding:10px 14px;resize:vertical;wid
 #login .live-login{background:var(--card);border:0;color:var(--ink)}#login .live-login h2{color:var(--ink)}#login .live-login p{color:var(--muted)}
 #login .live-login input{background:#fff;border-color:#1414161f;color:var(--ink)}#login .live-login input:focus{border-color:#141416}
 #login .live-login .btn.ghost{color:var(--muted)}#login .live-login .btn.ghost:hover{color:var(--ink)}
+
+/* Kunde an Aufgaben */
+.pm-cli{font-weight:600;font-style:normal;color:var(--ink);background:var(--accent-soft,#cefb5640);padding:1px 7px;border-radius:99px}
+.pill.pm-clip{background:var(--accent);color:var(--on-accent,#141416)}
+.pm-rep select.k{flex:0 1 150px;min-width:0}
+.pm-bycli{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);flex:1 1 200px}.pm-bycli b{color:var(--ink);font-weight:600}
+@media(max-width:700px){.pm-rep{flex-wrap:wrap}.pm-rep input{flex:1 1 100%}}
