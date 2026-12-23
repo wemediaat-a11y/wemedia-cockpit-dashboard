@@ -1,7 +1,8 @@
-// WEMEDIA Cockpit · animierte 3D-Vektorgrafiken für die Bereichs-Kacheln
-// Isometrische Szene wie im Kraftwerk-Portal: Bodenraster mit Lichtfleck, schwebende Blöcke mit drei Flächen,
-// Symbol liegt perspektivisch auf der Oberseite, weiche Schatten. Die Bewegung wird je Bild aus der Zeit berechnet
-// und läuft nur, solange die Grafik sichtbar ist. Einbau: <div class="iso" data-iso="admin"></div> und isoMount().
+// WEMEDIA Cockpit · animierte 3D-Vektorgrafiken für die Bereichs-Kacheln und Banner
+// Eigener Wemedia-Look: isometrische Szene, Blöcke mit runden Kanten aus getöntem Glas (Lichtkante, Glanz auf der
+// Oberseite, durchscheinende Seiten), Symbol liegt perspektivisch auf der Oberseite, weiche Schatten.
+// Die Bewegung wird je Bild aus der Zeit berechnet und läuft nur, solange die Grafik sichtbar ist.
+// Einbau: <div class="iso" data-iso="admin"></div> und isoMount().
 (function () {
   const LIME = '#cefb56', INK = '#141416', LAV = '#dcd8f6', PAPER = '#f4f3eb';
   const C30 = Math.cos(Math.PI / 6);
@@ -15,7 +16,8 @@
     grafik: 'Briefing · Entwurf · Fertig',
     performance: 'Kampagnen · Ads · Reporting',
     kunde: 'Feed · Freigabe · Feedback',
-    projekte: 'Aufgaben · Übergaben · Report'
+    projekte: 'Aufgaben · Übergaben · Report',
+    cockpit: 'Ein Login · Alle Bereiche'
   };
 
   /* Symbole im 24er-Raster */
@@ -31,7 +33,8 @@
     list: '<path d="M4 6.5l1.5 1.5L8 5.5M4 12.5l1.5 1.5L8 11.5M4 18.5l1.5 1.5L8 17.5M11.5 7H20M11.5 13H20M11.5 19H17"/>',
     chat: '<path d="M4 5h16v11H10l-6 4.5z"/><path d="M8 9h8M8 12.5h5"/>',
     euro: '<path d="M17.5 6.5A7 7 0 1 0 17.5 17.5"/><path d="M4 10.5h9M4 13.5h9"/>',
-    user: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>'
+    user: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>',
+    key: '<circle cx="8" cy="15.5" r="4.2"/><path d="M11 12.5l9-9M16.5 7l3 3M13.5 10l2.2 2.2"/>'
   };
 
   /* ---- Grundbausteine ---- */
@@ -39,21 +42,38 @@
     const c = P(x + w / 2, y + d / 2, 0), f = Math.max(0.45, 1 - z / 120);
     return `<ellipse cx="${c[0].toFixed(1)}" cy="${(c[1] + 2).toFixed(1)}" rx="${((w + d) * C30 * 0.55 * f).toFixed(1)}" ry="${((w + d) * 0.28 * f).toFixed(1)}" fill="#000" opacity="${(0.6 * f).toFixed(2)}" filter="url(#sf-${u})"/>`;
   }
+  // Glas-Arten: Symbolfarbe, Lichtkante vorne, Umriss der Oberseite, Stärke des Glanzes
   const ART = {
-    lime: { l: '#7fae12', r: '#a8dc2a', t: null, st: 'rgba(255,255,255,.6)', sy: INK },
-    lav: { l: '#7a73b0', r: '#a39cd8', t: LAV, st: 'rgba(255,255,255,.7)', sy: '#3d3570' },
-    glas: { l: 'rgba(8,8,10,.8)', r: 'rgba(40,40,47,.92)', t: 'rgba(132,132,150,.34)', st: 'rgba(255,255,255,.3)', sy: LIME },
-    hell: { l: 'rgba(60,60,70,.9)', r: 'rgba(96,96,110,.95)', t: 'rgba(244,243,235,.9)', st: 'rgba(255,255,255,.8)', sy: INK }
+    lime: { sy: INK, rim: 'rgba(255,255,255,.9)', edge: 'rgba(255,255,255,.45)', gl: 0.85, vl: 0.45 },
+    lav: { sy: '#3d3570', rim: 'rgba(255,255,255,.95)', edge: 'rgba(255,255,255,.5)', gl: 0.75, vl: 0.45 },
+    glas: { sy: LIME, rim: 'rgba(255,255,255,.62)', edge: 'rgba(255,255,255,.22)', gl: 0.5, vl: 0.3 },
+    hell: { sy: INK, rim: '#fff', edge: 'rgba(255,255,255,.6)', gl: 0.4, vl: 0.5 }
   };
+  // Farbverläufe je Glas-Art: Oberseite, linke Seite (dunkel → Kante), rechte Seite (Kante → hell)
+  const TONE = {
+    lime: { t: ['#f7ffc8', '#c2f038'], l: ['rgba(104,148,8,.94)', 'rgba(120,168,14,.94)', 'rgba(156,208,34,.95)'], r: ['rgba(156,208,34,.95)', 'rgba(184,232,60,.95)', 'rgba(196,240,74,.96)'] },
+    lav: { t: ['#fbf9ff', '#cbc4f1'], l: ['rgba(100,93,158,.92)', 'rgba(114,106,174,.92)', 'rgba(146,138,205,.93)'], r: ['rgba(146,138,205,.93)', 'rgba(172,164,226,.93)', 'rgba(184,177,234,.94)'] },
+    glas: { t: ['rgba(238,241,255,.36)', 'rgba(150,154,182,.13)'], l: ['rgba(9,9,13,.6)', 'rgba(22,22,28,.54)', 'rgba(86,88,104,.44)'], r: ['rgba(86,88,104,.44)', 'rgba(140,143,164,.34)', 'rgba(168,171,194,.3)'] },
+    hell: { t: ['#ffffff', 'rgba(230,230,240,.88)'], l: ['rgba(96,96,110,.76)', 'rgba(112,112,126,.76)', 'rgba(160,160,174,.8)'], r: ['rgba(160,160,174,.8)', 'rgba(200,200,212,.82)', 'rgba(214,214,226,.84)'] }
+  };
+  const toneDefs = (u) => Object.keys(TONE).map((k) => { const c = TONE[k]; return `<linearGradient id="t-${k}-${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.t[0]}"/><stop offset="1" stop-color="${c.t[1]}"/></linearGradient><linearGradient id="l-${k}-${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c.l[0]}"/><stop offset=".6" stop-color="${c.l[1]}"/><stop offset="1" stop-color="${c.l[2]}"/></linearGradient><linearGradient id="r-${k}-${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c.r[0]}"/><stop offset=".4" stop-color="${c.r[1]}"/><stop offset="1" stop-color="${c.r[2]}"/></linearGradient>`; }).join('');
+  const f1 = (n) => n.toFixed(1);
+  // Block mit runden Kanten: die Ecken sind Kreisbögen im Grundriss, in der Schrägansicht also Ellipsenbögen
   function block(u, x, y, z, w, d, h, art, sym, op) {
-    const a = ART[art || 'glas'];
-    const top = [P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)];
-    const right = [P(x + w, y, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x + w, y, z + h)];
-    const left = [P(x, y + d, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x, y + d, z + h)];
-    const edge = art === 'glas' ? ' stroke="rgba(255,255,255,.13)" stroke-width=".8"' : '';
-    let o = `<g${op != null ? ` opacity="${op.toFixed(2)}"` : ''}><polygon points="${pts(left)}" fill="${a.l}"${edge}/><polygon points="${pts(right)}" fill="${a.r}"${edge}/><polygon points="${pts(top)}" fill="${a.t || `url(#tp-${u})`}" stroke="${a.st}" stroke-width=".8"/>`;
+    art = art || 'glas';
+    const a = ART[art], r = Math.min(Math.min(w, d) * 0.26, 9), rx = f1(r * 1.2247), ry = f1(r * 0.7071), T = z + h;
+    const cA = [x + w - r, y + r], cB = [x + w - r, y + d - r], cC = [x + r, y + d - r], cD = [x + r, y + r];
+    const q = (c, deg, zz) => { const an = (deg * Math.PI) / 180, p = P(c[0] + Math.cos(an) * r, c[1] + Math.sin(an) * r, zz); return f1(p[0]) + ' ' + f1(p[1]); };
+    const arc = (c, deg, zz, sw) => `A${rx} ${ry} 0 0 ${sw} ${q(c, deg, zz)}`;
+    const top = `M${q(cA, -90, T)}${arc(cA, 0, T, 1)}L${q(cB, 0, T)}${arc(cB, 90, T, 1)}L${q(cC, 90, T)}${arc(cC, 180, T, 1)}L${q(cD, 180, T)}${arc(cD, 270, T, 1)}Z`;
+    const front = `M${q(cA, -45, T)}${arc(cA, 0, T, 1)}L${q(cB, 0, T)}${arc(cB, 90, T, 1)}L${q(cC, 90, T)}${arc(cC, 135, T, 1)}`;
+    const right = `M${q(cA, -45, T)}${arc(cA, 0, T, 1)}L${q(cB, 0, T)}${arc(cB, 45, T, 1)}L${q(cB, 45, z)}${arc(cB, 0, z, 0)}L${q(cA, 0, z)}${arc(cA, -45, z, 0)}Z`;
+    const left = `M${q(cB, 45, T)}${arc(cB, 90, T, 1)}L${q(cC, 90, T)}${arc(cC, 135, T, 1)}L${q(cC, 135, z)}${arc(cC, 90, z, 0)}L${q(cB, 90, z)}${arc(cB, 45, z, 0)}Z`;
+    let o = `<g${op != null ? ` opacity="${op.toFixed(2)}"` : ''}><path d="${left}" fill="url(#l-${art}-${u})"/><path d="${right}" fill="url(#r-${art}-${u})"/>`;
+    if (h >= 6) o += `<path d="${front}L${q(cC, 135, z)}${arc(cC, 90, z, 0)}L${q(cB, 90, z)}${arc(cB, 0, z, 0)}L${q(cA, 0, z)}${arc(cA, -45, z, 0)}Z" fill="url(#wv-${u})"/><path d="M${q(cB, 45, T)}L${q(cB, 45, z)}" stroke="url(#vl-${u})" stroke-width="1.3" stroke-linecap="round" opacity="${a.vl}"/>`;
+    o += `<path d="${top}" fill="url(#t-${art}-${u})" stroke="${a.edge}" stroke-width=".6"/><path d="${top}" fill="url(#gl-${u})" opacity="${a.gl}"/><path d="${front}" fill="none" stroke="${a.rim}" stroke-width="1" stroke-linecap="round"/>`;
     if (sym) {
-      const s = (Math.min(w, d) * 0.62) / 24, e = P(x + (w - 24 * s) / 2, y + (d - 24 * s) / 2, z + h);
+      const s = (Math.min(w, d) * 0.62) / 24, e = P(x + (w - 24 * s) / 2, y + (d - 24 * s) / 2, T);
       o += `<g transform="matrix(${(C30 * s).toFixed(4)} ${(0.5 * s).toFixed(4)} ${(-C30 * s).toFixed(4)} ${(0.5 * s).toFixed(4)} ${e[0].toFixed(2)} ${e[1].toFixed(2)}) rotate(-45 12 12)" fill="none" stroke="${a.sy}" stroke-width="${(1.35 / s).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${S[sym]}</g>`;
     }
     return o + '</g>';
@@ -155,6 +175,20 @@
         block(u, mx, -D / 2, mz, W, D, H, p > 0.6 ? 'lime' : 'hell', null, Math.min(1, Math.sin(p * Math.PI) * 4)) +
         shadow(u, -100, 30, 28, 28, zf) + block(u, -100, 30, zf, 28, 28, 8, 'glas', 'user') +
         shadow(u, 40, -104, 40, 40, z) + block(u, 40, -104, z, 40, 40, 12, 'lime', 'list') + ball(u, 104, 36, 30 + Math.sin(t * 1.7) * 6, 5, 'lav');
+    },
+    /* Gesamtübersicht: ein Login in der Mitte, darunter die sechs Bereiche – der Zugang wandert von Bereich zu Bereich */
+    cockpit(u, t) {
+      const cells = ['hub', 'phone', 'insta', 'pen', 'trend', 'chat'].map((sym, i) => ({ sym, i, cx: ((i % 3) - 1) * 47 + 9, cy: (i < 3 ? -26 : 26) + 9 }));
+      const cyc = t * 0.5, k = Math.floor(cyc) % 6, f = cyc - Math.floor(cyc), z = 84 + Math.sin(t * 1.3) * 4, a = cells[k];
+      const fly = Math.min(1, f / 0.32), e = fly * fly * (3 - 2 * fly), lit = f > 0.3, lift = lit ? Math.sin(((f - 0.3) / 0.7) * Math.PI) * 7 : 0;
+      const from = P(0, 0, z), to = P(a.cx, a.cy, 13), hit = lit && f < 0.75 ? (f - 0.3) / 0.45 : 0;
+      const cell = (c) => block(u, c.cx - 17, c.cy - 17, 5 + (c.i === k ? lift : 0), 34, 34, 8, c.i === k && lit ? 'lime' : c.i === 2 || c.i === 3 ? 'lav' : 'glas', c.sym);
+      return ring(116, 0, { c: LIME, dash: '0.1 9', off: -t * 11, op: 0.8 }) + ring(96, 0) + block(u, -67, -43, 0, 152, 104, 5) +
+        cells.map(cell).join('') + cells.map((c) => line(from, P(c.cx, c.cy, 13 + (c.i === k ? lift : 0)), LIME, c.i === k ? 1.3 : 0.8, '2 3', c.i === k ? 0.9 : 0.28)).join('') +
+        (hit ? `<ellipse cx="${to[0].toFixed(1)}" cy="${(to[1] - lift).toFixed(1)}" rx="${(16 + hit * 30).toFixed(1)}" ry="${(8 + hit * 15).toFixed(1)}" fill="none" stroke="${LIME}" stroke-width="1.4" opacity="${(1 - hit).toFixed(2)}"/>` : '') +
+        (fly < 1 ? `<circle cx="${(from[0] + (to[0] - from[0]) * e).toFixed(1)}" cy="${(from[1] + (to[1] - from[1]) * e).toFixed(1)}" r="3.6" fill="url(#bk-${u})"/>` : '') +
+        block(u, -21, -21, z, 42, 42, 13, 'lime', 'key') + ball(u, -112, 30, 34 + Math.sin(t * 1.7) * 6, 5, 'lav') + ball(u, 108, -40, 46 + Math.sin(t * 1.5 + 2) * 6, 4, 'hell') +
+        dots(u, t, [[-96, -58], [92, 64], [120, 6]]);
     }
   };
 
@@ -188,7 +222,10 @@
 <radialGradient id="fl-${u}" cx="50%" cy="60%" r="50%"><stop offset="0%" stop-color="#fff" stop-opacity="1"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>
 <mask id="mk-${u}"><rect width="400" height="250" fill="url(#fl-${u})"/></mask>
 <radialGradient id="lt-${u}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${LIME}" stop-opacity=".34"/><stop offset="100%" stop-color="${LIME}" stop-opacity="0"/></radialGradient>
-<linearGradient id="tp-${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ecffa8"/><stop offset="100%" stop-color="#c6f43c"/></linearGradient>
+${toneDefs(u)}
+<linearGradient id="gl-${u}" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="wv-${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".3" stop-color="#fff" stop-opacity=".04"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+<linearGradient id="vl-${u}" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="230"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>
 <radialGradient id="bk-${u}" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f6ffd2"/><stop offset="45%" stop-color="${LIME}"/><stop offset="100%" stop-color="#6f9a08"/></radialGradient>
 <radialGradient id="bl-${u}" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff"/><stop offset="45%" stop-color="${LAV}"/><stop offset="100%" stop-color="#6c64a6"/></radialGradient>
 <radialGradient id="bw-${u}" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#e9e8e2"/><stop offset="100%" stop-color="#77767c"/></radialGradient>

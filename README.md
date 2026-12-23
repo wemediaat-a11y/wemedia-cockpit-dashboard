@@ -17,4 +17,6 @@ Eigener Bereich im Cockpit (`projekte.js`, `projekte.css`): Aufgaben im Team zus
 - Zeiten ändern: `PM_REPORT` und `PM_MEET` oben in `projekte.js`.
 
 ## 3D-Grafiken
-`iso.js` zeichnet die animierten isometrischen Grafiken (wie im Kraftwerk-Portal). Einbau: `<div class="iso" data-iso="admin"></div>` und `isoMount()`. Szenen: admin, sales, smm, grafik, performance, kunde, projekte.
+`iso.js` zeichnet die animierten isometrischen Grafiken im eigenen Wemedia-Look (Blöcke mit runden Kanten aus getöntem Glas). Einbau: `<div class="iso" data-iso="admin"></div>` und `isoMount()`. Szenen: admin, sales, smm, grafik, performance, kunde, projekte, cockpit (Gesamtübersicht im Banner der Rollen-Seite).
+
+Die Rollen-Seite (Anmeldung / Vorschau) hat dieselbe Aufteilung wie das Cockpit: Sidebar mit den Bereichen, Banner mit Headline, darunter die Kacheln.

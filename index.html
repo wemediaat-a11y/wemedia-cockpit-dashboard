@@ -501,12 +501,21 @@ td.r,th.r{text-align:right}
 </head>
 <body>
 <section id="login">
+  <div class="shell lg-shell">
+  <aside class="side lg-side">
+    <div class="brand"><img class="mark" src="icon.png" alt=""><span>WEMEDIA<small>CREATE · ADVERTISE · PERFORM</small></span></div>
+    <div class="rolepill">Cockpit</div>
+    <nav id="lg-nav" style="display:contents"></nav>
+    <div class="foot" id="lg-foot"></div>
+  </aside>
+  <main class="main lg-main">
   <div class="login-box">
-    <div class="brand"><img class="mark" src="icon.png" alt=""><span>WEMEDIA<small>COCKPIT · CREATE · ADVERTISE · PERFORM</small></span></div>
-    <h1 class="login-h">Ein Login. <span>Jede Rolle sieht ihr Cockpit.</span></h1>
-    <p>CRM, Social Media, Grafik, Performance und Kundenportal – Agents arbeiten vor, Menschen geben frei. Demo: Rolle wählen.</p>
+    <div class="hero lg-hero"><div><div class="pills"><span>Gesamtübersicht</span><span id="lg-date"></span></div><h1 class="login-h">Ein Login. <span>Jede Rolle sieht ihr Cockpit.</span></h1><p id="lg-lead">CRM, Social Media, Grafik, Performance und Kundenportal – Agents arbeiten vor, Menschen geben frei. Demo: Rolle wählen.</p></div><div class="iso" data-iso="cockpit" data-iso-bg="0" data-iso-cap="0"></div></div>
+    <div class="section-title" id="lg-title">Bereiche · Rolle wählen</div>
     <div class="roles" id="roles"></div>
-    <p class="demo">Später: Login per E-Mail (Magic Link) · Rollen & Modulrechte verwaltet der Super-Admin unter „Team“.</p><div class="modebar"><span id="mode-lbl"></span><button class="btn sm" data-mode="empty">Zurücksetzen · alle Daten löschen</button><a class="btn sm" href="/__logout">Abmelden</a></div>
+    <p class="demo" id="lg-demo">Später: Login per E-Mail (Magic Link) · Rollen & Modulrechte verwaltet der Super-Admin unter „Team“.</p><div class="modebar"><span id="mode-lbl"></span><button class="btn sm" data-mode="empty">Zurücksetzen · alle Daten löschen</button><a class="btn sm" href="/__logout">Abmelden</a></div>
+  </div>
+  </main>
   </div>
 </section>
 
@@ -787,7 +796,15 @@ function learn(cid,text,src){const b=brand(cid);b.learned.unshift({text,src,at:'
 const learnScore=cid=>{const b=brand(cid),ps=S.posts.filter(p=>p.client==cid);const ok=ps.filter(p=>['freigegeben','geplant','live'].includes(p.status)).length;return Math.min(100,30+Object.values(b.onb).filter(Boolean).length*4+b.learned.length*9+ok*2)};
 
 // ---------- login ----------
-function rLogin(){const ml=$('#mode-lbl');if(ml)ml.textContent='Daten werden lokal in diesem Browser gespeichert.';$('#roles').innerHTML=Object.entries(ROLES).map(([k,r],i)=>{const u=S.users.find(x=>x.role===k);return `<button class="role ${k==='admin'?'admin':''}" data-role="${k}"><div class="illu"><div class="iso" data-iso="${k}"></div><span class="no">0${i+1}</span></div><div class="body"><span class="hd"><b>${r.name}</b><span class="arr"><svg class="i" viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></span></span><span class="ds">${r.desc}</span><div class="mods">${S.access[k].filter(m=>m!=='home').map(m=>MODULES.find(x=>x.id===m)).filter(Boolean).map(m=>`<i>${m.name}</i>`).join('')}</div><span class="ft"><span><em>${u?esc(u.name):'Noch nicht besetzt'}</em><span class="go">Anmelden <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></span></div></button>`}).join('');if(window.isoMount)isoMount($('#roles'))}
+function rLogin(){const ml=$('#mode-lbl');if(ml)ml.textContent='Daten werden lokal in diesem Browser gespeichert.';lgSide();$('#roles').innerHTML=Object.entries(ROLES).map(([k,r],i)=>{const u=S.users.find(x=>x.role===k);return `<button class="role ${k==='admin'?'admin':''}" data-role="${k}"><div class="illu"><div class="iso" data-iso="${k}"></div><span class="no">0${i+1}</span></div><div class="body"><span class="hd"><b>${r.name}</b><span class="arr"><svg class="i" viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></span></span><span class="ds">${r.desc}</span><div class="mods">${S.access[k].filter(m=>m!=='home').map(m=>MODULES.find(x=>x.id===m)).filter(Boolean).map(m=>`<i>${m.name}</i>`).join('')}</div><span class="ft"><span><em>${u?esc(u.name):'Noch nicht besetzt'}</em><span class="go">Anmelden <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></span></div></button>`}).join('');if(window.isoMount)isoMount($('#login'))}
+// Rollen-Seite: Sidebar mit den Bereichen (wie im Cockpit) – Klick meldet in dem Bereich an, Zeigen hebt die Kachel hervor
+const LG_ICON={admin:'home',sales:'crm',smm:'social',grafik:'grafik',performance:'performance',kunde:'portal'};
+function lgSide(form){const L=$('#login');L.classList.toggle('lg-form',!!form);$('#lg-date').textContent=new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});$('#lg-title').textContent=form?'Anmelden':'Bereiche · Rolle wählen';
+  const M=id=>MODULES.find(x=>x.id===id)||MODULES[0];
+  $('#lg-nav').innerHTML=`<div class="sec">Übersicht</div><button class="nv active" type="button" data-lg-top><span class="ic">${M('home').icon}</span><span class="lbl"><b>Gesamtübersicht</b><span>${form?'Ein Login für alles':'Alle Bereiche'}</span></span></button><div class="sec">Bereiche</div>`+Object.entries(ROLES).map(([k,r],i)=>{const u=!form&&S&&S.users?S.users.find(x=>x.role===k):null;return `<button class="nv" type="button" ${form?'disabled':`data-role="${k}"`} data-lg="${k}"><span class="ic">${M(LG_ICON[k]).icon}</span><span class="lbl"><b>${r.name}</b><span>${form?'':u?esc(u.name):'Noch nicht besetzt'}</span></span><span class="cnt lg-no">0${i+1}</span></button>`}).join('');
+  $('#lg-foot').textContent=form?'Zugang bekommst du von Camillo':typeof LIVE!=='undefined'&&LIVE&&S&&S.me?S.me.email:'Demo · Daten nur in diesem Browser';if(window.isoMount)isoMount($('.lg-hero'))}
+document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('#lg-nav [data-lg]');$$('#roles .role.hl').forEach(x=>x.classList.remove('hl'));if(b){const c=$(`#roles [data-role="${b.dataset.lg}"]`);if(c)c.classList.add('hl')}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-lg-top]'))window.scrollTo({top:0,behavior:'smooth'})});
 document.addEventListener('click',e=>{const j=e.target.closest('[data-sci-jump]');if(!j)return;const cid=+String(j.dataset.go||'').split(':')[1];const bb=cid&&brand(cid);if(bb&&bb.ob){bb.ob.step=OBS.length-1;save()}setTimeout(()=>{const x=document.querySelector('.sci-ex');if(x)x.scrollIntoView({behavior:'smooth',block:'center'})},450)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(b){S.role=b.dataset.role;save();enter()}});
 function enter(){$('#login').hidden=true;$('#app').hidden=false;updateBell();const m=me();$('#who').innerHTML=`<span class="avatar sm">${m.user.id}</span><div><b>${esc(m.user.name)}</b><span>${m.name}</span></div>`;$('#rolepill').textContent=m.name;$('#side-av').textContent=m.user.id;$('#side-name').textContent=m.user.name.split(' ')[0];$('#top-cta').hidden=!S.access[S.role].includes('social');
@@ -2007,12 +2024,12 @@ async function openOnbFormLive(token){$('#login').hidden=true;$('#app').hidden=t
     $('#of-form').hidden=true;$('#of-done').hidden=false;window.scrollTo({top:0})}}
 
 // Login per Magic Link
-function rLoginLive(state){const box=$('#roles');const mb=$('.modebar');if(mb)mb.hidden=true;$('.login-box > p.demo').textContent='Login-Link kommt per E-Mail – im selben Browser öffnen.';
-  $('.login-box > p:not(.demo)').textContent='CRM, Social Media, Grafik, Performance und Kundenportal – Agents arbeiten vor, Menschen geben frei.';
+function rLoginLive(state){const box=$('#roles');const mb=$('.modebar');if(mb)mb.hidden=true;lgSide(true);$('#lg-demo').textContent='Login-Link kommt per E-Mail – im selben Browser öffnen.';
+  $('#lg-lead').textContent='CRM, Social Media, Grafik, Performance und Kundenportal – Agents arbeiten vor, Menschen geben frei.';
   if(state==='sent'){box.innerHTML=`<div class="live-login"><h2>Mail ist unterwegs ✓</h2><p>Öffne den Link in der E-Mail an <b>${esc(DB.mail||'')}</b> – im selben Browser wie dieses Fenster.</p><button class="btn" id="ll-back">Andere E-Mail</button></div>`;$('#ll-back').onclick=()=>rLoginLive();return}
   if(state==='noaccess'){box.innerHTML=`<div class="live-login"><h2>Noch kein Zugang</h2><p>Für <b>${esc(DB.mail||'diese E-Mail')}</b> gibt es keine Einladung. Bitte bei Camillo melden.</p><button class="btn" id="ll-out">Abmelden</button></div>`;$('#ll-out').onclick=async()=>{await sb.auth.signOut();rLoginLive()};return}
   if(state==='loading'){box.innerHTML=`<div class="live-login"><h2>Lädt …</h2><p>Daten werden geladen.</p></div>`;return}
-  if(state!=='link'){$('.login-box > p.demo').textContent='Zugangsdaten bekommst du von Camillo.';
+  if(state!=='link'){$('#lg-demo').textContent='Zugangsdaten bekommst du von Camillo.';
     box.innerHTML=`<form class="live-login" id="ll-pw"><h2>Anmelden</h2><input type="email" id="ll-mail" placeholder="name@wemedia.at" autocomplete="username" required value="${esc(DB.mail||'')}"><input type="password" id="ll-pass" placeholder="Passwort" autocomplete="current-password" required><button class="btn primary" type="submit">Anmelden</button><button class="btn ghost sm" type="button" id="ll-link">Stattdessen Login-Link per E-Mail</button></form>`;
     $('#ll-link').onclick=()=>{DB.mail=$('#ll-mail').value.trim();rLoginLive('link')};
     $('#ll-pw').onsubmit=async e=>{e.preventDefault();const m=$('#ll-mail').value.trim(),pw=$('#ll-pass').value;DB.mail=m;const btn=$('#ll-pw button[type=submit]');btn.disabled=true;btn.textContent='Anmelden …';
@@ -2025,7 +2042,7 @@ function rLoginLive(state){const box=$('#roles');const mb=$('.modebar');if(mb)mb
     rLoginLive('sent')}}
 // Admin: Ansicht als andere Rolle (Vorschau) + Abmelden
 function rPreviewLive(){rLogin();const ml=$('#mode-lbl');const mb=$('.modebar');if(mb){mb.hidden=false;mb.innerHTML=`<span>Live · angemeldet als ${esc(S.me.email)} · Vorschau: Rolle wählen</span><button class="btn sm" id="ll-signout">Abmelden</button>`;$('#ll-signout').onclick=async()=>{await sb.auth.signOut();location.reload()}}
-  $$('#roles [data-role]').forEach(x=>x.onclick=e=>{e.stopPropagation();S.role=x.dataset.role;uiSave();enter()})}
+  $$('#login [data-role]').forEach(x=>x.onclick=e=>{e.stopPropagation();S.role=x.dataset.role;uiSave();enter()})}
 
 
 // --- Einmalige Übernahme: Daten aus dem früheren Browser-Modus (localStorage) in die Datenbank ---
