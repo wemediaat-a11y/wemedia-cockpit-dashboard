@@ -495,7 +495,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=10">
+<link rel="stylesheet" href="projekte.css?v=11">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -708,8 +708,8 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=10"></script>
-<script src="projekte.js?v=10"></script>
+<script src="iso.js?v=11"></script>
+<script src="projekte.js?v=11"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -1951,12 +1951,14 @@ function usersFrom(profiles,invites){const act=profiles.map(p=>({uid:p.id,id:p.i
   return act.concat(invites.filter(i=>!have.has(i.email)).map(i=>({id:i.initials||i.name.slice(0,2).toUpperCase(),name:i.name,email:i.email,role:i.role,client:i.client_id,pending:true,...(i.data||{})})))}
 
 async function signFiles(){const paths=[];const allF=b=>(b.files||[]).concat(...Object.values(b.months||{}).map(m=>m.files||[]));for(const k in S.brands)allF(S.brands[k]).forEach(f=>{if(f.path&&!DB.urls[f.path]&&!String(f.path).startsWith('local-'))paths.push(f.path)});(S.posts||[]).forEach(p=>(p.creative||[]).concat(p.media||[]).forEach(x=>{if(x&&!DB.urls[x]&&!String(x).startsWith('local-')&&x.includes('/'))paths.push(x)}));
-  if(!paths.length)return;const {data}=await sb.storage.from('brand-files').createSignedUrls(paths,60*60*24*7);
-  (data||[]).forEach(x=>{if(x.signedUrl)DB.urls[x.path]=x.signedUrl});for(const k in S.brands)allF(S.brands[k]).forEach(f=>{if(f.path&&DB.urls[f.path])f.data=DB.urls[f.path]})}
+  if(!paths.length)return;const data=[];const teile=[];for(let i=0;i<paths.length;i+=400)teile.push(paths.slice(i,i+400));(await Promise.all(teile.map(t=>sb.storage.from('brand-files').createSignedUrls(t,60*60*24*7)))).forEach(r=>data.push(...(r.data||[])));
+  data.forEach(x=>{if(x.signedUrl)DB.urls[x.path]=x.signedUrl});for(const k in S.brands)allF(S.brands[k]).forEach(f=>{if(f.path&&DB.urls[f.path])f.data=DB.urls[f.path]})}
 
 async function liveLoad(profile){
   const q=t=>sb.from(t).select('*');
-  const [cl_,bd,ps,ks,sg,ts,pr,iv,ra,st,co]=await Promise.all(['clients','brands','posts','campaigns','suggestions','tasks','profiles','invites','role_access','settings'].map(t=>q(t)).concat(['admin','sales'].includes(profile.role)?[q('client_contracts')]:[Promise.resolve({data:[]})]));
+  // Die Datenbank liefert höchstens 1.000 Zeilen auf einmal – Beiträge daher in Schritten holen
+  const alle=async t=>{let data=[];for(let i=0;;i+=1000){const r=await sb.from(t).select('*').order('id').range(i,i+999);if(r.error)return r;data=data.concat(r.data||[]);if((r.data||[]).length<1000)return {data,error:null}}};
+  const [cl_,bd,ps,ks,sg,ts,pr,iv,ra,st,co]=await Promise.all(['clients','brands','posts','campaigns','suggestions','tasks','profiles','invites','role_access','settings'].map(t=>t==='posts'?alle(t):q(t)).concat(['admin','sales'].includes(profile.role)?[q('client_contracts')]:[Promise.resolve({data:[]})]));
   for(const r of [cl_,bd,ps,ks,sg,ts,pr,iv,ra,st,co])if(r.error)throw r.error;
   const ui=uiLoad();const contracts=Object.fromEntries((co.data||[]).map(x=>[x.client_id,x.data]));
   S={mode:'live',me:profile,briefs:{},theme:ui.theme||'light',navOpen:ui.navOpen||{},obHelp:ui.obHelp,crmStats:ui.crmStats,
@@ -2137,7 +2139,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-24-2';
+const APP_V='2026-12-24-3';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});

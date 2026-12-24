@@ -52,6 +52,8 @@ Deno.serve(async (req) => {
         const d = r.data ?? {};
         return {
           id: String(r.id),
+          // ClickUp-Aufgabe, aus der der Beitrag stammt – damit eine Kunden-Website eigene Dateien (z. B. Reel-Videos) zuordnen kann
+          ref: d.clickup || null,
           status: r.status,
           type: d.type ?? "Feed",
           title: d.title ?? "",
