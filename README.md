@@ -32,3 +32,7 @@ Fertige Logo-Kacheln liegen in `logos/<kunde>.jpg` (quadratisch). Am Kunden steh
 ## Onboarding
 
 Eigener Bereich (`onboarding`) zwischen „Projekte & To-dos“ und „Social Media“, für Super-Admin und Social Media. Neue Kunden aus dem CRM (`fromDeal`) stehen dort, bis das Onboarding abgeschlossen ist (`brands.ob.doneAt`) – erst dann erscheinen sie in der Kundenliste von Social Media. Bestandskunden ohne Deal bleiben in Social Media und stehen im Onboarding unter „Markenprofil nachtragen“.
+
+## Redaktionsplan „Vorschau & Plan“
+
+Standard-Ansicht im Kundenprofil (Tab „Redaktionsplan“, jetzt der erste Tab): links der Feed, wie er auf Instagram aussehen wird (neueste zuerst, mit Status und Datum auf der Kachel), rechts der Posting-Plan mit allen noch nicht geposteten Beiträgen (nächster Termin zuerst). Gleicher Aufbau wie im Kunden-Dashboard auf car-rep.at. „Kalender“ und „Liste“ bleiben als weitere Ansichten.

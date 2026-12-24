@@ -495,7 +495,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=9">
+<link rel="stylesheet" href="projekte.css?v=10">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -603,9 +603,9 @@ td.r,th.r{text-align:right}
   <section class="view" id="v-kunde">
     <div class="page-head"><div class="kp-head"><span class="co" id="kp-av">S</span><div><div class="eyebrow"><button class="link" data-go="social:kunden" style="color:var(--muted)">← Alle Kunden</button> · Kundenprofil</div><h1 id="kp-name" style="margin:2px 0">Kunde</h1><p id="kp-sub" style="margin:0"></p></div></div><div class="actions" id="kp-actions"></div></div>
     <div class="grid g-4" style="margin-bottom:var(--gap)" id="kp-kpis"></div>
-    <div class="toolbar"><div class="tabs" id="kp-tabs"><button data-t="profil" class="active">Profil & Marke</button><button data-t="plan">Redaktionsplan</button><button data-t="camps">Kampagnen <span class="pill warn" id="kp-ka-n">0</span></button></div></div>
+    <div class="toolbar"><div class="tabs" id="kp-tabs"><button data-t="plan" class="active">Redaktionsplan</button><button data-t="camps">Kampagnen <span class="pill warn" id="kp-ka-n">0</span></button><button data-t="profil">Profil & Marke</button></div></div>
     <div id="kp-plan" hidden>
-      <div class="toolbar"><div class="actions"><select class="sel" id="plan-client" hidden></select><div class="tabs" id="plan-month"></div></div><div class="tabs" id="plan-mode"><button data-v="cal" class="active">Kalender</button><button data-v="ig">Instagram-Vorschau</button><button data-v="list">Liste</button></div></div>
+      <div class="toolbar"><div class="actions"><select class="sel" id="plan-client" hidden></select><div class="tabs" id="plan-month"></div></div><div class="tabs" id="plan-mode"><button data-v="feed" class="active">Vorschau & Plan</button><button data-v="cal">Kalender</button><button data-v="list">Liste</button></div></div>
       <div id="plan-mcard"></div>
       <div class="grid g-12">
         <div class="c-9" id="plan-main"></div>
@@ -708,8 +708,8 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=9"></script>
-<script src="projekte.js?v=9"></script>
+<script src="iso.js?v=10"></script>
+<script src="projekte.js?v=10"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -824,7 +824,7 @@ function renderNav(){const A=S.access[S.role];const M=id=>MODULES.find(m=>m.id==
   $('#nav').innerHTML=h}
 const myInbox=()=>[...openTasks().filter(t=>t.kind==='offer').map(t=>({kind:'offer',t})),...onbOpen().filter(c=>!(S.brands[c.id]&&S.brands[c.id].onb.brand)).map(c=>({kind:'onb',c})),...openSugg(x=>x.kind==='budget').map(sg=>({kind:'sugg',sg}))];
 $('#logout').onclick=()=>{if(LIVE){if(S.me&&S.me.role==='admin'){$('#app').hidden=true;$('#login').hidden=false;rPreviewLive()}else sb.auth.signOut().then(()=>location.reload());return}S.role=null;save();$('#app').hidden=true;$('#login').hidden=false;rLogin()};
-let profClient=1,kpTab='profil';
+let profClient=1,kpTab='plan';
 function route(){let h=(location.hash||'#home').slice(1).replace(/[^a-z]/g,'');if(!S.role){return}if((h==='kunde'||h==='onb')&&S.access[S.role].includes('social')){if(!cl(profClient)&&!allClients().length)h='social'}else if(!S.access[S.role].includes(h))h=S.access[S.role][0];
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='v-'+h));syncNav();$('#crumb').textContent=h==='onb'?'Onboarding / '+((cl(profClient)||allClients()[0]||{}).name||'Kunde'):h==='kunde'?'Social Media / '+((cl(profClient)||allClients()[0]||{}).name||'Kunde'):(MODULES.find(x=>x.id===h)||{}).name;$('#top-cta').hidden=!(S.access[S.role].includes('social')&&['home','social','grafik','kunde'].includes(h));
   document.title=((h==='kunde'||h==='onb')?(h==='onb'?'Onboarding · ':'')+((cl(profClient)||allClients()[0]||{}).name||'Kunde'):(MODULES.find(x=>x.id===h)||{}).name)+' · WEMEDIA Cockpit';({home:rHome,social:rSocial,portal:rPortal,grafik:rGrafik,team:rTeam,crm:rCrm,performance:rPerf,kunde:rKunde,onb:rOb,freigaben:rMine,projekte:rProjekte,onboarding:rOnbList})[h]();window.scrollTo({top:0})}
@@ -859,7 +859,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 function planned(cid,month=PLAN_MONTHS[0].ym){return S.posts.filter(p=>p.client==cid&&p.date.startsWith(month)&&p.status!=='konzept').length}
 
 // ---------- social ----------
-let soTab='kunden',planClient=1,planMonth=PLAN_MONTHS[0].ym,planMode='cal';
+let soTab='kunden',planClient=1,planMonth=PLAN_MONTHS[0].ym,planMode='feed';
 $('#plan-month').innerHTML=PLAN_MONTHS.map(m=>`<button data-m="${m.ym}">${m.label}</button>`).join('');
 function rSocial(){if(!['kunden','pipeline','freigaben','vorschlaege'].includes(soTab))soTab='kunden';$$('#so-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.t===soTab));['kunden','pipeline','freigaben','vorschlaege'].forEach(t=>$('#so-'+t).hidden=t!==soTab);$('#so-sg-n').textContent=openSugg().length;
   const fg=openCount();$('#so-fg-n').textContent=fg;const nf=$('#nav-fg');if(nf)nf.textContent=fg;
@@ -886,18 +886,18 @@ $('#so-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if
 function rClients(){const tot=S.posts.filter(p=>String(p.date||'').startsWith(PLAN_MONTHS[0].ym)).length,soll=socialClients().reduce((a,c)=>a+(+c.soll||0),0);
   $('#so-kpis').innerHTML=[['Betreute Kunden',socialClients().length,onbNew().length?`${onbNew().length} weitere im Onboarding`:'Social-Media-Retainer'],[MON0+' geplant',`${tot} / ${soll}`,'Beiträge Ist / Soll'],['In Kundenfreigabe',S.posts.filter(p=>p.status==='freigabe').length,'warten auf Rückmeldung'],['Änderungen offen',S.posts.filter(p=>p.status==='aenderung').length,'zurück an Grafik']].map(x=>`<div class="card kpi"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('');
   $('#clients').innerHTML=socialClients().sort((a,b)=>String(a.name).localeCompare(String(b.name),'de')).map(c=>{const n=planned(c.id),pct=c.soll?Math.min(100,Math.round(n/c.soll*100)):100,fg=S.posts.filter(p=>p.client===c.id&&p.status==='freigabe').length,ae=S.posts.filter(p=>p.client===c.id&&p.status==='aenderung').length;
-    return `<div class="card cl" data-client="${c.id}"><div class="hd">${cliTile(c)}<div><b>${esc(c.name)}</b><span>${[c.branche,(c.pf||[]).join(' / ')].filter(Boolean).map(esc).join(' · ')}</span></div><span style="margin-left:auto;display:flex;gap:6px">${pkgOf(c)?`<span class="pill" style="background:var(--lav);color:var(--lav-ink)">${esc(pkgOf(c).short)}</span>`:''}${c.fromDeal&&onbOpen().includes(c)?'<span class="pill warn">Onboarding</span>':''}</span></div><div class="nums"><div><span>${MON0} geplant</span><b class="num">${c.soll?n+'/'+c.soll:'–'}</b></div><div><span>Freigabe</span><b class="num" style="color:${fg?'var(--warn)':'inherit'}">${fg}</b></div><div><span>Änderung</span><b class="num" style="color:${ae?'var(--rose)':'inherit'}">${ae}</b></div></div><div class="bar"><i class="${pct<50?'lo':pct<80?'mid':''}" style="width:${pct}%"></i></div><div class="plan"><span>Planung bis ${lastDate(c.id)} · ${esc(CONTACT[c.id]||c.contact||'')}</span><span class="go">Profil →</span></div></div>`}).join('')}
+    return `<div class="card cl" data-client="${c.id}"><div class="hd">${cliTile(c)}<div><b>${esc(c.name)}</b><span>${[c.branche,(c.pf||[]).join(' / ')].filter(Boolean).map(esc).join(' · ')}</span></div><span style="margin-left:auto;display:flex;gap:6px">${pkgOf(c)?`<span class="pill" style="background:var(--lav);color:var(--lav-ink)">${esc(pkgOf(c).short)}</span>`:''}${c.fromDeal&&onbOpen().includes(c)?'<span class="pill warn">Onboarding</span>':''}</span></div><div class="nums"><div><span>${MON0} geplant</span><b class="num">${c.soll?n+'/'+c.soll:'–'}</b></div><div><span>Freigabe</span><b class="num" style="color:${fg?'var(--warn)':'inherit'}">${fg}</b></div><div><span>Änderung</span><b class="num" style="color:${ae?'var(--rose)':'inherit'}">${ae}</b></div></div><div class="bar"><i class="${pct<50?'lo':pct<80?'mid':''}" style="width:${pct}%"></i></div><div class="plan"><span>Planung bis ${lastDate(c.id)} · ${esc(CONTACT[c.id]||c.contact||'')}</span><span class="go">Öffnen →</span></div></div>`}).join('')}
 function lastDate(cid){const d=S.posts.filter(p=>p.client==cid&&p.status!=='konzept').map(p=>p.date).sort().pop();return d?dDE(d):'—'}
-document.addEventListener('click',e=>{const c=e.target.closest('[data-client]');if(c){planClient=profClient=+c.dataset.client;kpTab='profil';location.hash='kunde';if(location.hash==='#kunde')route()}});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-client]');if(c){planClient=profClient=+c.dataset.client;kpTab='plan';location.hash='kunde';if(location.hash==='#kunde')route()}});
 function rPlan(){const sel=$('#plan-client');sel.innerHTML=allClients().map(c=>`<option value="${c.id}" ${c.id===planClient?'selected':''}>${esc(c.name)}</option>`).join('');
   $$('#plan-month button').forEach(b=>b.classList.toggle('active',b.dataset.m===planMonth));$$('#plan-mode button').forEach(b=>b.classList.toggle('active',b.dataset.v===planMode));
   const c=cl(planClient),ps=S.posts.filter(p=>p.client===planClient&&p.date.startsWith(planMonth)).sort((a,b)=>a.date.localeCompare(b.date));
-  const main=$('#plan-main');
-  if(planMode==='cal'){const [y,m]=planMonth.split('-').map(Number);const first=new Date(y,m-1,1),dow=(first.getDay()+6)%7,days=new Date(y,m,0).getDate();let h='<div class="card"><div class="cal">'+['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<div class="dh">${d}</div>`).join('');
+  const main=$('#plan-main');const feedMode=planMode==='feed'||planMode==='ig';main.className=feedMode?'c-12':'c-9';if(main.nextElementSibling)main.nextElementSibling.hidden=feedMode;
+  if(feedMode){main.innerHTML=planFeed(c)}
+  else if(planMode==='cal'){const [y,m]=planMonth.split('-').map(Number);const first=new Date(y,m-1,1),dow=(first.getDay()+6)%7,days=new Date(y,m,0).getDate();let h='<div class="card"><div class="cal">'+['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<div class="dh">${d}</div>`).join('');
     for(let i=0;i<dow;i++)h+='<div class="d off"></div>';
     for(let d=1;d<=days;d++){const iso=`${planMonth}-${String(d).padStart(2,'0')}`;h+=`<div class="d ${iso===TODAY?'today':''}"><span class="n">${d}</span>${ps.filter(p=>p.date===iso).map(p=>`<div class="p s-${p.status}" data-post="${p.id}" title="${esc(p.title)} · ${stName(p.status)}">${p.type==='Reel'?'▶ ':''}${esc(p.title)}</div>`).join('')}</div>`}
     main.innerHTML=h+'</div><div class="legend" style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px">'+STATUS.map(s=>`<span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(--${({konzept:'faint',briefing:'violet',produktion:'blue',intern:'warn',freigabe:'warn',freigegeben:'accent',geplant:'accent',live:'good'})[s[0]]})"></i>${s[1]}</span>`).join('')+'<span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(--rose)"></i>Änderung angefragt</span></div>'}
-  else if(planMode==='ig'){main.innerHTML=igProfile(c,S.posts.filter(p=>p.client===planClient).sort((a,b)=>b.date.localeCompare(a.date)),true)}
   else{main.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Datum</th><th>Beitrag</th><th>Format</th><th>Plattform</th><th>Status</th><th>Kommentare</th></tr></thead><tbody>${ps.map(p=>`<tr data-post="${p.id}"><td class="num" style="color:var(--muted)">${dDE(p.date,{weekday:'short',day:'numeric',month:'short'})}</td><td><b>${esc(p.title)}</b></td><td>${p.type}</td><td style="color:var(--muted)">${p.pf}</td><td><span class="pill ${stPill(p.status)}">${stName(p.status)}</span></td><td class="num">${p.comments.length||'—'}</td></tr>`).join('')}</tbody></table></div>`}
   const n=ps.filter(p=>p.status!=='konzept').length,pct=Math.min(100,Math.round(n/c.soll*100));
   const by=s=>ps.filter(p=>p.status===s).length;
@@ -909,6 +909,23 @@ $('#plan-mode').addEventListener('click',e=>{const b=e.target.closest('button');
 function avatarOf(c){const b=brand(c.id),fs=b.files||[];const a=fs.find(f=>f.kind==='avatar'&&f.data);if(a)return `<img src="${esc(a.data)}" alt="">`;if(b.logoSvg)return `<img class="logo" src="data:image/svg+xml;utf8,${encodeURIComponent(b.logoSvg)}" alt="">`;const l=fs.find(f=>f.kind==='logo-png'&&f.data);return l?`<img class="logo" src="${esc(l.data)}" alt="">`:esc(c.name[0])}
 function postImg(p){if((p.creative||[]).length)return mUrl(p.client,p.creative[0]);const m=(p.media||[]).find(x=>{const f=mFile(p.client,x);return !f||isImg(f)});return m?mUrl(p.client,m):''}
 function tileBg(p){const u=postImg(p);return u?` style="background-image:linear-gradient(180deg,#0000 55%,#0009),url('${esc(u)}')"`:''}
+// Redaktionsplan wie im Kunden-Dashboard: links der Feed, wie er auf Instagram aussehen wird, rechts der Posting-Plan (nächster Termin zuerst)
+function planFeed(c){const all=S.posts.filter(p=>p.client===c.id&&!p.ad&&p.status!=='themen');
+  const dsc=(a,b)=>String(b.date||'').localeCompare(String(a.date||'')),asc=(a,b)=>(a.date?0:1)-(b.date?0:1)||String(a.date||'').localeCompare(String(b.date||''))||String(a.time||'').localeCompare(String(b.time||''));
+  const feed=all.filter(p=>p.type!=='Story').sort(dsc),storys=all.filter(p=>p.type==='Story').sort(dsc),plan=all.filter(p=>p.status!=='live').sort(asc);
+  const nOk=all.filter(p=>['freigegeben','geplant','live'].includes(p.status)).length,nOffen=all.filter(p=>['freigabe','aenderung'].includes(p.status)).length;
+  const dK=p=>p.date?p.date.slice(8,10)+'.'+p.date.slice(5,7)+'.':'ohne Termin';
+  const dL=p=>p.date?dDE(p.date,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})+(p.time?', '+esc(p.time)+' Uhr':''):'ohne Termin';
+  const art=p=>({Feed:'Beitrag',Carousel:'Karussell',Reel:'Reel',Story:'Story'})[p.type]||esc(p.type||'Beitrag');
+  const dot=p=>`<span class="fp-st s-${esc(p.status)}"><i></i>${stName(p.status)}</span>`;
+  const ic=p=>p.type==='Carousel'?'<svg viewBox="0 0 24 24" class="fp-ic"><rect x="3" y="7" width="14" height="14" rx="3" fill="currentColor"/><path d="M8 4h10a3 3 0 0 1 3 3v10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>':p.type==='Reel'?'<svg viewBox="0 0 24 24" class="fp-ic"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>':'';
+  const lg=cliLogo(c),web=(c.firma&&c.firma.web)||'';
+  const tile=p=>{const u=postImg(p),n=(p.comments||[]).length;return `<button type="button" class="fp-tile" data-post="${p.id}" title="${esc(p.title)} · ${stName(p.status)}">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:`<span class="fp-nt">${esc(p.title)}</span>`}<span class="fp-tl">${dot(p)}</span><span class="fp-bt"><b>${dK(p)}</b>${n?`<span class="fp-cm">${n} ✎</span>`:''}${ic(p)}</span></button>`};
+  const row=p=>{const u=postImg(p);return `<li><button type="button" class="fp-row" data-post="${p.id}"><span class="fp-th">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:''}</span><span class="fp-tx"><b>${esc(p.title)}</b><span>${dL(p)} · ${art(p)}${p.status==='aenderung'?' · Korrektur offen':''}</span></span><span class="pill ${stPill(p.status)}">${stName(p.status)}</span></button></li>`};
+  return `<div class="fp"><section class="card fp-feed" aria-label="Feed-Vorschau"><div class="fp-head"><span class="fp-av ${lg&&lg.voll?'voll':''}">${lg?`<img src="${esc(lg.src)}" alt="">`:esc(String(c.name||'?')[0])}</span><div><p class="fp-name">${esc(c.handle||c.name)}<span>Vorschau</span></p><p class="fp-cnt"><span><b class="num">${feed.length}</b> Beiträge</span><span><b class="num">${nOk}</b> freigegeben</span><span><b class="num">${nOffen}</b> offen</span></p><p class="fp-bio"><b>${esc(c.name)}</b><br>${[c.branche,(c.pf||[]).join(' / ')].filter(Boolean).map(esc).join(' · ')}${web?`<br><span>${esc(web)}</span>`:''}</p></div></div>
+    ${storys.length?`<div class="fp-storys">${storys.map(p=>{const u=postImg(p);return `<button type="button" class="fp-story" data-post="${p.id}" title="${esc(p.title)}"><span class="s-${esc(p.status)}">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:''}</span><small>${p.date?dK(p):'Story'}</small></button>`}).join('')}</div>`:''}
+    ${feed.length?`<div class="fp-grid">${feed.map(tile).join('')}</div>`:`<p class="fp-empty">Noch keine Beiträge im Plan.</p>`}</section>
+   <aside class="card fp-plan"><div class="fp-ph"><h2>Posting-Plan</h2><span>nächster Termin zuerst</span></div>${plan.length?`<ul>${plan.map(row).join('')}</ul>`:`<p class="fp-empty">${all.length?'Alles gepostet.':'Noch keine Beiträge im Plan.'}</p>`}</aside></div>`}
 function igProfile(c,ps,internal){ps=ps.filter(p=>!p.ad&&p.status!=='themen');const st=p=>p.status==='live'||p.status==='geplant'||p.status==='freigegeben'?'ok':p.status==='aenderung'?'bad':p.status==='freigabe'?'':'grey';
   return `<div class="ig"><div class="ph"><div class="av"><div>${avatarOf(c)}</div></div><div class="stats"><div><b class="num">${ps.length}</b><span>Beiträge</span></div><div><b class="num">${c.followers}</b><span>Follower</span></div><div><b class="num">${Math.round(ps.length*0.6)}</b><span>Gefolgt</span></div></div></div><div class="bio"><b>${esc(c.name)}</b>@${c.handle} · ${c.branche}<br>Geplanter Feed – neueste Beiträge zuerst.</div><div class="igtabs"><span class="on">▦ BEITRÄGE</span><span>▶ REELS</span><span>◎ MARKIERT</span></div><div class="iggrid">${ps.map(p=>`<div class="tile v${p.v}" data-post="${p.id}"${tileBg(p)}><i class="stx ${st(p)}" title="${stName(p.status)}"></i><span class="tp">${p.type==='Reel'?'▶':p.type==='Carousel'?'▣':p.type==='Story'?'◷':dDE(p.date)}</span><span>${esc(p.title)}</span></div>`).join('')}</div></div>`}
 function rBoard(){const cols=STATUS.map(s=>s[0]);cols.splice(5,0,'aenderung');
@@ -2120,7 +2137,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-24-1';
+const APP_V='2026-12-24-2';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
