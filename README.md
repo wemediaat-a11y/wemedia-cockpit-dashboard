@@ -28,3 +28,7 @@ Bei jedem Go-live zwei Stellen gleich hochzählen: `APP_V` in `index.html` und `
 ## Kundenlogos
 
 Fertige Logo-Kacheln liegen in `logos/<kunde>.jpg` (quadratisch). Am Kunden steht im Feld `logo` der Pfad (z. B. `logos/mayduna.jpg`). Die Kunden-Box und der Kopf im Kundenprofil zeigen dieses Logo; ohne Eintrag wird das Logo aus dem Markenprofil genommen, sonst der Anfangsbuchstabe.
+
+## Onboarding
+
+Eigener Bereich (`onboarding`) zwischen „Projekte & To-dos“ und „Social Media“, für Super-Admin und Social Media. Neue Kunden aus dem CRM (`fromDeal`) stehen dort, bis das Onboarding abgeschlossen ist (`brands.ob.doneAt`) – erst dann erscheinen sie in der Kundenliste von Social Media. Bestandskunden ohne Deal bleiben in Social Media und stehen im Onboarding unter „Markenprofil nachtragen“.
