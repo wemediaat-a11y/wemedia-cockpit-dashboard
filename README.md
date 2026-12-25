@@ -47,3 +47,6 @@ Meeting-Protokolle stehen im Kundenprofil im eigenen Reiter „Meetings“ (neue
 
 
 Kontakte, „Gut zu wissen“ und Meeting-Protokolle liegen in der eigenen Tabelle `client_intern` (nur Team, Kunden mit Portal-Login haben keinen Zugriff). Anzeige und Bearbeiten im Kundenprofil unter „Profil & Marke“. Vereinbarte Leistungen stehen in `clients.data.leistung`. Branchen-Vorlagen im Markenprofil gibt es live nur noch bei neuen Kunden aus dem Verkaufsgespräch.
+
+## Wissensdatenbank
+Tabellen `wissen` (Einträge mit Art, Quelle, Status vorschlag/aktiv/abgelehnt/veraltet) und `wissen_quellen` (was schon ausgewertet ist), nur Team. Reiter „Wissen“ im Kundenprofil (`wissen.js`). Die Aktion `lernen` im `content-agent` wertet neue Protokolle, „Gut zu wissen“ und Kundenkommentare aus (4 pro Aufruf; `nur_zaehlen` kostet nichts) und schreibt Vorschläge. Nach dem Speichern eines Protokolls läuft sie automatisch. Der Content-Agent bekommt nur bestätigte Einträge (`kundenwissen`).

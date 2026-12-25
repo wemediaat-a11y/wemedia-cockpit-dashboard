@@ -277,3 +277,8 @@ body:has(#drawer.open) .pm-nudge{right:auto;left:292px}
 .card .field .pr-bar select{width:auto;height:32px;padding:0 8px;border-radius:9px;border:0;background:var(--card);font-size:13px}
 .pr-ed{min-height:280px;max-height:62vh;overflow:auto;padding:16px 18px;outline:0;max-width:none}.pr-ed:focus-visible{box-shadow:none}
 .pr-link{display:flex;gap:6px;padding:8px 9px;border-bottom:1px solid var(--hair-strong)}.card .field .pr-link input{height:34px;flex:1}
+/* Wissensdatenbank */
+.wi-k{margin-bottom:var(--gap)}.wi-z{display:flex;gap:16px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--hair-strong)}.wi-z>div:first-child{flex:1;min-width:0}.wi-z p{margin:0;font-size:14.5px;line-height:1.5}.wi-z small{display:block;margin-top:3px;font-size:12px;color:var(--faint)}.wi-z .pill{margin-right:4px}
+.wi-b{display:flex;gap:6px;flex:none}.wi-b.leise{opacity:.45;transition:opacity .15s}.wi-z:hover .wi-b.leise,.wi-b.leise:focus-within{opacity:1}.wi-lauf{font-size:13.5px;color:var(--muted);align-self:center}
+.wi-f{display:grid;grid-template-columns:170px 1fr auto auto;gap:8px;align-items:start;padding:10px 0}.wi-f textarea{border:1px solid var(--hair-strong);border-radius:14px;padding:10px 14px;font:inherit;font-size:14.5px;background:var(--panel);color:var(--ink);resize:vertical;outline:0}
+@media(max-width:760px){.wi-z{flex-direction:column;gap:8px}.wi-f{grid-template-columns:1fr 1fr}.wi-f .sel,.wi-f textarea{grid-column:1/-1}.wi-b.leise{opacity:1}}
