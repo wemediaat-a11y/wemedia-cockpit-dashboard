@@ -43,5 +43,7 @@ Standard-Ansicht im Kundenprofil (Tab „Redaktionsplan“, jetzt der erste Tab)
 - `clickup-import`: einmaliger Umzug der Redaktionspläne aus ClickUp (24.12.2026, 761 Beiträge). Ohne gültiges Ticket (`agent_tickets`, purpose `clickup-import`) macht die Funktion nichts.
 
 ## Internes zum Kunden
+Meeting-Protokolle stehen im Kundenprofil im eigenen Reiter „Meetings“ (neuestes oben und offen); Kontakte und „Gut zu wissen“ bleiben unter „Profil & Marke“.
+
 
 Kontakte, „Gut zu wissen“ und Meeting-Protokolle liegen in der eigenen Tabelle `client_intern` (nur Team, Kunden mit Portal-Login haben keinen Zugriff). Anzeige und Bearbeiten im Kundenprofil unter „Profil & Marke“. Vereinbarte Leistungen stehen in `clients.data.leistung`. Branchen-Vorlagen im Markenprofil gibt es live nur noch bei neuen Kunden aus dem Verkaufsgespräch.

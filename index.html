@@ -495,7 +495,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=12">
+<link rel="stylesheet" href="projekte.css?v=13">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -603,7 +603,7 @@ td.r,th.r{text-align:right}
   <section class="view" id="v-kunde">
     <div class="page-head"><div class="kp-head"><span class="co" id="kp-av">S</span><div><div class="eyebrow"><button class="link" data-go="social:kunden" style="color:var(--muted)">← Alle Kunden</button> · Kundenprofil</div><h1 id="kp-name" style="margin:2px 0">Kunde</h1><p id="kp-sub" style="margin:0"></p></div></div><div class="actions" id="kp-actions"></div></div>
     <div class="grid g-4" style="margin-bottom:var(--gap)" id="kp-kpis"></div>
-    <div class="toolbar"><div class="tabs" id="kp-tabs"><button data-t="plan" class="active">Redaktionsplan</button><button data-t="camps">Kampagnen <span class="pill warn" id="kp-ka-n">0</span></button><button data-t="profil">Profil & Marke</button></div><div class="actions" id="plan-sel" hidden><select class="sel" id="plan-client" hidden></select><select class="sel kp-dd" id="plan-month" aria-label="Monat"></select><select class="sel kp-dd" id="plan-mode" aria-label="Ansicht"><option value="feed">Vorschau &amp; Plan</option><option value="cal">Kalender</option><option value="list">Liste</option></select></div></div>
+    <div class="toolbar"><div class="tabs" id="kp-tabs"><button data-t="plan" class="active">Redaktionsplan</button><button data-t="camps">Kampagnen <span class="pill warn" id="kp-ka-n">0</span></button><button data-t="meet">Meetings</button><button data-t="profil">Profil & Marke</button></div><div class="actions" id="plan-sel" hidden><select class="sel" id="plan-client" hidden></select><select class="sel kp-dd" id="plan-month" aria-label="Monat"></select><select class="sel kp-dd" id="plan-mode" aria-label="Ansicht"><option value="feed">Vorschau &amp; Plan</option><option value="cal">Kalender</option><option value="list">Liste</option></select></div></div>
     <div id="kp-plan" hidden>
       <div id="plan-mcard"></div>
       <div class="grid g-12">
@@ -612,6 +612,7 @@ td.r,th.r{text-align:right}
       </div>
     </div>
     <div id="kp-campsv" hidden><div class="toolbar"><div style="font-size:12.5px;color:var(--muted)">Jede Kampagne startet erst nach Budget-Freigabe durch den Kunden.</div><button class="btn primary" data-open="camp">+ Neue Kampagne</button></div><div class="client-grid" id="kp-camplist"></div></div>
+    <div id="kp-meet" hidden></div>
     <div class="grid g-12" id="kp-profil">
       <div class="c-7">
         <div class="card"><div class="card-head"><div><h2>Markenprofil</h2><div class="sub">Grundlage für Content-, Grafik- und Performance-Agent. Die Agents lernen aus jeder Freigabe und jeder Änderung des Kunden.</div></div><span class="pill acc" id="kp-learn"></span></div><div id="kp-brand"></div></div>
@@ -708,8 +709,8 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=12"></script>
-<script src="projekte.js?v=12"></script>
+<script src="iso.js?v=13"></script>
+<script src="projekte.js?v=13"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -1472,7 +1473,7 @@ function rKunde(){const c=cl(profClient)||allClients()[0];if(!c){location.hash='
   $('#kp-actions').innerHTML=`${b.ob&&b.ob.doneAt?'':`<button class="btn primary" data-go="onb:${c.id}">${b.ob?'Onboarding fortsetzen':'Onboarding starten'}</button>`}${b.sci?`<button class="btn" data-go="onb:${c.id}" data-sci-jump="1">Social CI & Beispiel-Posts</button>`:''}${b.figma&&b.figma.url?`<a class="btn" href="${esc(figUrl(b.figma,'posts'))}" target="_blank" rel="noopener">Figma-Posts ↗</a>`:''}<button class="btn" id="kp-portal">Kundenansicht</button><button class="btn ${b.ob&&b.ob.doneAt?'primary':''}" data-open="post">+ Beitrag</button>`;
   $$('#kp-actions [data-open]').forEach(x=>x.onclick=()=>{$('#np-client').innerHTML=allClients().map(o=>`<option value="${o.id}" ${o.id===c.id?'selected':''}>${esc(o.name)}</option>`).join('');$('#m-post').classList.add('open');$('#scrim').classList.add('open')});
   $('#kp-portal').onclick=()=>{planClient=c.id;location.hash='portal'};
-  $$('#kp-tabs button').forEach(x=>x.classList.toggle('active',x.dataset.t===kpTab));$('#kp-profil').hidden=kpTab!=='profil';$('#kp-plan').hidden=$('#plan-sel').hidden=kpTab!=='plan';$('#kp-campsv').hidden=kpTab!=='camps';$('#kp-ka-n').textContent=ks.filter(k=>['freigabe','aenderung'].includes(k.status)).length;
+  $$('#kp-tabs button').forEach(x=>x.classList.toggle('active',x.dataset.t===kpTab));$('#kp-profil').hidden=kpTab!=='profil';$('#kp-plan').hidden=$('#plan-sel').hidden=kpTab!=='plan';$('#kp-campsv').hidden=kpTab!=='camps';$('#kp-meet').hidden=kpTab!=='meet';if(kpTab==='meet')rMeet(c);$('#kp-ka-n').textContent=ks.filter(k=>['freigabe','aenderung'].includes(k.status)).length;
   if(kpTab==='plan'){planClient=c.id;rPlan();const pt=(S.tasks||[]).find(t=>t.kind==='plan'&&t.clientId===c.id&&!t.done);if(pt&&S.role!=='kunde'){pt.done=true;pt.doneAt=TODAY;pt.doneText='✓ Redaktionsplan für '+c.name+' begonnen';save();updateBell()}}if(kpTab==='camps'){const order={aenderung:0,freigabe:1,aktiv:2,freigegeben:3,entwurf:4,beendet:5};$('#kp-camplist').innerHTML=ks.slice().sort((a,b)=>order[a.status]-order[b.status]||a.start.localeCompare(b.start)).map(k=>campCard(k,true)).join('')||'<div class="card" style="color:var(--faint)">Noch keine Kampagnen – mit „Neue Kampagne“ anlegen.</div>'}
   const n=planned(c.id),fg=ps.filter(p=>p.status==='freigabe').length,ae=ps.filter(p=>p.status==='aenderung').length,ak=ks.filter(k=>k.status==='aktiv'),kf=ks.filter(k=>['freigabe','aenderung'].includes(k.status));
   $('#kp-kpis').innerHTML=[[MON0+' geplant',c.soll?`${n} / ${c.soll}`:'–',c.soll?`Planung bis ${lastDate(c.id)}`:'Keine organischen Beiträge im Paket'],['Freigaben offen',fg+kf.length,`${fg} Beiträge · ${kf.length} Kampagnen-Budgets${ae?` · ${ae} Änderung`:''}`],['Kampagnen aktiv',ak.length,`${eur(sum(ak,k=>k.budget))} Budget · ${eur(sum(ak,k=>k.spend))} ausgegeben`],['Agent-Lernstand',learnScore(c.id)+' %',`${b.learned.length} Regeln aus Feedback · ${c.followers} Follower`]].map(x=>`<div class="card kpi"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('');
@@ -1497,7 +1498,7 @@ function rKunde(){const c=cl(profClient)||allClients()[0];if(!c){location.hash='
   $('#kp-onboard').innerHTML=kpObHtml(c,b);rIntern(c);
 }
 // ---------- Internes zum Kunden (nur Team): Kontakte, Gut zu wissen, Meetings – eigene Tabelle client_intern, für Kunden gesperrt ----------
-const INTERN={};let inEdit=false,inNeu=false;
+const INTERN={};let inEdit=false;
 async function internLaden(cid){if(INTERN[cid])return INTERN[cid];if(!LIVE)return INTERN[cid]=(S.intern&&S.intern[cid])||{};const {data,error}=await sb.from('client_intern').select('data,updated_at').eq('client_id',cid).maybeSingle();if(error)throw error;const d=(data&&data.data)||{};d._at=data?data.updated_at:null;return INTERN[cid]=d}
 async function internSpeichern(cid,aendern){let d;
   if(!LIVE){d=JSON.parse(JSON.stringify(INTERN[cid]||{}));aendern(d);S.intern=S.intern||{};S.intern[cid]=INTERN[cid]=d;save();return}
@@ -1510,16 +1511,29 @@ const mitLinks=x=>esc(x).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target
 async function rIntern(c){const box=$('#kp-intern');if(!box)return;if(S.role==='kunde'){box.innerHTML='';return}
   if(!INTERN[c.id])box.innerHTML='';let d;try{d=await internLaden(c.id)}catch(e){if(profClient===c.id)box.innerHTML=`<div class="card in-card"><h2>Gut zu wissen</h2><div class="s in-leer">Konnte nicht geladen werden: ${esc(e.message||e)}</div></div>`;return}
   if(profClient!==c.id||kpTab!=='profil')return;
-  const K=d.kontakte||[],T=infoTeile(d.info),M=(d.meetings||[]).slice().sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));const nurTeam='<span class="pill in-team">nur Team</span>';
+  const K=d.kontakte||[],T=infoTeile(d.info);const nurTeam='<span class="pill in-team">nur Team</span>';
   box.innerHTML=`<div class="card in-card"><div class="card-head"><h2>Kontakte</h2>${nurTeam}</div>${K.length?`<div class="in-kon">${K.map(k=>`<div><b>${esc(k.name)}</b>${k.rolle?`<span>${esc(k.rolle)}</span>`:''}<p>${k.mail?`<a href="mailto:${esc(k.mail)}">${esc(k.mail)}</a>`:''}${k.tel?`<a href="tel:${esc(k.tel.replace(/[^+\d]/g,''))}">${esc(k.tel)}</a>`:''}</p></div>`).join('')}</div>`:'<div class="s in-leer">Noch keine Kontakte hinterlegt.</div>'}
     ${(d.kanal||[]).length||d.reports||d.drive||d.vertrag?`<div class="kv in-kv">${(d.kanal||[]).length?`<span>Am liebsten per</span><b>${esc(d.kanal.join(', '))}</b>`:''}${d.reports?`<span>Reportings an</span><b>${esc(d.reports)}</b>`:''}${d.drive?`<span>Drive-Ordner</span><b><a href="${esc(d.drive)}" target="_blank" rel="noopener">öffnen ↗</a></b>`:''}${d.vertrag&&seesFees()?`<span>Vertrag</span><b><a href="${esc(d.vertrag)}" target="_blank" rel="noopener">öffnen ↗</a></b>`:''}</div>`:''}</div>
-   <div class="card in-card"><div class="card-head"><div><h2>Gut zu wissen</h2>${d.stand&&!inEdit?`<div class="sub">${esc(d.stand)}</div>`:''}</div><span class="in-act">${nurTeam}<button class="btn sm" id="in-edit">${inEdit?'Abbrechen':'Bearbeiten'}</button></span></div>${inEdit?`<div class="field"><label>Überschriften in GROSSBUCHSTABEN schreiben, dann werden daraus Abschnitte. Bitte keine Passwörter eintragen.</label><textarea id="in-text" rows="18">${esc(d.info||'')}</textarea></div><button class="btn primary sm" id="in-save">Speichern</button>`:T.length?T.map((p,i)=>`<details class="in-d" ${i===0?'open':''}><summary>${esc(p.t)}</summary><div>${mitLinks(p.x)}</div></details>`).join(''):'<div class="s in-leer">Noch nichts eingetragen.</div>'}</div>
-   <div class="card in-card"><div class="card-head"><h2>Meetings${M.length?` <span class="pill">${M.length}</span>`:''}</h2><span class="in-act">${nurTeam}<button class="btn sm" id="in-neu">${inNeu?'Abbrechen':'+ Protokoll'}</button></span></div>${inNeu?`<div class="f-row"><div class="field"><label>Datum</label><input type="date" id="in-md" value="${TODAY}"></div><div class="field"><label>Titel</label><input id="in-mt" value="Update Call"></div></div><div class="field"><label>Protokoll</label><textarea id="in-mx" rows="8"></textarea></div><button class="btn primary sm" id="in-msave" style="margin-bottom:12px">Speichern</button>`:''}${M.length?`<div class="in-ms">${M.map(m=>`<details class="in-d"><summary><b>${m.d?dDE(m.d,{day:'2-digit',month:'2-digit',year:'numeric'}):'ohne Datum'}</b> ${esc(m.t)}</summary><div>${mitLinks(m.x)}</div></details>`).join('')}</div>`:'<div class="s in-leer">Noch keine Protokolle.</div>'}</div>`;
-  $('#in-edit').onclick=()=>{inEdit=!inEdit;rIntern(c)};$('#in-neu').onclick=()=>{inNeu=!inNeu;rIntern(c)};
+   <div class="card in-card"><div class="card-head"><div><h2>Gut zu wissen</h2>${d.stand&&!inEdit?`<div class="sub">${esc(d.stand)}</div>`:''}</div><span class="in-act">${nurTeam}<button class="btn sm" id="in-edit">${inEdit?'Abbrechen':'Bearbeiten'}</button></span></div>${inEdit?`<div class="field"><label>Überschriften in GROSSBUCHSTABEN schreiben, dann werden daraus Abschnitte. Bitte keine Passwörter eintragen.</label><textarea id="in-text" rows="18">${esc(d.info||'')}</textarea></div><button class="btn primary sm" id="in-save">Speichern</button>`:T.length?T.map((p,i)=>`<details class="in-d" ${i===0?'open':''}><summary>${esc(p.t)}</summary><div>${mitLinks(p.x)}</div></details>`).join(''):'<div class="s in-leer">Noch nichts eingetragen.</div>'}</div>`;
+  $('#in-edit').onclick=()=>{inEdit=!inEdit;rIntern(c)};
   const sp=async(b,f,ok)=>{b.disabled=true;try{await internSpeichern(c.id,f);ok();rIntern(c);toast('Gespeichert')}catch(e){b.disabled=false;toast('Nicht gespeichert: '+(e.message||e))}};
-  const s1=$('#in-save');if(s1)s1.onclick=()=>{const v=$('#in-text').value;sp(s1,x=>{x.info=v},()=>{inEdit=false})};
-  const s2=$('#in-msave');if(s2)s2.onclick=()=>{const m={d:$('#in-md').value,t:$('#in-mt').value.trim()||'Meeting',x:$('#in-mx').value.trim()};if(!m.x){$('#in-mx').focus();toast('Bitte das Protokoll eintragen');return}sp(s2,x=>{x.meetings=(x.meetings||[]).concat(m)},()=>{inNeu=false})}}
-$('#kp-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){kpTab=b.dataset.t;inEdit=inNeu=false;rKunde()}});
+  const s1=$('#in-save');if(s1)s1.onclick=()=>{const v=$('#in-text').value;sp(s1,x=>{x.info=v},()=>{inEdit=false})};}
+// Meetings: eigener Reiter, neuestes Protokoll oben und offen; anlegen und ändern kann das ganze Team
+let meEdit=null,meSuche='';const meKey=m=>JSON.stringify([m.d||'',m.t||'',m.x||'']);
+async function rMeet(c){const box=$('#kp-meet');if(S.role==='kunde'){box.innerHTML='';return}if(box.dataset.c!==String(c.id)){box.innerHTML='';box.dataset.c=c.id;meEdit=null;meSuche=''}
+  let d;try{d=await internLaden(c.id)}catch(e){if(profClient===c.id)box.innerHTML=`<div class="card"><h2>Meetings</h2><div class="s in-leer">Konnte nicht geladen werden: ${esc(e.message||e)}</div></div>`;return}
+  if(profClient!==c.id||kpTab!=='meet')return;
+  const alle=(d.meetings||[]).slice().sort((a,b)=>String(b.d||'').localeCompare(String(a.d||''))),neu=meEdit==='neu',alt=meEdit&&!neu?alle.find(m=>meKey(m)===meEdit):null;
+  const dl=x=>x?dDE(x,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}):'ohne Datum',nx=alle.map(m=>m.n).filter(n=>n&&n>=TODAY).sort()[0];
+  const form=(m)=>`<div class="card me-form"><div class="card-head"><h2>${neu?'Neues Protokoll':'Protokoll bearbeiten'}</h2></div><div class="me-f3"><div class="field"><label>Datum</label><input type="date" id="me-d" value="${esc(m.d||'')}"></div><div class="field"><label>Titel</label><input id="me-t" value="${esc(m.t||'')}"></div><div class="field"><label>Nächster Termin (optional)</label><input type="date" id="me-n" value="${esc(m.n||'')}"></div></div><div class="field"><label>Protokoll</label><textarea id="me-x" rows="14" placeholder="Was wurde besprochen, was entschieden, wer macht was bis wann?">${esc(m.x||'')}</textarea></div><div class="in-act"><button class="btn primary" id="me-save">Speichern</button><button class="btn" id="me-ab">Abbrechen</button></div></div>`;
+  box.innerHTML=`<div class="toolbar"><div class="me-info">${alle.length?`Letztes Meeting: <b>${dl(alle[0].d)}</b>`:'Noch kein Meeting eingetragen'}${nx?` · Nächstes: <b>${dl(nx)}</b>`:''} <span class="pill in-team">nur Team</span></div><div class="actions">${alle.length>3?`<input class="sel me-q" id="me-q" type="search" placeholder="In Protokollen suchen" aria-label="In Protokollen suchen" value="${esc(meSuche)}">`:''}${neu?'':'<button class="btn primary" id="me-neu">+ Protokoll</button>'}</div></div>${neu?form({d:TODAY,t:'Update Call',x:'BESPROCHEN\n\n\nNÄCHSTE SCHRITTE\n\n'}):''}<div id="me-list"></div>`;
+  const liste=()=>{const q=meSuche.trim().toLowerCase(),L=alle.filter(m=>!q||(dl(m.d)+' '+m.t+' '+m.x).toLowerCase().includes(q));
+    $('#me-list').innerHTML=L.map((m,i)=>m===alt?form(m):`<details class="card in-d me-m" ${i===0||q?'open':''}><summary><b>${dl(m.d)}</b><span>${esc(m.t)}</span>${m===alle[0]?'<span class="pill good">letztes Meeting</span>':''}</summary><div>${mitLinks(m.x)}</div><p class="me-fuss">${m.by?`<span>eingetragen von ${esc(m.by)}</span>`:m.cu?'<span>aus ClickUp</span>':''}<button class="btn sm" data-me="${esc(meKey(m))}">Bearbeiten</button></p></details>`).join('')||`<div class="card in-leer">${q?'Nichts gefunden.':'Mit „+ Protokoll“ das erste Meeting eintragen.'}</div>`;
+    $$('#me-list [data-me]').forEach(b=>b.onclick=()=>{meEdit=b.dataset.me;rMeet(c)});bind()};
+  const bind=()=>{const s=$('#me-save');if(!s)return;$('#me-ab').onclick=()=>{meEdit=null;rMeet(c)};s.onclick=async()=>{const v={d:$('#me-d').value,t:$('#me-t').value.trim()||'Meeting',x:$('#me-x').value.trim(),n:$('#me-n').value};if(!v.d){$('#me-d').focus();toast('Bitte ein Datum wählen');return}if(!v.x.replace(/BESPROCHEN|NÄCHSTE SCHRITTE|\s/g,'')){$('#me-x').focus();toast('Bitte das Protokoll eintragen');return}
+    s.disabled=true;const key=meEdit;try{await internSpeichern(c.id,x=>{x.meetings=x.meetings||[];if(key==='neu')x.meetings.push({...v,by:me().user.name});else{const i=x.meetings.findIndex(m=>meKey(m)===key);if(i<0)throw new Error('Das Protokoll wurde inzwischen geändert – bitte neu laden');x.meetings[i]={...x.meetings[i],...v}}});meEdit=null;meSuche='';rMeet(c);toast('Protokoll gespeichert')}catch(e){s.disabled=false;toast('Nicht gespeichert: '+(e.message||e))}}};
+  liste();const nb=$('#me-neu');if(nb)nb.onclick=()=>{meEdit='neu';rMeet(c)};const qi=$('#me-q');if(qi)qi.oninput=()=>{meSuche=qi.value;liste()}}
+$('#kp-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){kpTab=b.dataset.t;inEdit=false;meEdit=null;rKunde()}});
 document.addEventListener('change',e=>{const i=e.target.closest('[data-onb]');if(i){brand(profClient).onb[i.dataset.onb]=i.checked;save();rKunde()}});
 
 // ---------- onboarding-wizard (SMM, Schritt für Schritt) ----------
@@ -2166,7 +2180,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-25-1';
+const APP_V='2026-12-25-2';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
