@@ -8,6 +8,7 @@
 //   {action:'slots', client_id, month, count, slots, camps, material, notes?} → Plätze füllen + Fotos zuordnen
 //   {action:'sciex', client_id, sci?}                                → {posts:[4 Beispiel-Posts zum Social CI]}
 //   {action:'brief', post_id | (client_id + post:{…}), notes?}     → {briefing:{…}, caption?}
+//   {action:'skript', client_id, camp:{name,ziel,zielgruppe,start,end,idee}, notes?} → {hooks,szenen,ctas} (Video-Skript nach WEMEDIA-Muster)
 //   {action:'lernen', client_id, nur_zaehlen?}                      → neue Protokolle, „Gut zu wissen“ und Kundenkommentare auswerten:
 //        schreibt Vorschläge in „wissen“ (max. 4 Quellen pro Aufruf) → {neu, ausgewertet, rest, usage}
 // Bestätigtes Wissen (wissen.status = 'aktiv') bekommt der Agent bei jeder Aufgabe mit.
@@ -78,7 +79,22 @@ const KAMPAGNE = {
   },
   required: ["name", "ziel", "zielgruppe", "budget", "start", "end", "idee", "creatives"],
 };
+const DIALOG = { type: "array", description: "Gesprochener Text, Zeile für Zeile. Kurz, natürlich, wie echte Leute reden.", items: { type: "object", properties: { wer: { type: "string", description: "Person 1, Person 2, Person 2 (zur Kamera) oder Sprecher" }, text: { type: "string" } }, required: ["wer", "text"] } };
+const OVERLAY = { type: "array", items: { type: "string" }, description: "Text im Bild, 1–2 kurze Zeilen in GROSSBUCHSTABEN" };
 const TOOLS: Record<string, unknown> = {
+  skript: {
+    name: "videoskript",
+    description: "Gibt das Video-Skript für den Dreh zurück.",
+    input_schema: {
+      type: "object",
+      properties: {
+        hooks: { type: "array", description: "Genau 3 verschiedene Einstiege", items: { type: "object", properties: { visual: { type: "string", description: "Was in den ersten 2 Sekunden zu sehen ist – konkret drehbar, überraschend" }, dialog: DIALOG, overlay: OVERLAY }, required: ["visual", "dialog", "overlay"] } },
+        szenen: { type: "array", description: "Hauptskript: 2–4 Szenen, je ein Argument", items: { type: "object", properties: { titel: { type: "string" }, dialog: DIALOG, visual: { type: "string" }, overlay: OVERLAY }, required: ["titel", "dialog", "visual", "overlay"] } },
+        ctas: { type: "array", description: "Ein Schluss pro Monat bzw. Frist", items: { type: "object", properties: { titel: { type: "string", description: "z. B. Dezember" }, visual: { type: "string" }, dialog: DIALOG, overlay: OVERLAY }, required: ["titel", "visual", "dialog", "overlay"] } },
+      },
+      required: ["hooks", "szenen", "ctas"],
+    },
+  },
   plan: {
     name: "redaktionsplan",
     description: "Gibt den fertigen Redaktionsplan für den Monat zurück.",
@@ -575,6 +591,29 @@ AUFGABE: Erstelle 4 Beispiel-Posts, die zeigen, wie das Social CI von ${client.n
       if (typeof ex === "string") { try { ex = JSON.parse(ex); } catch { ex = []; } }
       await sb.from("events").insert({ type: "agent.sciex", client_id: clientId, payload: { by: prof.name, usage } });
       return json({ posts: Array.isArray(ex) ? ex.slice(0, 4) : [], model: MODEL });
+    }
+
+    if (action === "skript") {
+      const k = (body.camp && typeof body.camp === "object" ? slim(body.camp) : {}) as Record<string, unknown>;
+      const prompt = `${ctxText}
+
+KAMPAGNE: ${JSON.stringify(k)}
+
+AUFGABE: Schreibe das Video-Skript für den Dreh zu dieser Kampagne. Aufbau wie immer bei WEMEDIA:
+1. Genau 3 Hooks, die sich untereinander austauschen lassen: jeder mit eigener Bildidee, kurzem Wortwechsel zwischen zwei Personen, dem Angebot am Ende und einem Overlay.
+2. Hauptskript mit 2–4 kurzen Szenen, je ein Argument (z. B. Standorte, Zeiten, Angebot), das an jeden Hook passt.
+3. Ein CTA pro Monat der Laufzeit mit der jeweiligen Frist; ohne Laufzeit ein CTA ohne Datum.
+Regeln:
+- Preise, Fristen, Standorte, Öffnungszeiten und Leistungen nur verwenden, wenn sie oben im Kontext oder in den Hinweisen stehen. Fehlt etwas, [Platzhalter in Klammern].
+- Bildideen mit einfachen Mitteln am Ort des Kunden drehbar, zwei Personen, Hochformat.
+- Dialoge schlagfertig und kurz, höchstens 2 Sätze pro Zeile. Kein Werbesprech.
+STILBEISPIEL für einen Hook (nur Ton und Aufbau, Inhalt nicht übernehmen): Person 1 stemmt mit voller Anstrengung eine Hantelscheibe, darauf klebt ein Zettel mit dem alten Preis. Person 2 klebt den neuen Preis darüber, ab da geht es ganz leicht. „Was soll das jetzt?“ – „Weniger zahlen, mehr stemmen!“ – „Okay, der war gut.“ Overlay: WENIGER ZAHLEN. / MEHR STEMMEN.${body.notes ? `\nHINWEISE VOM TEAM: ${String(body.notes).slice(0, 3000)}` : ""}`;
+      const { out, usage } = await claude(TOOLS.skript as { name: string }, prompt, 10000);
+      const L = (v: unknown) => { if (typeof v === "string") { try { v = JSON.parse(v); } catch { v = []; } } return Array.isArray(v) ? v : []; };
+      const erg = { hooks: L(out.hooks), szenen: L(out.szenen), ctas: L(out.ctas) };
+      if (!erg.hooks.length || !erg.szenen.length) return json({ error: "Der Agent hat kein vollständiges Skript geliefert – bitte nochmal versuchen." }, 502);
+      await sb.from("events").insert({ type: "agent.skript", client_id: clientId, payload: { kampagne: k.name ?? "", by: prof.name, usage } });
+      return json({ ...erg, model: MODEL });
     }
 
     if (action === "camps") {

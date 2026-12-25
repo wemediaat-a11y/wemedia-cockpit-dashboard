@@ -282,3 +282,7 @@ body:has(#drawer.open) .pm-nudge{right:auto;left:292px}
 .wi-b{display:flex;gap:6px;flex:none}.wi-b.leise{opacity:.45;transition:opacity .15s}.wi-z:hover .wi-b.leise,.wi-b.leise:focus-within{opacity:1}.wi-lauf{font-size:13.5px;color:var(--muted);align-self:center}
 .wi-f{display:grid;grid-template-columns:170px 1fr auto auto;gap:8px;align-items:start;padding:10px 0}.wi-f textarea{border:1px solid var(--hair-strong);border-radius:14px;padding:10px 14px;font:inherit;font-size:14.5px;background:var(--panel);color:var(--ink);resize:vertical;outline:0}
 @media(max-width:760px){.wi-z{flex-direction:column;gap:8px}.wi-f{grid-template-columns:1fr 1fr}.wi-f .sel,.wi-f textarea{grid-column:1/-1}.wi-b.leise{opacity:1}}
+/* Video-Skript in der Kampagne */
+.sk .in-act{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}.sk-hin{margin:0 0 8px;font-size:13px;color:var(--muted)}.sk-d{background:var(--card);border-radius:16px;padding:12px 16px}.sk-d summary{cursor:pointer;font-weight:600;font-size:14px}.sk-d summary small{font-weight:400;color:var(--faint);margin-left:6px}.sk-d .pr{margin-top:14px}.sk .pr-ed{max-height:52vh}.sk .section-title .pill{margin-left:6px}
+.sk .pr-bar select{width:auto;height:32px;padding:0 8px;border-radius:9px;border:0;background:var(--card);font:inherit;font-size:13px;color:var(--ink)}.pr-link input{height:34px;flex:1;border:1px solid var(--hair-strong);border-radius:12px;padding:0 12px;font:inherit;background:var(--panel);color:var(--ink)}
+.pr h3:not(:first-child){margin-top:28px}.sk{margin-top:18px}

@@ -53,3 +53,6 @@ Tabellen `wissen` (Einträge mit Art, Quelle, Status vorschlag/aktiv/abgelehnt/v
 
 ## E-Mail-Erinnerung Tagesreport
 Edge Function `erinnerung`, ausgelöst von pg_cron (Job `tagesreport-erinnerung`), Mo–Fr 16:30 Wiener Zeit, nicht an österreichischen Feiertagen. Empfänger stehen in `team_mail` (die Login-Adressen in `profiles` bleiben getrennt), verschickt wird über Resend. Secrets: `RESEND_API_KEY`, optional `RESEND_FROM`. `{nur_zeigen:true}` verschickt nichts.
+
+## Video-Skript
+Jede Kampagne hat ein Video-Skript nach WEMEDIA-Muster (3 Hooks, Hauptskript, ein CTA pro Monat, Referenzen), nur fürs Team sichtbar. Code in `skript.js`, gespeichert in `campaigns.data.skript` (`h`,`x`,`am`,`von`), Agent-Aktion `skript` im `content-agent`.

@@ -495,7 +495,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=15">
+<link rel="stylesheet" href="projekte.css?v=16">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -710,10 +710,11 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=15"></script>
-<script src="protokoll.js?v=15"></script>
-<script src="wissen.js?v=15"></script>
-<script src="projekte.js?v=15"></script>
+<script src="iso.js?v=16"></script>
+<script src="protokoll.js?v=16"></script>
+<script src="wissen.js?v=16"></script>
+<script src="skript.js?v=16"></script>
+<script src="projekte.js?v=16"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -1908,9 +1909,10 @@ function openCamp(id){const k=camp(id);if(!k)return;const c=cl(k.client),role=S.
   const budget=chg+`<div class="budget"><div class="hl"><span>Mediabudget gesamt</span><b class="num">${eur(k.budget)}</b></div><div><span>Laufzeit</span><b class="num">${d} Tage</b></div><div><span>Ø pro Tag</span><b class="num">${eur(k.budget/d)}</b></div>${act?`<div><span>Bisher ausgegeben</span><b class="num">${eur(k.spend)}</b></div><div><span>${resLabel(k)}</span><b class="num">${k.res}</b></div><div><span>Kosten pro Ergebnis</span><b class="num">${eur(k.spend/Math.max(1,k.res))}</b></div>`:`<div><span>Ziel</span><b>${k.goal}</b></div>`}</div>`;
   const creHtml=k.cre.map(t=>{const p=S.posts.find(x=>x.client===k.client&&x.title.toLowerCase().includes(t.toLowerCase()));return p?`<div class="row" data-post="${p.id}"><div class="th v${p.v}" style="width:36px;height:36px;border-radius:9px"></div><div><div class="t">${esc(p.title)}</div><div class="s">${p.type} · ${stName(p.status)}</div></div><span class="r pill">→</span></div>`:`<div class="row"><span class="co">▦</span><div><div class="t">${esc(t)}</div><div class="s">Creative folgt</div></div></div>`}).join('');
   const form=canEdit?`<div class="field"><label>Kampagnenname</label><input id="ck-name" value="${esc(k.name)}"></div><div class="f-row"><div class="field"><label>Ziel</label><select id="ck-goal">${['Leads','Termine','Verkäufe','Reichweite'].map(g=>`<option ${k.goal===g?'selected':''}>${g}</option>`).join('')}</select></div><div class="field"><label>Plattform</label><select id="ck-pf">${['Meta','Google','Meta + Google','TikTok'].map(g=>`<option ${k.pf===g?'selected':''}>${g}</option>`).join('')}</select></div></div><div class="f-row"><div class="field"><label>Start</label><input id="ck-start" type="date" value="${k.start}"></div><div class="field"><label>Ende</label><input id="ck-end" type="date" value="${k.end}"></div></div><div class="field"><label>Mediabudget gesamt (€)</label><input id="ck-budget" type="number" min="50" step="50" value="${k.budget}"></div><div class="field"><label>Zielgruppe</label><input id="ck-aud" value="${esc(k.aud)}"></div>`
-    :`<div class="kv" style="margin:8px 0 4px"><span>Zielgruppe</span><b>${esc(k.aud)}</b><span>Plattform</span><b>${k.pf}</b><span>Betreut von</span><b>Meryem (Wemedia)</b></div>`;
+    :`<div class="kv" style="margin:8px 0 4px"><span>Zielgruppe</span><b>${esc(k.aud)}</b><span>Plattform</span><b>${k.pf}</b><span>Betreut von</span><b>${esc(teamName('smm'))} (Wemedia)</b></div>`;
   $('#dr-body').innerHTML=`<div class="steps ${role==='kunde'?'s4':'s5'}">${steps}</div>${k.approval?`<div class="okby">✓ Budget ${eur(k.approval.amount)} freigegeben von ${esc(k.approval.by)} am ${dDE(k.approval.at,{day:'numeric',month:'long',year:'numeric'})}</div>`:''}${budget}${form}
     <div class="section-title">Creatives aus dem Redaktionsplan</div><div class="row-list">${creHtml||'<div style="color:var(--faint);font-size:13px">Noch keine Creatives zugeordnet.</div>'}</div>
+    ${canEdit?skHtml(k):''}
     ${role==='kunde'&&k.status==='freigabe'?`<label class="chk"><input type="checkbox" id="ck-ok"><span>Ich gebe das Mediabudget von <b>${eur(k.budget)}</b> für „${esc(k.name)}“ (${dDE(k.start)} – ${dDE(k.end)}) frei. Die Ausgaben laufen über Wemedia und werden mir in Rechnung gestellt.</span></label>`:''}
     <div class="section-title">Kommentare & Feedback</div><div class="cmts">${k.comments.filter(x=>role!=='kunde'||x.who!=='Agent').map(x=>`<div class="cmt ${x.who==='Kunde'?'kunde':x.who==='Agent'?'ai':''}"><span class="avatar sm">${x.who==='Kunde'?c.name[0]:x.who==='Agent'?'✦':x.who.slice(0,2).toUpperCase()}</span><div><b>${esc(x.who==='Agent'?'Performance-Agent':x.who)}<small>${esc(x.at)}</small></b>${esc(x.text)}</div></div>`).join('')||'<div style="color:var(--faint);font-size:13px">Noch keine Kommentare.</div>'}</div>
     <div class="cmt-in"><input id="dr-cmt" placeholder="${role==='kunde'?'Ihre Anmerkung …':'Kommentar …'}"><button class="btn primary" id="dr-send">Senden</button></div>`;
@@ -1923,7 +1925,8 @@ function openCamp(id){const k=camp(id);if(!k)return;const c=cl(k.client),role=S.
   bind('ca-chg-no',()=>{k.comments.push({who:'Kunde',text:`Budget-Anpassung abgelehnt – ${eur(k.budget)} bleibt.`,at:'Heute'});learn(k.client,'Budget-Erhöhung abgelehnt bei „'+k.name+'“ – Kunde will Budget stabil halten','Kampagne · Kunde');k.change=null;save();close();rAll();toast('Abgelehnt – Budget bleibt bei '+eur(k.budget))});
   bind('ca-approve',()=>{if(!$('#ck-ok').checked){$('#ck-ok').focus();toast('Bitte die Budget-Freigabe bestätigen');return}k.status='freigegeben';k.approval={by:nm(),at:TODAY,amount:k.budget};k.comments.push({who:'Kunde',text:`Mediabudget ${eur(k.budget)} freigegeben ✓`,at:'Heute'});save();close();rAll();toast(`Budget ${eur(k.budget)} freigegeben – Wemedia startet die Kampagne`)});
   bind('ca-change',()=>{const t=$('#dr-cmt').value.trim();if(!t){$('#dr-cmt').focus();toast('Bitte kurz beschreiben, was geändert werden soll (z. B. Budget, Laufzeit)');return}k.comments.push({who:'Kunde',text:t,at:'Heute'});k.status='aenderung';learn(k.client,t,'Kampagne · '+k.name);save();close();rAll();toast('Änderung angefragt – geht an Ihre Social-Media-Managerin')});
-  const readForm=()=>{k.name=$('#ck-name').value.trim()||k.name;k.goal=$('#ck-goal').value;k.pf=$('#ck-pf').value;k.start=$('#ck-start').value||k.start;k.end=$('#ck-end').value||k.end;k.budget=+$('#ck-budget').value||k.budget;k.aud=$('#ck-aud').value};
+  if(canEdit)skBind(k,()=>readForm());
+  const readForm=()=>{skSichern(k);k.name=$('#ck-name').value.trim()||k.name;k.goal=$('#ck-goal').value;k.pf=$('#ck-pf').value;k.start=$('#ck-start').value||k.start;k.end=$('#ck-end').value||k.end;k.budget=+$('#ck-budget').value||k.budget;k.aud=$('#ck-aud').value};
   bind('ca-save',()=>{readForm();save();close();rAll();toast('Kampagne gespeichert')});
   bind('ca-tofg',()=>{readForm();k.status='freigabe';k.approval=null;k.comments.push({who:nm().split(' ')[0],text:`Zur Budget-Freigabe gesendet: ${eur(k.budget)}, ${dDE(k.start)} – ${dDE(k.end)}.`,at:'Heute'});save();close();rAll();toast(`An ${c.name} zur Budget-Freigabe gesendet`)});
   bind('ca-start',()=>{k.status='aktiv';k.spend=0;k.res=0;save();close();rAll();toast('Kampagne gestartet – Performance-Agent übernimmt Reporting')});
@@ -2184,7 +2187,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-25-4';
+const APP_V='2026-12-25-5';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
