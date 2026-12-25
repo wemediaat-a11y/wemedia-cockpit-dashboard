@@ -1,6 +1,6 @@
 // WEMEDIA erinnerung: E-Mail um 16:30 an alle, die ihren Tagesreport noch nicht abgegeben haben.
 // Aufruf durch pg_cron (Job „tagesreport-erinnerung“), Mo–Fr um 14:30 und 15:30 UTC – verschickt wird nur in der Stunde, in der es in Wien 16 Uhr ist.
-// Auth: Ticket aus agent_tickets mit purpose 'erinnerung' im Feld „ticket“. {nur_zeigen:true} verschickt nichts und zeigt, wer dran wäre.
+// Auth: Ticket aus agent_tickets mit purpose 'erinnerung' im Feld „ticket“. {nur_zeigen:true} verschickt nichts und zeigt, wer dran wäre. {test:true} schickt eine Testmail nur an Admins aus team_mail.
 // Secrets: RESEND_API_KEY (Pflicht), RESEND_FROM (optional). Empfänger: Tabelle team_mail. Doppelt senden verhindert mail_log.
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json" } });
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
     const w = wien(), key = Deno.env.get("RESEND_API_KEY");
     const frei = ["Sat", "Sun"].includes(w.wt) || feiertag(w.tag);
     const [{ data: team, error }, { data: reps, error: e2 }] = await Promise.all([
-      sb.from("team_mail").select("profile_id,mail,profiles(name)").eq("aktiv", true),
+      sb.from("team_mail").select("profile_id,mail,profiles(name,role)").eq("aktiv", true),
       sb.from("pm_reports").select("user_id").eq("day", w.tag),
     ]);
     if (error || e2) return json({ error: (error ?? e2)!.message }, 500);
@@ -40,13 +40,16 @@ Deno.serve(async (req) => {
     // deno-lint-ignore no-explicit-any
     const offen = ((team ?? []) as any[]).filter((x) => !fertig.has(x.profile_id)).map((x) => ({ id: x.profile_id, mail: x.mail as string, name: String(x.profiles?.name ?? "").split(" ")[0] }));
     if (b.nur_zeigen) return json({ ...w, frei, schluessel: !!key, offen: offen.map((x) => x.name) });
-    if (frei) return json({ ok: true, grund: "Wochenende oder Feiertag" });
-    if (w.stunde !== 16) return json({ ok: true, grund: "nicht 16 Uhr in Wien" });
+    const test = b.test === true;
+    if (!test && frei) return json({ ok: true, grund: "Wochenende oder Feiertag" });
+    if (!test && w.stunde !== 16) return json({ ok: true, grund: "nicht 16 Uhr in Wien" });
     if (!key) return json({ error: "RESEND_API_KEY fehlt – Versand noch nicht eingerichtet" }, 503);
 
     const out: string[] = [];
-    for (const p of offen) {
-      const cl = await sb.from("mail_log").insert({ profile_id: p.id, art: "tagesreport", tag: w.tag });
+    // deno-lint-ignore no-explicit-any
+    const admins = new Set(((team ?? []) as any[]).filter((x) => x.profiles?.role === "admin").map((x) => x.profile_id));
+    for (const p of test ? offen.filter((x) => admins.has(x.id)) : offen) {
+      const cl = test ? { error: null } : await sb.from("mail_log").insert({ profile_id: p.id, art: "tagesreport", tag: w.tag });
       if (cl.error) { out.push(`${p.name}: schon verschickt`); continue; }
       const link = "https://dashboard.wemedia.at/#projekte";
       const r = await fetch("https://api.resend.com/emails", {
@@ -55,13 +58,13 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           from: Deno.env.get("RESEND_FROM") ?? "WEMEDIA Cockpit <cockpit@wemedia.at>",
           to: [p.mail],
-          subject: "Dein Tagesreport für heute",
+          subject: (test ? "Test: " : "") + "Dein Tagesreport für heute",
           text: `Hallo ${p.name},\n\nes ist 16:30, Zeit für deinen Tagesreport: Was hast du heute erledigt und wie lange hat es ungefähr gedauert?\n\nJetzt ausfüllen: ${link}\n\nWas du heute im Cockpit abgehakt hast, ist schon vorbereitet.\n\nWEMEDIA Cockpit`,
           html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#141416;max-width:480px"><p>Hallo ${esc(p.name)},</p><p>es ist 16:30, Zeit für deinen Tagesreport: Was hast du heute erledigt und wie lange hat es ungefähr gedauert?</p><p style="margin:22px 0"><a href="${link}" style="background:#cefb56;color:#141416;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:99px;display:inline-block">Tagesreport ausfüllen</a></p><p style="color:#77777f;font-size:13px">Was du heute im Cockpit abgehakt hast, ist schon vorbereitet.</p></div>`,
         }),
       });
       if (r.ok) out.push(`${p.name}: verschickt`);
-      else { await sb.from("mail_log").delete().eq("profile_id", p.id).eq("art", "tagesreport").eq("tag", w.tag); out.push(`${p.name}: Fehler ${r.status} ${(await r.text()).slice(0, 200)}`); }
+      else { if (!test) await sb.from("mail_log").delete().eq("profile_id", p.id).eq("art", "tagesreport").eq("tag", w.tag); out.push(`${p.name}: Fehler ${r.status} ${(await r.text()).slice(0, 200)}`); }
     }
     return json({ ok: true, out });
   } catch (e) { return json({ error: String((e as Error).message ?? e) }, 500); }
