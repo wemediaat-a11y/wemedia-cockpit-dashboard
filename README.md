@@ -41,3 +41,7 @@ Standard-Ansicht im Kundenprofil (Tab „Redaktionsplan“, jetzt der erste Tab)
 
 - `kunden-portal`: Kunden-Dashboards (car-rep.at, Galaxy Fitness) holen ihre Beiträge aus dem Cockpit und schicken Freigabe, Korrektur und Kommentar zurück. Je Kunde ein Schlüssel (`portal_keys`, nur der Hash) und beim Kunden zwei Einstellungen: `WEMEDIA_PORTAL_URL`, `WEMEDIA_PORTAL_KEY`.
 - `clickup-import`: einmaliger Umzug der Redaktionspläne aus ClickUp (24.12.2026, 761 Beiträge). Ohne gültiges Ticket (`agent_tickets`, purpose `clickup-import`) macht die Funktion nichts.
+
+## Internes zum Kunden
+
+Kontakte, „Gut zu wissen“ und Meeting-Protokolle liegen in der eigenen Tabelle `client_intern` (nur Team, Kunden mit Portal-Login haben keinen Zugriff). Anzeige und Bearbeiten im Kundenprofil unter „Profil & Marke“. Vereinbarte Leistungen stehen in `clients.data.leistung`. Branchen-Vorlagen im Markenprofil gibt es live nur noch bei neuen Kunden aus dem Verkaufsgespräch.
