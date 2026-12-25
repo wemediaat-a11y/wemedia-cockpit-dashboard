@@ -90,7 +90,7 @@ svg.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .who{display:flex;align-items:center;gap:10px;padding:5px 14px 5px 5px;border-radius:99px;background:var(--card);border:1px solid var(--hair);font-size:12.5px;cursor:pointer}
 .who b{display:block;font-size:13px;line-height:1.1;font-weight:600}.who span{font-size:11px;color:var(--muted)}
 .avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent-deep);flex:none}
-.avatar.sm{width:26px;height:26px;font-size:10px}
+.av-foto{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.avatar.sm{width:26px;height:26px;font-size:10px}
 
 /* page */
 .view{display:none;animation:rise .4s var(--ease);max-width:1400px;margin:0 auto}.view.active{display:block}
@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=19">
+<link rel="stylesheet" href="projekte.css?v=20">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -711,11 +711,11 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=19"></script>
-<script src="protokoll.js?v=19"></script>
-<script src="wissen.js?v=19"></script>
-<script src="skript.js?v=19"></script>
-<script src="projekte.js?v=19"></script>
+<script src="iso.js?v=20"></script>
+<script src="protokoll.js?v=20"></script>
+<script src="wissen.js?v=20"></script>
+<script src="skript.js?v=20"></script>
+<script src="projekte.js?v=20"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -785,6 +785,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if
 load();
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Porträts fürs Team (team/<vorname>.jpg); Kunden und alle ohne Bild behalten ihre Initialen
+const TEAMBILD=['patrick','camillo','natalie','artur','david'];const teamBild=(name,sonst)=>{const v=String(name||'').trim().split(/\s+/)[0].toLowerCase();return TEAMBILD.includes(v)?`<img class="av-foto" src="team/${v}.jpg" alt="">`:sonst};
 const teamName=(r,f)=>{const u=(S.users||[]).find(x=>x.role===r);return u?u.name:(f||'—')};const allClients=()=>(S.clients||[]).slice();const seesFees=()=>['admin','sales'].includes(S.role);const brandLogo=cid=>{const b=S.brands[cid];if(!b||!b.files)return null;const dark=f=>!/wei(ß|ss)|white|negativ|invers/i.test(f.name||''),vec=b.files.filter(f=>f.kind==='logo-vec'&&/svg/i.test((f.type||'')+(f.name||''))&&f.data),png=b.files.filter(f=>f.kind==='logo-png'&&f.data);return vec.find(dark)||png.find(dark)||vec[0]||png[0]||b.files.find(f=>f.kind==='logo-png')||null};const cl=id=>allClients().find(c=>c.id==id);const cliLogo=c=>{if(!c)return null;if(c.logo)return {src:c.logo,voll:true};const l=brandLogo(c.id);return l&&l.data?{src:l.data,voll:/jpe?g/i.test((l.type||'')+(l.name||''))}:null};const avLogo=lg=>lg.voll?`<img src="${esc(lg.src)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">`:`<img src="${esc(lg.src)}" alt="" style="width:100%;height:100%;object-fit:contain;padding:8px;background:#fff;border-radius:inherit">`;const post=id=>S.posts.find(p=>p.id==id);
 const dDE=(iso,o={day:'numeric',month:'short'})=>{const x=new Date(iso+'T12:00');return isNaN(x)?'—':x.toLocaleDateString('de-AT',o)};
 function toast(m,ms=2400){const t=$('#toast');t.textContent=m;t.onclick=null;t.style.cursor='';t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),ms)}
@@ -818,7 +820,7 @@ document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.clo
 document.addEventListener('click',e=>{if(e.target.closest('[data-lg-top]'))window.scrollTo({top:0,behavior:'smooth'})});
 document.addEventListener('click',e=>{const j=e.target.closest('[data-sci-jump]');if(!j)return;const cid=+String(j.dataset.go||'').split(':')[1];const bb=cid&&brand(cid);if(bb&&bb.ob){bb.ob.step=OBS.length-1;save()}setTimeout(()=>{const x=document.querySelector('.sci-ex');if(x)x.scrollIntoView({behavior:'smooth',block:'center'})},450)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(b){S.role=b.dataset.role;save();enter()}});
-function enter(){$('#login').hidden=true;$('#app').hidden=false;updateBell();const m=me();$('#who').innerHTML=`<span class="avatar sm">${m.user.id}</span><div><b>${esc(m.user.name)}</b><span>${m.name}</span></div>`;$('#rolepill').textContent=m.name;$('#side-av').textContent=m.user.id;$('#side-name').textContent=m.user.name.split(' ')[0];$('#top-cta').hidden=!S.access[S.role].includes('social');
+function enter(){$('#login').hidden=true;$('#app').hidden=false;updateBell();const m=me();$('#who').innerHTML=`<span class="avatar sm">${m.user.role==='kunde'?m.user.id:teamBild(m.user.name,m.user.id)}</span><div><b>${esc(m.user.name)}</b><span>${m.name}</span></div>`;$('#rolepill').textContent=m.name;$('#side-av').innerHTML=m.user.role==='kunde'?esc(m.user.id):teamBild(m.user.name,esc(m.user.id));$('#side-name').textContent=m.user.name.split(' ')[0];$('#top-cta').hidden=!S.access[S.role].includes('social');
     renderNav();location.hash=S.access[S.role][0];route();pmBoot()}
 const NAV_GROUPS=[
   {id:'crm',name:'CRM',role:'Setter / Closer',items:[['crm:dashboard','Dashboard'],['crm:pipeline','Pipeline'],['crm:contacts','Kontakte'],['crm:activities','Aktivitäten'],['crm:emails','E-Mails'],['crm:calendar','Kalender'],['crm:reports','Reports'],['crm:agent','KI-Agent']],count:()=>openTasks().filter(t=>t.kind==='offer').length},
@@ -1860,7 +1862,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tlpw
   else{const em=b.dataset.tlmail;const nm=prompt('Neue E-Mail-Adresse:',em.endsWith('.test')?'':em);if(!nm||nm.trim().toLowerCase()===em)return;
     try{await teamAdmin({action:'set_email',email:em,new_email:nm.trim()});const u=(S.users||[]).find(x=>(x.email||'').toLowerCase()===em);if(u)u.email=nm.trim().toLowerCase();toast('E-Mail geändert ✓');await liveLoad(S.me);loadLogins()}catch(err){toast('Fehler: '+err.message,6000)}}});
 function rTeam(){const mods=MODULES.filter(m=>m.id!=='home'&&!m.admin);
-  $('#team-tbl').innerHTML=`<thead><tr><th>Benutzer</th><th>Rolle</th>${mods.map(m=>`<th>${m.name}</th>`).join('')}<th>Status</th>${LIVE&&S.me?.role==='admin'?'<th>Login</th>':''}</tr></thead><tbody>${S.users.map(u=>`<tr style="cursor:default"><td><div class="pc"><span class="avatar sm">${u.id}</span><div><b>${esc(u.name)}</b><span>${esc(u.email)}${u.client?' · '+esc(cl(u.client).name):''}</span></div></div></td><td><span class="pill ${u.role==='admin'?'acc':''}">${ROLES[u.role].name}</span></td>${mods.map(m=>`<td><input type="checkbox" data-acc="${u.role}:${m.id}" ${S.access[u.role].includes(m.id)?'checked':''} ${u.role==='admin'?'disabled':''}></td>`).join('')}<td><span class="pill ${u.invited===false?'warn':'good'}">${u.invited===false?'Einladung offen':'Aktiv'}</span></td>${LIVE&&S.me?.role==='admin'?(()=>{const em=(u.email||'').toLowerCase(),L=teamLogins&&teamLogins[em];const self=em===(S.me.email||'').toLowerCase();return `<td style="white-space:nowrap"><span style="font-size:12px;color:var(--muted);margin-right:6px">${!teamLogins?'…':L&&L.login?(L.last?'zuletzt '+dDE(L.last.slice(0,10)):'noch nie angemeldet'):'kein Login'}</span>${self?`<button class="btn sm" data-tlself="1">Eigenes Passwort setzen</button>`:''}${self?'':`<button class="btn sm" data-tlpw="${esc(em)}">${L&&L.login?'Passwort neu':'Passwort setzen'}</button> <button class="btn sm ghost" data-tlmail="${esc(em)}">E-Mail ${em.endsWith('.test')?'eintragen':'ändern'}</button>`}</td>`})():''}</tr>`).join('')}</tbody>`;if(LIVE&&S.me?.role==='admin'&&!teamLogins&&!rTeam._ld){rTeam._ld=1;loadLogins()}}
+  $('#team-tbl').innerHTML=`<thead><tr><th>Benutzer</th><th>Rolle</th>${mods.map(m=>`<th>${m.name}</th>`).join('')}<th>Status</th>${LIVE&&S.me?.role==='admin'?'<th>Login</th>':''}</tr></thead><tbody>${S.users.map(u=>`<tr style="cursor:default"><td><div class="pc"><span class="avatar sm">${u.role==='kunde'?u.id:teamBild(u.name,u.id)}</span><div><b>${esc(u.name)}</b><span>${esc(u.email)}${u.client?' · '+esc(cl(u.client).name):''}</span></div></div></td><td><span class="pill ${u.role==='admin'?'acc':''}">${ROLES[u.role].name}</span></td>${mods.map(m=>`<td><input type="checkbox" data-acc="${u.role}:${m.id}" ${S.access[u.role].includes(m.id)?'checked':''} ${u.role==='admin'?'disabled':''}></td>`).join('')}<td><span class="pill ${u.invited===false?'warn':'good'}">${u.invited===false?'Einladung offen':'Aktiv'}</span></td>${LIVE&&S.me?.role==='admin'?(()=>{const em=(u.email||'').toLowerCase(),L=teamLogins&&teamLogins[em];const self=em===(S.me.email||'').toLowerCase();return `<td style="white-space:nowrap"><span style="font-size:12px;color:var(--muted);margin-right:6px">${!teamLogins?'…':L&&L.login?(L.last?'zuletzt '+dDE(L.last.slice(0,10)):'noch nie angemeldet'):'kein Login'}</span>${self?`<button class="btn sm" data-tlself="1">Eigenes Passwort setzen</button>`:''}${self?'':`<button class="btn sm" data-tlpw="${esc(em)}">${L&&L.login?'Passwort neu':'Passwort setzen'}</button> <button class="btn sm ghost" data-tlmail="${esc(em)}">E-Mail ${em.endsWith('.test')?'eintragen':'ändern'}</button>`}</td>`})():''}</tr>`).join('')}</tbody>`;if(LIVE&&S.me?.role==='admin'&&!teamLogins&&!rTeam._ld){rTeam._ld=1;loadLogins()}}
 document.addEventListener('change',e=>{const i=e.target.closest('[data-acc]');if(i){const [r,m]=i.dataset.acc.split(':');const a=S.access[r];if(i.checked&&!a.includes(m))a.push(m);if(!i.checked)S.access[r]=a.filter(x=>x!==m);save();toast(`${ROLES[r].name}: ${MODULES.find(x=>x.id===m).name} ${i.checked?'freigeschaltet':'entzogen'}`)}});
 
 // ---------- drawer ----------
@@ -1883,7 +1885,7 @@ function openPost(id){const p=post(id);if(!p)return;cur=p;const c=cl(p.client),r
     <div class="field"><label>Hashtags</label><input id="dr-tags" value="${esc(p.hashtags)}" ${canEdit?'':'readonly'}></div>
     ${canEdit?`<div class="f-row"><div class="field"><label>Status</label><select id="dr-status">${STATUS.map(s=>`<option value="${s[0]}" ${p.status===s[0]?'selected':''}>${s[1]}</option>`).join('')}<option value="aenderung" ${p.status==='aenderung'?'selected':''}>Änderung angefragt</option></select></div><div class="field"><label>Datum</label><input id="dr-date" type="date" value="${p.date}"></div></div>`:''}
     ${S.briefs[p.id]&&canEdit&&role!=='grafik'?`<div class="section-title">Briefing (KI)</div><div class="brief">${S.briefs[p.id]}</div>`:''}
-    <div class="section-title">Kommentare & Feedback</div><div class="cmts" id="dr-cmts">${p.comments.map(x=>`<div class="cmt ${x.who==='Kunde'?'kunde':x.who==='Agent'?'ai':''}"><span class="avatar sm">${x.who==='Kunde'?c.name[0]:x.who==='Agent'?'✦':x.who.slice(0,2).toUpperCase()}</span><div><b>${esc(x.who)}<small>${esc(x.at)}</small></b>${esc(x.text)}</div></div>`).join('')||'<div style="color:var(--faint);font-size:13px">Noch keine Kommentare.</div>'}</div>
+    <div class="section-title">Kommentare & Feedback</div><div class="cmts" id="dr-cmts">${p.comments.map(x=>`<div class="cmt ${x.who==='Kunde'?'kunde':x.who==='Agent'?'ai':''}"><span class="avatar sm">${x.who==='Kunde'?c.name[0]:x.who==='Agent'?'✦':teamBild(x.who,x.who.slice(0,2).toUpperCase())}</span><div><b>${esc(x.who)}<small>${esc(x.at)}</small></b>${esc(x.text)}</div></div>`).join('')||'<div style="color:var(--faint);font-size:13px">Noch keine Kommentare.</div>'}</div>
     <div class="cmt-in"><input id="dr-cmt" placeholder="${role==='kunde'?'Ihre Anmerkung …':'Kommentar …'}"><button class="btn primary" id="dr-send">Senden</button></div>`;
   let foot='';
   if(role==='kunde'){foot=p.status==='freigabe'?`<button class="btn primary" id="act-approve">✓ Freigeben</button><button class="btn warn" id="act-change">Änderung anfragen</button>`:`<span class="pill ${stPill(p.status)}" style="align-self:center">${stName(p.status)}</span>`}
@@ -1933,7 +1935,7 @@ function openCamp(id){const k=camp(id);if(!k)return;const c=cl(k.client),role=S.
     <div class="section-title">Creatives aus dem Redaktionsplan</div><div class="row-list">${creHtml||'<div style="color:var(--faint);font-size:13px">Noch keine Creatives zugeordnet.</div>'}</div>
     ${canEdit?skHtml(k):''}
     ${role==='kunde'&&k.status==='freigabe'?`<label class="chk"><input type="checkbox" id="ck-ok"><span>Ich gebe das Mediabudget von <b>${eur(k.budget)}</b> für „${esc(k.name)}“ (${dDE(k.start)} – ${dDE(k.end)}) frei. Die Ausgaben laufen über Wemedia und werden mir in Rechnung gestellt.</span></label>`:''}
-    <div class="section-title">Kommentare & Feedback</div><div class="cmts">${k.comments.filter(x=>role!=='kunde'||x.who!=='Agent').map(x=>`<div class="cmt ${x.who==='Kunde'?'kunde':x.who==='Agent'?'ai':''}"><span class="avatar sm">${x.who==='Kunde'?c.name[0]:x.who==='Agent'?'✦':x.who.slice(0,2).toUpperCase()}</span><div><b>${esc(x.who==='Agent'?'Performance-Agent':x.who)}<small>${esc(x.at)}</small></b>${esc(x.text)}</div></div>`).join('')||'<div style="color:var(--faint);font-size:13px">Noch keine Kommentare.</div>'}</div>
+    <div class="section-title">Kommentare & Feedback</div><div class="cmts">${k.comments.filter(x=>role!=='kunde'||x.who!=='Agent').map(x=>`<div class="cmt ${x.who==='Kunde'?'kunde':x.who==='Agent'?'ai':''}"><span class="avatar sm">${x.who==='Kunde'?c.name[0]:x.who==='Agent'?'✦':teamBild(x.who,x.who.slice(0,2).toUpperCase())}</span><div><b>${esc(x.who==='Agent'?'Performance-Agent':x.who)}<small>${esc(x.at)}</small></b>${esc(x.text)}</div></div>`).join('')||'<div style="color:var(--faint);font-size:13px">Noch keine Kommentare.</div>'}</div>
     <div class="cmt-in"><input id="dr-cmt" placeholder="${role==='kunde'?'Ihre Anmerkung …':'Kommentar …'}"><button class="btn primary" id="dr-send">Senden</button></div>`;
   let foot='';
   if(role==='kunde'){foot=k.change?`<button class="btn primary" id="ca-chg-ok">✓ Anpassung freigeben</button><button class="btn warn" id="ca-chg-no">Ablehnen – Budget bleibt</button>`:k.status==='freigabe'?`<button class="btn primary" id="ca-approve">✓ Budget freigeben</button><button class="btn warn" id="ca-change">Änderung anfragen</button>`:`<span class="pill ${cPill(k.status)}" style="align-self:center">${cName(k.status)}</span>`}
@@ -2206,7 +2208,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-25-8';
+const APP_V='2026-12-25-9';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});

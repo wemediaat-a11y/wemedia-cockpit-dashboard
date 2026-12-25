@@ -35,7 +35,7 @@ const pmHas = () => !!(S && S.role && S.access && (S.access[S.role] || []).inclu
 function pmTeam() { const live = pmLive(); return (S.users || []).filter((u) => u.role !== 'kunde' && (!live || u.uid)).map((u) => ({ uid: live ? u.uid : u.id, name: u.name, first: String(u.name || '').split(' ')[0], ini: u.id, role: u.role })); }
 const pmU = (uid) => pmTeam().find((u) => u.uid === uid) || null;
 const pmName = (uid) => { const u = pmU(uid); return u ? u.first : 'Niemand'; };
-const pmAv = (uid, cls) => { const u = pmU(uid); return `<span class="avatar sm pm-av ${u ? (uid === pmMe() ? 'me' : '') : 'none'} ${cls || ''}" title="${u ? esc(u.name) : 'Niemand zugewiesen'}">${u ? esc(u.ini) : '?'}</span>`; };
+const pmAv = (uid, cls) => { const u = pmU(uid); return `<span class="avatar sm pm-av ${u ? (uid === pmMe() ? 'me' : '') : 'none'} ${cls || ''}" title="${u ? esc(u.name) : 'Niemand zugewiesen'}">${u ? teamBild(u.name, esc(u.ini)) : '?'}</span>`; };
 const pmTask = (id) => PM.tasks.find((t) => t.id == id);
 const pmProj = (id) => PM.projects.find((p) => p.id == id);
 const pmStepsOf = (id) => PM.steps.filter((s) => s.task_id == id).sort((a, b) => a.pos - b.pos || a.id - b.id);
