@@ -495,7 +495,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=13">
+<link rel="stylesheet" href="projekte.css?v=14">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -709,8 +709,9 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=13"></script>
-<script src="projekte.js?v=13"></script>
+<script src="iso.js?v=14"></script>
+<script src="protokoll.js?v=14"></script>
+<script src="projekte.js?v=14"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -1521,16 +1522,17 @@ async function rIntern(c){const box=$('#kp-intern');if(!box)return;if(S.role==='
 // Meetings: eigener Reiter, neuestes Protokoll oben und offen; anlegen und ändern kann das ganze Team
 let meEdit=null,meSuche='';const meKey=m=>JSON.stringify([m.d||'',m.t||'',m.x||'']);
 async function rMeet(c){const box=$('#kp-meet');if(S.role==='kunde'){box.innerHTML='';return}if(box.dataset.c!==String(c.id)){box.innerHTML='';box.dataset.c=c.id;meEdit=null;meSuche=''}
+  if(meEdit&&box.dataset.f===meEdit&&$('#me-save'))return;
   let d;try{d=await internLaden(c.id)}catch(e){if(profClient===c.id)box.innerHTML=`<div class="card"><h2>Meetings</h2><div class="s in-leer">Konnte nicht geladen werden: ${esc(e.message||e)}</div></div>`;return}
   if(profClient!==c.id||kpTab!=='meet')return;
   const alle=(d.meetings||[]).slice().sort((a,b)=>String(b.d||'').localeCompare(String(a.d||''))),neu=meEdit==='neu',alt=meEdit&&!neu?alle.find(m=>meKey(m)===meEdit):null;
   const dl=x=>x?dDE(x,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}):'ohne Datum',nx=alle.map(m=>m.n).filter(n=>n&&n>=TODAY).sort()[0];
-  const form=(m)=>`<div class="card me-form"><div class="card-head"><h2>${neu?'Neues Protokoll':'Protokoll bearbeiten'}</h2></div><div class="me-f3"><div class="field"><label>Datum</label><input type="date" id="me-d" value="${esc(m.d||'')}"></div><div class="field"><label>Titel</label><input id="me-t" value="${esc(m.t||'')}"></div><div class="field"><label>Nächster Termin (optional)</label><input type="date" id="me-n" value="${esc(m.n||'')}"></div></div><div class="field"><label>Protokoll</label><textarea id="me-x" rows="14" placeholder="Was wurde besprochen, was entschieden, wer macht was bis wann?">${esc(m.x||'')}</textarea></div><div class="in-act"><button class="btn primary" id="me-save">Speichern</button><button class="btn" id="me-ab">Abbrechen</button></div></div>`;
-  box.innerHTML=`<div class="toolbar"><div class="me-info">${alle.length?`Letztes Meeting: <b>${dl(alle[0].d)}</b>`:'Noch kein Meeting eingetragen'}${nx?` · Nächstes: <b>${dl(nx)}</b>`:''} <span class="pill in-team">nur Team</span></div><div class="actions">${alle.length>3?`<input class="sel me-q" id="me-q" type="search" placeholder="In Protokollen suchen" aria-label="In Protokollen suchen" value="${esc(meSuche)}">`:''}${neu?'':'<button class="btn primary" id="me-neu">+ Protokoll</button>'}</div></div>${neu?form({d:TODAY,t:'Update Call',x:'BESPROCHEN\n\n\nNÄCHSTE SCHRITTE\n\n'}):''}<div id="me-list"></div>`;
+  const form=(m)=>`<div class="card me-form"><div class="card-head"><h2>${neu?'Neues Protokoll':'Protokoll bearbeiten'}</h2></div><div class="me-f3"><div class="field"><label>Datum</label><input type="date" id="me-d" value="${esc(m.d||'')}"></div><div class="field"><label>Titel</label><input id="me-t" value="${esc(m.t||'')}"></div><div class="field"><label>Nächster Termin (optional)</label><input type="date" id="me-n" value="${esc(m.n||'')}"></div></div><div class="field"><label>Protokoll</label>${PR.feld(m)}</div><div class="in-act"><button class="btn primary" id="me-save">Speichern</button><button class="btn" id="me-ab">Abbrechen</button></div></div>`;
+  box.innerHTML=`<div class="toolbar"><div class="me-info">${alle.length?`Letztes Meeting: <b>${dl(alle[0].d)}</b>`:'Noch kein Meeting eingetragen'}${nx?` · Nächstes: <b>${dl(nx)}</b>`:''} <span class="pill in-team">nur Team</span></div><div class="actions">${alle.length>3&&!meEdit?`<input class="sel me-q" id="me-q" type="search" placeholder="In Protokollen suchen" aria-label="In Protokollen suchen" value="${esc(meSuche)}">`:''}${meEdit?'':'<button class="btn primary" id="me-neu">+ Protokoll</button>'}</div></div>${neu?form({d:TODAY,t:'Update Call',neu:true}):''}<div id="me-list"></div>`;
   const liste=()=>{const q=meSuche.trim().toLowerCase(),L=alle.filter(m=>!q||(dl(m.d)+' '+m.t+' '+m.x).toLowerCase().includes(q));
-    $('#me-list').innerHTML=L.map((m,i)=>m===alt?form(m):`<details class="card in-d me-m" ${i===0||q?'open':''}><summary><b>${dl(m.d)}</b><span>${esc(m.t)}</span>${m===alle[0]?'<span class="pill good">letztes Meeting</span>':''}</summary><div>${mitLinks(m.x)}</div><p class="me-fuss">${m.by?`<span>eingetragen von ${esc(m.by)}</span>`:m.cu?'<span>aus ClickUp</span>':''}<button class="btn sm" data-me="${esc(meKey(m))}">Bearbeiten</button></p></details>`).join('')||`<div class="card in-leer">${q?'Nichts gefunden.':'Mit „+ Protokoll“ das erste Meeting eintragen.'}</div>`;
+    $('#me-list').innerHTML=L.map((m,i)=>m===alt?form(m):`<details class="card in-d me-m" ${i===0||q?'open':''}><summary><b>${dl(m.d)}</b><span>${esc(m.t)}</span>${m===alle[0]?'<span class="pill good">letztes Meeting</span>':''}</summary><div class="pr">${PR.zeigen(m)}</div><p class="me-fuss">${m.by?`<span>eingetragen von ${esc(m.by)}</span>`:m.cu?'<span>aus ClickUp</span>':''}<button class="btn sm" data-me="${esc(meKey(m))}">Bearbeiten</button></p></details>`).join('')||`<div class="card in-leer">${q?'Nichts gefunden.':'Mit „+ Protokoll“ das erste Meeting eintragen.'}</div>`;
     $$('#me-list [data-me]').forEach(b=>b.onclick=()=>{meEdit=b.dataset.me;rMeet(c)});bind()};
-  const bind=()=>{const s=$('#me-save');if(!s)return;$('#me-ab').onclick=()=>{meEdit=null;rMeet(c)};s.onclick=async()=>{const v={d:$('#me-d').value,t:$('#me-t').value.trim()||'Meeting',x:$('#me-x').value.trim(),n:$('#me-n').value};if(!v.d){$('#me-d').focus();toast('Bitte ein Datum wählen');return}if(!v.x.replace(/BESPROCHEN|NÄCHSTE SCHRITTE|\s/g,'')){$('#me-x').focus();toast('Bitte das Protokoll eintragen');return}
+  const bind=()=>{const s=$('#me-save');if(!s)return;const fb=s.closest('.me-form');box.dataset.f=meEdit;PR.start(fb);$('#me-ab').onclick=()=>{meEdit=null;rMeet(c)};s.onclick=async()=>{const v={d:$('#me-d').value,t:$('#me-t').value.trim()||'Meeting',n:$('#me-n').value},w=PR.wert(fb);v.x=w.x;v.h=w.h;if(!v.d){$('#me-d').focus();toast('Bitte ein Datum wählen');return}if(w.leer){$('#me-x').focus();toast('Bitte das Protokoll eintragen');return}
     s.disabled=true;const key=meEdit;try{await internSpeichern(c.id,x=>{x.meetings=x.meetings||[];if(key==='neu')x.meetings.push({...v,by:me().user.name});else{const i=x.meetings.findIndex(m=>meKey(m)===key);if(i<0)throw new Error('Das Protokoll wurde inzwischen geändert – bitte neu laden');x.meetings[i]={...x.meetings[i],...v}}});meEdit=null;meSuche='';rMeet(c);toast('Protokoll gespeichert')}catch(e){s.disabled=false;toast('Nicht gespeichert: '+(e.message||e))}}};
   liste();const nb=$('#me-neu');if(nb)nb.onclick=()=>{meEdit='neu';rMeet(c)};const qi=$('#me-q');if(qi)qi.oninput=()=>{meSuche=qi.value;liste()}}
 $('#kp-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){kpTab=b.dataset.t;inEdit=false;meEdit=null;rKunde()}});
@@ -2180,7 +2182,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-25-2';
+const APP_V='2026-12-25-3';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
