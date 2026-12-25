@@ -286,3 +286,9 @@ body:has(#drawer.open) .pm-nudge{right:auto;left:292px}
 .sk .in-act{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}.sk-hin{margin:0 0 8px;font-size:13px;color:var(--muted)}.sk-d{background:var(--card);border-radius:16px;padding:12px 16px}.sk-d summary{cursor:pointer;font-weight:600;font-size:14px}.sk-d summary small{font-weight:400;color:var(--faint);margin-left:6px}.sk-d .pr{margin-top:14px}.sk .pr-ed{max-height:52vh}.sk .section-title .pill{margin-left:6px}
 .sk .pr-bar select{width:auto;height:32px;padding:0 8px;border-radius:9px;border:0;background:var(--card);font:inherit;font-size:13px;color:var(--ink)}.pr-link input{height:34px;flex:1;border:1px solid var(--hair-strong);border-radius:12px;padding:0 12px;font:inherit;background:var(--panel);color:var(--ink)}
 .pr h3:not(:first-child){margin-top:28px}.sk{margin-top:18px}
+
+/* Auswahlfelder: ein Pfeil für alle, mit Abstand zum rechten Rand */
+select:not([multiple]){-webkit-appearance:none!important;appearance:none!important;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' fill='none' stroke='%23777' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>")!important;background-repeat:no-repeat!important;background-position:right 18px center!important;background-size:11px auto!important;padding-right:42px!important;text-overflow:ellipsis;cursor:pointer}
+.pm-step select,.pm-add select,.pm-quick select,.pm-rep select,.pr-bar select,.ag-item select,.ag-form select,.sl-top select{background-position:right 12px center!important;background-size:10px auto!important;padding-right:28px!important}
+.pm-step select{max-width:138px}.pm-add select{max-width:148px}.pm-quick select{flex-basis:138px}.pm-rep select{flex-basis:124px}
+.br-neu{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}.br-neu[hidden]{display:none}.br-neu input{flex:1 1 200px;min-width:0}

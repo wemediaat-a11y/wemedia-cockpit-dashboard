@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=21">
+<link rel="stylesheet" href="projekte.css?v=22">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -711,12 +711,12 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=21"></script>
-<script src="protokoll.js?v=21"></script>
-<script src="wissen.js?v=21"></script>
-<script src="skript.js?v=21"></script>
-<script src="meta.js?v=21"></script>
-<script src="projekte.js?v=21"></script>
+<script src="iso.js?v=22"></script>
+<script src="protokoll.js?v=22"></script>
+<script src="wissen.js?v=22"></script>
+<script src="skript.js?v=22"></script>
+<script src="meta.js?v=22"></script>
+<script src="projekte.js?v=22"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -940,7 +940,7 @@ function planFeed(c,ym){const all=S.posts.filter(p=>p.client===c.id&&!p.ad&&p.st
     ${feed.length?`<div class="fp-grid">${feed.map(tile).join('')}</div>`:`<p class="fp-empty">${ym?'Keine Beiträge im '+ymLabel(ym)+'.':'Noch keine Beiträge im Plan.'}</p>`}</section>
    <aside class="card fp-plan"><div class="fp-ph"><h2>Posting-Plan</h2><span>nächster Termin zuerst</span></div>${plan.length?`<ul>${plan.map(row).join('')}</ul>`:`<p class="fp-empty">${all.length?'Alles gepostet.':'Noch keine Beiträge im Plan.'}</p>`}</aside></div>`}
 function igProfile(c,ps,internal){ps=ps.filter(p=>!p.ad&&p.status!=='themen');const st=p=>p.status==='live'||p.status==='geplant'||p.status==='freigegeben'?'ok':p.status==='aenderung'?'bad':p.status==='freigabe'?'':'grey';
-  return `<div class="ig"><div class="ph"><div class="av"><div>${avatarOf(c)}</div></div><div class="stats"><div><b class="num">${ps.length}</b><span>Beiträge</span></div><div><b class="num">${c.followers}</b><span>Follower</span></div><div><b class="num">${Math.round(ps.length*0.6)}</b><span>Gefolgt</span></div></div></div><div class="bio"><b>${esc(c.name)}</b>@${c.handle} · ${c.branche}<br>Geplanter Feed – neueste Beiträge zuerst.</div><div class="igtabs"><span class="on">▦ BEITRÄGE</span><span>▶ REELS</span><span>◎ MARKIERT</span></div><div class="iggrid">${ps.map(p=>`<div class="tile v${p.v}" data-post="${p.id}"${tileBg(p)}><i class="stx ${st(p)}" title="${stName(p.status)}"></i><span class="tp">${p.type==='Reel'?'▶':p.type==='Carousel'?'▣':p.type==='Story'?'◷':dDE(p.date)}</span><span>${esc(p.title)}</span></div>`).join('')}</div></div>`}
+  return `<div class="ig"><div class="ph"><div class="av"><div>${avatarOf(c)}</div></div><div class="stats"><div><b class="num">${ps.length}</b><span>Beiträge</span></div><div><b class="num">${c.followers}</b><span>Follower</span></div><div><b class="num">${Math.round(ps.length*0.6)}</b><span>Gefolgt</span></div></div></div><div class="bio"><b>${esc(c.name)}</b>@${c.handle} · ${esc(c.branche||'')}<br>Geplanter Feed – neueste Beiträge zuerst.</div><div class="igtabs"><span class="on">▦ BEITRÄGE</span><span>▶ REELS</span><span>◎ MARKIERT</span></div><div class="iggrid">${ps.map(p=>`<div class="tile v${p.v}" data-post="${p.id}"${tileBg(p)}><i class="stx ${st(p)}" title="${stName(p.status)}"></i><span class="tp">${p.type==='Reel'?'▶':p.type==='Carousel'?'▣':p.type==='Story'?'◷':dDE(p.date)}</span><span>${esc(p.title)}</span></div>`).join('')}</div></div>`}
 function rBoard(){const cols=STATUS.map(s=>s[0]);cols.splice(5,0,'aenderung');
   $('#so-board').innerHTML=cols.map(s=>{const ps=S.posts.filter(p=>p.status===s).sort((a,b)=>a.date.localeCompare(b.date));return `<div class="col"><div class="col-head"><span class="pill ${stPill(s)}" style="font-size:10px">${stName(s)}</span><span class="cnt">${ps.length}</span></div>${ps.slice(0,12).map(p=>`<div class="pcard" data-post="${p.id}"><div class="th v${p.v}"></div><div style="min-width:0"><div class="t">${esc(p.title)}</div><div class="s">${esc(cl(p.client).name)} · ${dDE(p.date)}</div></div></div>`).join('')}${ps.length>12?`<div class="s" style="font-size:12px;color:var(--faint);padding:4px 6px">+ ${ps.length-12} weitere</div>`:''}</div>`}).join('')}
 function inboxItems(cid){const ps=S.posts.filter(p=>['freigabe','aenderung'].includes(p.status)&&(!cid||p.client==cid)).map(p=>({kind:'post',o:p,st:p.status,date:p.date}));const ks=S.camps.filter(k=>(['freigabe','aenderung'].includes(k.status)||k.change)&&(!cid||k.client==cid)).map(k=>({kind:'camp',o:k,st:k.change?'freigabe':k.status,date:k.start}));return [...ps,...ks].sort((a,b)=>(a.st==='aenderung'?0:1)-(b.st==='aenderung'?0:1)||(a.kind==='camp'?0:1)-(b.kind==='camp'?0:1)||a.date.localeCompare(b.date))}
@@ -1564,6 +1564,8 @@ document.addEventListener('change',e=>{const i=e.target.closest('[data-onb]');if
 // ---------- onboarding-wizard (SMM, Schritt für Schritt) ----------
 const PFS=[['IG','Instagram'],['FB','Facebook'],['TT','TikTok'],['LI','LinkedIn'],['YT','YouTube']];
 const BRANCHEN=['Fitness','Gastro','Ärzte & Praxen','Automotive','E-Commerce','Handwerk','Sonstige'];
+// Eigene Branchen: alles, was bei einem Kunden eingetragen ist, steht bei allen zur Auswahl („Sonstige“ immer am Schluss)
+const branchenListe=()=>{const eig=[...new Set(S.clients.map(x=>x.branche).filter(x=>x&&!BRANCHEN.includes(x)))].sort((a,b)=>a.localeCompare(b,'de'));return [...BRANCHEN.slice(0,-1),...eig,'Sonstige']};
 const OB_ARR=['dos','donts','colors'];
 const OBS=[
  {id:'uebergabe',t:'Übergabe vom Verkauf',s:'Daten aus dem CRM prüfen',who:'Social Media',dur:'ca. 5 Min',cust:false,
@@ -1637,7 +1639,7 @@ function obBody(c,b,sid,miss){const d=obData(c,b),sc=scopeOf(c);
       ${note?`<div class="ob-q"><span class="ql">Notizen aus dem Verkaufsgespräch</span><div class="hint" style="white-space:pre-wrap;color:var(--ink);background:#fff;border-radius:14px;padding:10px 14px;margin:6px 0 0">${esc(note)}</div></div>`:''}</div>
       <div class="ob-card"><h3>Kontakt & Kanäle</h3><div class="sub">Was fehlt, ergänzt du direkt hier – es landet im Kundenprofil.</div>
       <div class="ob-2">${obQ(miss,'c.contact','Ansprechperson (Hauptkontakt)','',obIn('c.contact',c.contact,'Vor- und Nachname'))}${obQ(miss,'d.email','E-Mail','',obIn('d.email',d.email,'name@firma.at','email'))}</div>
-      <div class="ob-2">${obQ(miss,'d.phone','Telefon','',obIn('d.phone',d.phone,'+43 …'),false)}${obQ(miss,'c.branche','Branche','Steuert die Vorschläge des Agents.',`<select data-ob="c.branche">${[...new Set([...(BRANCHEN.includes(c.branche)?[]:[c.branche]),...BRANCHEN])].filter(Boolean).map(x=>`<option ${x===c.branche?'selected':''}>${esc(x)}</option>`).join('')}</select>`)}</div>
+      <div class="ob-2">${obQ(miss,'d.phone','Telefon','',obIn('d.phone',d.phone,'+43 …'),false)}${obQ(miss,'c.branche','Branche','Steuert die Vorschläge des Agents.',`<select data-obbr aria-label="Branche">${branchenListe().map(x=>`<option value="${esc(x)}" ${x===c.branche?'selected':''}>${esc(x)}</option>`).join('')}<option value="__neu">+ Eigene Branche anlegen …</option></select><div class="br-neu" id="br-neu" hidden><input id="br-name" maxlength="40" placeholder="z. B. Energie & Photovoltaik" aria-label="Name der neuen Branche"><button class="btn primary sm" type="button" id="br-ok">Anlegen</button><button class="btn sm" type="button" id="br-ab">Abbrechen</button></div>`)}</div>
       <div class="ob-q"><span class="ql">Weitere Kontakte</span><div class="hint">Falls ihr euch mit mehreren Personen abstimmt. Steht auch im Kundenprofil, sieht nur das Team.</div><div id="ob-kontakte"></div></div>
       ${obQ(miss,'c.pf','Welche Kanäle betreuen wir?','Mehrfachauswahl. Daraus ergeben sich die Zugänge in Schritt 3.',obOpts('c.pf',c.pf,PFS.map(x=>[x[0],x[1]]),true))}
       ${obQ(miss,'d.ad','Monatliches Werbebudget (Ad-Spend)','Geht direkt an Meta/Google, nicht an uns. Rahmen für alle Kampagnen.',`<input type="number" min="0" step="50" data-ob="b.adBudget" value="${b.adBudget||''}" placeholder="z. B. 1000">`,false)}
@@ -1798,6 +1800,10 @@ function obBind(c,b,s,i){const d=b.ob.d;
   if(s.id==='kickoff'&&$('#ob-mail'))bindOnbMail(c,b,rOb);
   if(s.id==='marke')rFiles(c,b,'#ob-files',rOb);
   if(s.id==='uebergabe')rKontakte(c,'#ob-kontakte',true);
+  const br=$('#ob-main [data-obbr]');if(br){const neu=$('#br-neu'),inp=$('#br-name'),setz=v=>{c.branche=v;save();rOb()};
+    br.onchange=()=>{if(br.value==='__neu'){neu.hidden=false;inp.focus()}else setz(br.value)};
+    const ok=()=>{const v=inp.value.replace(/[<>]/g,'').replace(/\s+/g,' ').trim();if(!v){inp.focus();toast('Bitte einen Namen für die Branche eintragen');return}const da=branchenListe().find(x=>x.toLowerCase()===v.toLowerCase());setz(da||v);toast(da?`„${da}“ gibt es schon – ausgewählt`:`Branche „${v}“ angelegt – ab jetzt bei allen Kunden wählbar`)};
+    $('#br-ok').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}else if(e.key==='Escape')rOb()};$('#br-ab').onclick=()=>rOb()}
   const am=$('#ob-accmail');if(am)am.onclick=()=>{const open=accNeed(c,d).filter(a=>d.acc[a.id]!=='ok');if(!open.length){toast('Alle Zugänge sind schon da');return}const to=d.email||'';
     const body=`Hallo ${(c.contact||'').split(' ')[0]||'zusammen'},\n\ndamit wir für euch posten und Kampagnen starten können, brauchen wir noch folgende Zugänge:\n\n`+open.map((a,n)=>`${n+1}. ${a.t} (${a.s})\n`+a.steps.map(x=>'   – '+x).join('\n')).join('\n\n')+`\n\nFalls etwas nicht klappt, ruft einfach kurz an – dann machen wir es gemeinsam am Bildschirm.\n\nDanke & liebe Grüße\n${me().user.name}\nWEMEDIA`;
     open.forEach(a=>{if((d.acc[a.id]||'open')==='open')d.acc[a.id]='req'});d.accMailAt=dDE(TODAY);learn(c.id,'Anleitung für Zugänge an '+(to||'Kunden')+' gesendet','Onboarding');save();
@@ -2209,7 +2215,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-25-10';
+const APP_V='2026-12-25-11';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
