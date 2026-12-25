@@ -395,7 +395,7 @@ td.r,th.r{text-align:right}
 .side button.nv.sub{padding:7px 12px;border-radius:12px}.side button.nv.sub .lbl b{font-size:13px;font-weight:500;color:#ffffffbf}.side button.nv.sub.active .lbl b{color:var(--on-accent);font-weight:600}
 
 /* brand files */
-.files{display:grid;grid-template-columns:1fr 1fr;gap:12px}.files .fslot{background:var(--panel);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.files .fslot:first-child,.files .fslot[data-kind=assets]{grid-column:1/-1}.files .fh b{display:block;font-size:13.5px}.files .fh span{font-size:12px;color:var(--muted)}
+.files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.files .fslot{min-width:0;background:var(--panel);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.files .fslot:first-child,.files .fslot[data-kind=assets]{grid-column:1/-1}.files .fh b{display:block;font-size:13.5px}.files .fh span{font-size:12px;color:var(--muted)}
 .frow{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:8px}.frow .fp{width:44px;height:44px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none}.frow .fp img{width:100%;height:100%;object-fit:contain;padding:4px}.frow .ext{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--muted)}.frow .fn{min-width:0;flex:1}.frow .fn b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.frow .fn span{font-size:11.5px;color:var(--muted)}.frow .btn{padding:0 10px;height:30px;flex:none}
 .fdrop{display:block;border:1.5px dashed #0000001f;border-radius:12px;padding:12px;text-align:center;font-size:12.5px;color:var(--muted);cursor:pointer;transition:.15s}.fdrop:hover,.fdrop.over{border-color:var(--ink);background:var(--accent-soft);color:var(--ink)}
 #kp-av{overflow:hidden}
@@ -410,7 +410,7 @@ td.r,th.r{text-align:right}
 .of-q input,.of-q textarea,.of-q select{background:#fff}.of-q textarea{min-height:72px}
 .of-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.of-chips button{border:1.5px solid transparent;background:#fff;border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink)}.of-chips button.on{background:var(--accent);border-color:var(--ink)}
 .of-foot{display:flex;gap:14px;align-items:center;padding-top:18px}.of-foot .btn{flex:none;white-space:nowrap}.of-hero{margin-top:0;padding-top:36px}.of-foot span{font-size:12.5px;color:var(--muted)}.of-done{text-align:center;padding:48px 28px}.of-done h2{font-size:26px;margin-bottom:8px}.of-done p{color:var(--muted)}
-#onbform .files{grid-template-columns:1fr 1fr}#onbform .fslot{background:#fff}#onbform .frow{background:var(--card)}
+#onbform .files{grid-template-columns:repeat(2,minmax(0,1fr))}#onbform .fslot{background:#fff}#onbform .frow{background:var(--card)}
 /* onboarding mail composer */
 .onb-mail{margin-top:14px;padding-top:14px;border-top:1px solid #00000010}.onb-mail .st{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px;color:var(--muted)}.onb-mail .acts{display:flex;gap:8px;flex-wrap:wrap}.onb-mail .acts .btn{flex:none}.onb-mail textarea{min-height:170px;font-size:13px;line-height:1.45}.onb-mail .lnk{font-family:ui-monospace,monospace;font-size:11.5px;background:#fff;border-radius:10px;padding:8px 10px;word-break:break-all;color:var(--muted);margin-bottom:10px}
 
@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=17">
+<link rel="stylesheet" href="projekte.css?v=18">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -711,11 +711,11 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=17"></script>
-<script src="protokoll.js?v=17"></script>
-<script src="wissen.js?v=17"></script>
-<script src="skript.js?v=17"></script>
-<script src="projekte.js?v=17"></script>
+<script src="iso.js?v=18"></script>
+<script src="protokoll.js?v=18"></script>
+<script src="wissen.js?v=18"></script>
+<script src="skript.js?v=18"></script>
+<script src="projekte.js?v=18"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -2191,7 +2191,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-25-6';
+const APP_V='2026-12-25-7';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
