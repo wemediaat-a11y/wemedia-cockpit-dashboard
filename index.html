@@ -467,6 +467,7 @@ td.r,th.r{text-align:right}
 .seg{display:inline-flex;background:var(--card);border-radius:99px;padding:3px;gap:2px}.seg button{padding:5px 11px;border-radius:99px;font-size:12px;font-weight:600;color:var(--muted)}.seg button.on{background:var(--ink);color:#fff}.seg button.on[data-v=ok]{background:var(--accent);color:var(--ink)}.seg button.on[data-v=req]{background:var(--warn-bg);color:var(--warn)}
 .ob-acc details{margin-top:8px;font-size:13px}.ob-acc summary{cursor:pointer;color:var(--lav-ink);font-weight:600;font-size:12.5px}.ob-acc details ol{margin:8px 0 4px;padding-left:20px;display:flex;flex-direction:column;gap:3px;color:var(--ink)}
 .ob-miss{background:var(--warn-bg);color:var(--warn);border-radius:var(--r-md);padding:12px 16px;font-size:13px}.ob-miss b{display:block;margin-bottom:4px}.ob-miss ul{margin:0;padding-left:18px}
+.ob-vor{background:var(--lav);color:var(--lav-ink);border-radius:var(--r-md);padding:12px 16px;font-size:13px;margin-bottom:14px;overflow-wrap:anywhere}.ob-vor b,.ob-vor span{display:block}.ob-vor span{opacity:.8;margin-top:2px}.ob-vor ul{margin:8px 0 0;padding-left:18px}
 .ob-ok{background:var(--good-bg);color:var(--good);border-radius:var(--r-md);padding:12px 16px;font-size:13px;font-weight:600}
 .ob-foot{position:sticky;bottom:14px;display:flex;gap:10px;align-items:center;background:var(--ink);color:#fff;border-radius:999px;padding:8px;box-shadow:0 14px 40px #00000033;z-index:5}
 .ob-foot .btn{flex:none;white-space:nowrap}.ob-foot .btn.ghost{color:#ffffffb3}.ob-foot .btn.ghost:hover{background:#ffffff14;color:#fff}.ob-foot .sp{flex:1}.ob-foot .sv{font-size:12px;color:#ffffff80;padding:0 6px}
@@ -495,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=16">
+<link rel="stylesheet" href="projekte.css?v=17">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -710,11 +711,11 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=16"></script>
-<script src="protokoll.js?v=16"></script>
-<script src="wissen.js?v=16"></script>
-<script src="skript.js?v=16"></script>
-<script src="projekte.js?v=16"></script>
+<script src="iso.js?v=17"></script>
+<script src="protokoll.js?v=17"></script>
+<script src="wissen.js?v=17"></script>
+<script src="skript.js?v=17"></script>
+<script src="projekte.js?v=17"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -1597,7 +1598,7 @@ function obMiss(c,b,sid){const d=obData(c,b);const m=[];const req=(k,t,ok)=>{if(
   if(sid==='marke'){req('files','Logo hochladen (am besten als Vektor)',(b.files||[]).some(f=>f.kind==='logo-vec'||f.kind==='logo-png'));req('b.colors','Mindestens eine Markenfarbe',(b.colors||[]).length);req('d.ci','Gibt es ein CI/CD-Manual?',d.ci)}
   if(sid==='positionierung'){req('b.pos','Positionierung in einem Satz',(b.pos||'').trim());req('b.aud','Zielgruppe',(b.aud||'').trim());req('d.tones','Tonalität (mind. eine Eigenschaft)',(d.tones||[]).length||(d.toneNote||'').trim());req('b.dos','Was soll gezeigt werden?',(b.dos||[]).length)}
   if(sid==='content'){req('d.material','Vorhandenes Material',d.material);req('d.sources','Woher kommen die Bilder?',(d.sources||[]).length);req('d.ki','Dürfen wir KI-Bilder verwenden?',d.ki);req('d.people','Dürfen Personen gezeigt werden?',d.people)}
-  if(sid==='ziele'){req('c.goal','Ziel für die nächsten 3 Monate',(c.goal||'').trim());req('d.approverName','Wer gibt beim Kunden frei?',(d.approverName||'').trim());req('d.approverEmail','E-Mail der Freigabe-Person',/@/.test(d.approverEmail||''));req('login','Portal-Login anlegen und Einladung senden',S.users.some(u=>u.client===c.id&&u.role==='kunde'&&u.invited))}
+  if(sid==='ziele'){req('c.goal','Ziel für die nächsten 3 Monate',(c.goal||'').trim());req('d.approverName','Wer gibt beim Kunden frei?',(d.approverName||'').trim());req('d.approverEmail','E-Mail der Freigabe-Person',/@/.test(d.approverEmail||''));req('login','Portal-Login anlegen und Einladung senden',c.portal||S.users.some(u=>u.client===c.id&&u.role==='kunde'&&u.invited))}
   if(sid==='abschluss'){OBS.slice(0,-1).forEach((s,i)=>{const n=obMiss(c,b,s.id).length;if(n)m.push({k:'step.'+i,id:s.id,t:`Schritt ${i+1} · ${s.t}: ${n} offen`})})}
   return m}
 function obSet(c,b,path,val){const d=obData(c,b);const [o,k]=path.split('.');const T={c,b,d}[o];if(!T)return;if(o==='b'&&OB_ARR.includes(k)){T[k]=String(val).split(',').map(x=>x.trim()).filter(Boolean);if(k==='colors')T[k]=T[k].filter(x=>/^#?[0-9a-f]{3,8}$/i.test(x)).map(x=>x.startsWith('#')?x:'#'+x)}else if(k==='soll')T[k]=Math.max(0,+val||0);else T[k]=val;
@@ -1623,7 +1624,7 @@ function obBody(c,b,sid,miss){const d=obData(c,b),sc=scopeOf(c);
       ${obQ(miss,'d.vertrag','Vertrag','',`<label style="display:flex;gap:10px;align-items:center;font-size:13.5px;background:#fff;border-radius:14px;padding:10px 14px;cursor:pointer"><input type="checkbox" data-obchk="d.vertrag" ${d.vertrag?'checked':''} style="width:18px;height:18px;accent-color:var(--ink)">Vertrag liegt unterschrieben vor</label>`)}</div>`}
   if(sid==='kickoff'){const f=b.onbForm||{};
     return `<div class="ob-card"><h3>Wie macht ihr das Onboarding?</h3><div class="sub">Beides führt zum selben Ergebnis – such dir aus, was zum Kunden passt.</div>
-      ${obQ(miss,'d.kickWay','Weg','',obOpts('d.kickWay',d.kickWay,[['form','Fragebogen per Mail','Kunde füllt in Ruhe selbst aus · ca. 10 Min'],['call','Gemeinsam im Kickoff-Call','Du gehst die Fragen mit ihm durch · ca. 45 Min']],false,true))}
+      ${obQ(miss,'d.kickWay','Weg','',obOpts('d.kickWay',d.kickWay,[['form','Fragebogen per Mail','Kunde füllt in Ruhe selbst aus · ca. 10 Min'],['call','Gemeinsam im Kickoff-Call','Du gehst die Fragen mit ihm durch · ca. 45 Min'],...(c.fromDeal?[]:[['bestand','Bestandskunde','Läuft schon – kein Kickoff nötig, nur Angaben prüfen']])],false,true))}
       ${f.doneAt?`<div class="ob-ok">✓ Der Kunde hat den Fragebogen am ${esc(f.doneAt)} ausgefüllt – seine Antworten stehen schon in Schritt 4, 5 und 7. Du musst sie nur prüfen.</div>`:''}</div>
       ${d.kickWay==='form'?`<div class="ob-card"><h3>Fragebogen senden</h3><div class="sub">Text bei Bedarf anpassen, dann „E-Mail senden“. Der Link führt den Kunden zu seinem persönlichen Formular.</div><div id="ob-mail">${onbMailHtml(c,b)}</div></div>`:''}
       ${d.kickWay==='call'?`<div class="ob-card"><h3>Kickoff-Call</h3><div class="sub">Plane 45 Minuten. Schritte 3–7 sind deine Gesprächsleitlinie – du kannst live mitschreiben.</div>
@@ -1676,7 +1677,7 @@ function obBody(c,b,sid,miss){const d=obData(c,b),sc=scopeOf(c);
       <div class="ob-card"><h3>Freigaben beim Kunden</h3><div class="sub">Wer sagt beim Kunden „passt“?</div>
       <div class="ob-2">${obQ(miss,'d.approverName','Name','',obIn('d.approverName',d.approverName,'Vor- und Nachname'))}${obQ(miss,'d.approverEmail','E-Mail','Wird zum Login fürs Kundenportal.',obIn('d.approverEmail',d.approverEmail,'name@firma.at','email'))}</div>
       ${obQ(miss,'d.speed','Wie schnell schafft der Kunde Freigaben?','',`<select data-ob="d.speed">${['innerhalb 24 h','innerhalb 2–3 Tagen','innerhalb einer Woche'].map(x=>`<option ${(d.speed||'innerhalb 2–3 Tagen')===x?'selected':''}>${x}</option>`).join('')}</select>`,false)}
-      ${obQ(miss,'login','Portal-Login',u?'':'Der Kunde bekommt damit Zugang zu seinem Portal und kann Beiträge und Budgets freigeben.',u&&u.invited?`<div class="ob-ok">✓ Login für ${esc(u.email)} · Einladung gesendet${u.invitedAt?' am '+esc(u.invitedAt):''}</div>`:`${u?`<div class="hint">Login ist aus dem CRM schon angelegt (${esc(u.email)}) – fehlt nur noch die Einladung.</div>`:''}<button class="btn primary sm" id="ob-login">${u?'Einladung ans Kundenportal senden':'Portal-Login anlegen & Einladung senden'}</button>`)}</div>`}
+      ${obQ(miss,'login','Portal-Login',u?'':'Der Kunde bekommt damit Zugang zu seinem Portal und kann Beiträge und Budgets freigeben.',c.portal?`<div class="ob-ok">✓ Nicht nötig – ${esc(c.portal.label||'der Kunde gibt in seinem eigenen Dashboard frei')}</div>`:u&&u.invited?`<div class="ob-ok">✓ Login für ${esc(u.email)} · Einladung gesendet${u.invitedAt?' am '+esc(u.invitedAt):''}</div>`:`${u?`<div class="hint">Login ist aus dem CRM schon angelegt (${esc(u.email)}) – fehlt nur noch die Einladung.</div>`:''}<button class="btn primary sm" id="ob-login">${u?'Einladung ans Kundenportal senden':'Portal-Login anlegen & Einladung senden'}</button>`)}</div>`}
   if(sid==='abschluss'){const all=obMiss(c,b,'abschluss'),block=all.filter(x=>x.id!=='zugaenge'),accOpen=all.some(x=>x.id==='zugaenge');
     return `<div class="ob-card"><h3>Übersicht</h3><div class="sub">Antippen, um zum Schritt zu springen.</div><div class="ob-sum">${OBS.slice(0,-1).map((s,i)=>{const n=obMiss(c,b,s.id);return `<button data-obgo="${i}" class="${n.length?'open':''}"><span class="n">${n.length?'!':'✓'}</span><div><b>${i+1}. ${esc(s.t)}</b><small>${n.length?esc(n.map(x=>x.t).join(' · ')):'vollständig'}</small></div><span style="color:var(--faint)">→</span></button>`}).join('')}</div></div>
       ${b.sci?sciHtml(c,b):`<div class="ob-card"><h3>Social CI erstellen</h3><div class="sub">Der Agent fasst Logo, Farben, Schriften, Tonalität, Bildsprache und Content-Quellen zu verbindlichen Gestaltungsregeln zusammen. Du prüfst und gibst frei.</div>
@@ -1755,11 +1756,14 @@ function rOb(){const c=cl(profClient)||allClients()[0];if(!c){location.hash='soc
   const help=S.obHelp!==false;
   $('#ob-main').innerHTML=`<div class="ob-head"><div class="k">Schritt ${i+1} von ${OBS.length}</div><h2>${esc(s.t)}</h2>${help?`<p>${esc(s.why)}</p>`:''}<div class="ob-meta"><span>Wer: ${esc(s.who)}</span><span>Dauer: ${esc(s.dur)}</span>${s.cust?'<span>Infos vom Kunden nötig</span>':''}</div></div>
     ${help?`<div class="ob-how"><h3>So gehst du vor</h3><ol>${s.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${s.tip?`<div class="tip">💡 ${esc(s.tip)}</div>`:''}</div>`:''}
-    ${obBody(c,b,s.id,miss)}
+    ${obVor(o,s.id)}${obBody(c,b,s.id,miss)}
     <div id="ob-missbox">${obMissBox(miss,s)}</div>
     <div class="ob-foot">${i>0?`<button class="btn ghost sm" id="ob-prev">← Zurück</button>`:''}<span class="sp"></span><span class="sv" id="ob-sv">Wird automatisch gespeichert</span>${s.id!=='abschluss'?`${miss.length?`<button class="btn ghost sm" id="ob-skip">Später erledigen</button>`:''}<button class="btn primary sm" id="ob-next">${miss.length?'Weiter':'✓ Erledigt – weiter'}</button>`:''}</div>`;
   {const cu=$('#ob-steps li.cur'),ol=cu&&cu.parentElement;if(ol&&ol.scrollWidth>ol.clientWidth)ol.scrollLeft=cu.offsetLeft-16}
   obBind(c,b,s,i)}
+// Vorausgefüllte Angaben (ob.vor): Herkunft und offene Punkte, bis der Schritt als erledigt markiert ist
+function obVor(o,sid){const v=o.vor;if(!v||o.st[sid]==='done')return '';const n=(v.offen||{})[sid]||[];
+  return `<div class="ob-vor"><b>Vorausgefüllt am ${esc(v.at)} – bitte prüfen</b><span>Quellen: ${esc((v.quellen||[]).join(' · '))}</span>${n.length?`<ul>${n.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`}
 function obMissBox(miss,s){if(s.id==='abschluss')return '';return miss.length?`<div class="ob-miss"><b>Fehlt noch (${miss.length})</b><ul>${miss.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul></div>`:`<div class="ob-ok">✓ Schritt vollständig</div>`}
 function obGo(c,b,j){b.ob.step=Math.max(0,Math.min(OBS.length-1,j));obShowMiss=false;sciEdit=false;save();rOb();window.scrollTo({top:0,behavior:'smooth'})}
 function obRefresh(c,b,s){const miss=obMiss(c,b,s.id);$('#ob-missbox').innerHTML=obMissBox(miss,s);const nx=$('#ob-next');if(nx)nx.textContent=miss.length?'Weiter':'✓ Erledigt – weiter';$$('#ob-main .ob-q.miss').forEach(q=>{if(!miss.some(x=>x.k===q.dataset.q))q.classList.remove('miss')});
@@ -2187,7 +2191,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-25-5';
+const APP_V='2026-12-25-6';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
