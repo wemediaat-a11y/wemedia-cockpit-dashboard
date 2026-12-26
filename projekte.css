@@ -298,3 +298,4 @@ select:not([multiple]){-webkit-appearance:none!important;appearance:none!importa
 #kp-vertrag:not(:empty){margin:0 0 12px}.cl .hd>div:not(.co){min-width:0}
 .kp-mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.kp-mg label{font-size:12px;color:var(--muted);display:grid;gap:4px}.kp-mg input{height:38px;padding:0 12px;border-radius:12px;border:1px solid #1414161a;background:#fff;font:inherit;font-size:13.5px;color:var(--ink);width:100%;min-width:0;outline:0}
 #kp-vertrag .hint{font-size:12px;color:var(--muted);line-height:1.4}
+.kz{display:grid;grid-template-columns:1fr 150px;gap:8px}.kp-mg label:nth-child(3){grid-column:1/-1}.kp-mg select{height:38px;border-radius:12px;width:100%}
