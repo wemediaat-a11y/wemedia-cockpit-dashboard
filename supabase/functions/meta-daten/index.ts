@@ -52,8 +52,33 @@ const ERG: [RegExp, string, string[]][] = [
   [/VIDEO/, "Videoaufrufe", ["video_thruplay_watched_actions", "video_view"]],
   [/SALES|CONVERSIONS/, "Käufe", ["omni_purchase", "purchase", "offsite_conversion.fb_pixel_purchase"]],
 ];
-const ergebnis = (r: J): [number, string] => {
-  const e = ERG.find((x) => x[0].test(r.objective ?? "")) ?? ERG[1];
+// Worauf die Anzeigengruppen wirklich optimieren (z. B. Kampagnenziel „Umsatz“, gezählt wird aber „Kaufvorgang starten“) – geht vor ERG
+const EV: Record<string, [string, string[]]> = {
+  PURCHASE: ["Käufe", ERG[4][2]],
+  INITIATED_CHECKOUT: ["Kaufvorgänge gestartet", ["omni_initiated_checkout", "initiate_checkout", "offsite_conversion.fb_pixel_initiate_checkout"]],
+  ADD_TO_CART: ["In den Warenkorb", ["omni_add_to_cart", "add_to_cart", "offsite_conversion.fb_pixel_add_to_cart"]],
+  LEAD: ["Leads", ERG[0][2]],
+  COMPLETE_REGISTRATION: ["Registrierungen", ["omni_complete_registration", "complete_registration", "offsite_conversion.fb_pixel_complete_registration"]],
+  CONTENT_VIEW: ["Inhaltsaufrufe", ["omni_view_content", "view_content", "offsite_conversion.fb_pixel_view_content"]],
+  CONTACT: ["Kontakte", ["contact_total", "contact_website", "offsite_conversion.fb_pixel_contact"]],
+  SCHEDULE: ["Termine", ["schedule_total", "schedule_website", "offsite_conversion.fb_pixel_schedule"]],
+  SUBMIT_APPLICATION: ["Bewerbungen", ["submit_application_total", "submit_application_website", "offsite_conversion.fb_pixel_submit_application"]],
+  SUBSCRIBE: ["Abos", ["subscribe_total", "subscribe_website", "offsite_conversion.fb_pixel_subscribe"]],
+  START_TRIAL: ["Probezeiten", ["start_trial_total", "start_trial_website", "offsite_conversion.fb_pixel_start_trial"]],
+};
+const OPT: Record<string, [string, string[]]> = {
+  LINK_CLICKS: ["Link-Klicks", ["link_click"]], LANDING_PAGE_VIEWS: ["Seitenaufrufe", ["omni_landing_page_view", "landing_page_view"]],
+  LEAD_GENERATION: ["Leads", ERG[0][2]], QUALITY_LEAD: ["Leads", ERG[0][2]], POST_ENGAGEMENT: ["Interaktionen", ["post_engagement"]], THRUPLAY: ["Videoaufrufe", ERG[3][2]],
+};
+function zielVon(a: J): [string, string[]] | null {
+  const o = a.promoted_object ?? {};
+  if (o.custom_conversion_id) return ["Conversions", [`offsite_conversion.custom.${o.custom_conversion_id}`]];
+  if (OPT[a.optimization_goal]) return OPT[a.optimization_goal];
+  if (o.custom_event_type === "OTHER" && o.custom_event_str) return [String(o.custom_event_str).slice(0, 40), [`offsite_conversion.fb_pixel_custom.${o.custom_event_str}`, "offsite_conversion.fb_pixel_custom"]];
+  return EV[o.custom_event_type] ?? null;
+}
+const ergebnis = (r: J, ziel?: [string, string[]] | null): [number, string] => {
+  const std = ERG.find((x) => x[0].test(r.objective ?? "")) ?? ERG[1], e = ziel ? [null, ziel[0], ziel[1]] as unknown as typeof std : std;
   return [(r.actions ?? []).reduce((n: number, a: J) => (e[2].includes(a.action_type) ? Math.max(n, +a.value || 0) : n), 0), e[1]];
 };
 const tagVor = (n: number) => new Date(Date.now() - n * 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Vienna" });
@@ -106,11 +131,15 @@ Deno.serve(async (req) => {
         const tage = bekannt.get(k.id)?.stand ? 10 : 90;
         const [ka, ins] = [await liste(`${k.id}/campaigns`, { fields: "id,name,effective_status,objective", limit: "200" }, token),
           await liste(`${k.id}/insights`, { level: "campaign", time_increment: "1", time_range: JSON.stringify({ since: tagVor(tage - 1), until: tagVor(0) }), fields: "campaign_id,campaign_name,objective,spend,impressions,inline_link_clicks,actions", limit: "300" }, token)];
+        // Ziel je Kampagne; laufende Anzeigengruppen gehen vor pausierten. Klappt das nicht, gilt das Kampagnenziel.
+        const Z = new Map<string, [string, string[]]>();
+        const gr = await liste(`${k.id}/adsets`, { fields: "campaign_id,effective_status,optimization_goal,promoted_object", limit: "200" }, token).catch(() => []);
+        for (const a of gr.sort((x, y) => +(y.effective_status === "ACTIVE") - +(x.effective_status === "ACTIVE"))) { const z = zielVon(a); if (z && !Z.has(a.campaign_id)) Z.set(a.campaign_id, z); }
         const K = new Map<string, J>();
         for (const r of ins) K.set(r.campaign_id, { id: r.campaign_id, konto_id: k.id, name: r.campaign_name ?? "", status: "ARCHIVED", ziel: r.objective ?? "" });
         for (const c of ka) K.set(c.id, { id: c.id, konto_id: k.id, name: c.name ?? "", status: c.effective_status ?? "", ziel: c.objective ?? "" });
         const kz = [...K.values()].map((x) => ({ ...x, updated_at: new Date().toISOString() }));
-        const tz = ins.map((r) => { const [n, a] = ergebnis(r); return { konto_id: k.id, kampagne_id: r.campaign_id, tag: r.date_start, ausgaben: +r.spend || 0, impressionen: +r.impressions || 0, klicks: +r.inline_link_clicks || 0, ergebnisse: n, ergebnis_art: a }; });
+        const tz = ins.map((r) => { const [n, a] = ergebnis(r, Z.get(r.campaign_id)); return { konto_id: k.id, kampagne_id: r.campaign_id, tag: r.date_start, ausgaben: +r.spend || 0, impressionen: +r.impressions || 0, klicks: +r.inline_link_clicks || 0, ergebnisse: n, ergebnis_art: a }; });
         if (kz.length) { const r = await sb.from("meta_kampagnen").upsert(kz); if (r.error) throw r.error; }
         for (let i = 0; i < tz.length; i += 500) { const r = await sb.from("meta_tage").upsert(tz.slice(i, i + 500)); if (r.error) throw r.error; }
         await fertig(k.id, null); ok++;
@@ -119,13 +148,15 @@ Deno.serve(async (req) => {
     for (const s of seiten) jobs.push(async () => {
       const cid = await merken(s.id, "seite", s.name); if (!cid) return;
       try {
-        const ig = s.instagram_business_account; let posts: J[] = [];
-        if (ig?.id) posts = (await graph(`${ig.id}/media`, { fields: "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count", limit: "12" }, token)).data ?? [];
-        await fertig(s.id, null, {
+        const ig = s.instagram_business_account; let posts: J[] = [], igFehler: string | null = null;
+        // ohne instagram_basic bleiben wenigstens die Zahlen der Facebook-Seite
+        if (ig?.id) try { posts = (await graph(`${ig.id}/media`, { fields: "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count", limit: "12" }, token)).data ?? []; } catch (e) { igFehler = `Instagram: ${(e as Error).message}`; fehler.push(`${s.name}: ${igFehler}`); }
+        const vorher = igFehler ? (await sb.from("meta_konten").select("data").eq("id", s.id).maybeSingle()).data?.data?.posts : null; // bei Fehlern die letzten Beiträge behalten
+        await fertig(s.id, igFehler, {
           fb: s.followers_count ?? null, ig: ig ? { name: ig.username, follower: ig.followers_count, beitraege: ig.media_count } : null,
-          posts: posts.map((p) => ({ id: p.id, text: String(p.caption ?? "").slice(0, 160), art: p.media_type, bild: p.thumbnail_url || p.media_url || "", link: p.permalink, am: p.timestamp, likes: p.like_count ?? 0, kommentare: p.comments_count ?? 0 })),
+          posts: vorher ?? posts.map((p) => ({ id: p.id, text: String(p.caption ?? "").slice(0, 160), art: p.media_type, bild: p.thumbnail_url || p.media_url || "", link: p.permalink, am: p.timestamp, likes: p.like_count ?? 0, kommentare: p.comments_count ?? 0 })),
         });
-        ok++;
+        if (!igFehler) ok++;
       } catch (e) { const m = (e as Error).message ?? String(e); fehler.push(`${s.name}: ${m}`); await fertig(s.id, m); }
     });
     await Promise.all([0, 1, 2, 3].map(async () => { for (let j = jobs.shift(); j; j = jobs.shift()) await j().catch((e) => fehler.push(String(e?.message ?? e))); }));
