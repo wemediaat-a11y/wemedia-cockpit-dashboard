@@ -1,6 +1,6 @@
 // Bilder, Karussell und Videos in Beiträgen: hochladen, sortieren, abspielen.
 // p.creative = Bilder in Reihenfolge (bei einem Video dessen Titelbild), p.vids = {Titelbild: Video}. So zeigen alle Vorschauen ein Bild, und nur wer abspielt, lädt das Video.
-const BM_MAX=500*1024*1024;
+const BM_MAX=50*1024*1024; // Grenze des Speichers (Supabase → Storage → Settings); dort erhöhen, dann hier anpassen
 const bmMB=n=>(n/1048576).toLocaleString('de-AT',{maximumFractionDigits:n<1e7?1:0})+' MB';
 const bmVid=(p,x)=>((p&&p.vids)||{})[x]||'';
 const bmHeic=f=>/hei[cf]/i.test(f.type||'')||/\.hei[cf]$/i.test(f.name||'');
@@ -18,7 +18,7 @@ async function bmVorbereiten(files){const out=[];
   for(const f of files){const vid=isVid(f);
     if(bmHeic(f)){toast(f.name+': Das iPhone-Format HEIC zeigt der Browser nicht an. Bitte als JPG oder PNG exportieren.',7000);continue}
     if(!vid&&!isImg(f)){toast(f.name+': Hier gehen nur Bilder und Videos.',5000);continue}
-    if(f.size>BM_MAX){toast(`${f.name} hat ${bmMB(f.size)}, möglich sind ${bmMB(BM_MAX)}.`,7000);continue}
+    if(f.size>BM_MAX){toast(`${f.name} hat ${bmMB(f.size)}, möglich sind ${bmMB(BM_MAX)}. Bitte kleiner exportieren.`,7000);continue}
     let poster=null;if(vid){poster=await bmPoster(f);if(!poster){toast(f.name+': Dieses Video kann der Browser vermutlich nicht abspielen. Am sichersten ist MP4 (H.264).',8000);poster=await bmErsatz()}}
     out.push({f,vid,poster,url:URL.createObjectURL(poster||f)})}
   return out}

@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=30">
+<link rel="stylesheet" href="projekte.css?v=31">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -688,7 +688,7 @@ td.r,th.r{text-align:right}
 </aside>
 <div class="modal" id="m-post"><div class="box"><h2>Neuer Beitrag</h2>
   <div class="f-row"><div class="field"><label>Kunde</label><select id="np-client"></select></div><div class="field"><label>Format</label><select id="np-type"><option value="Feed">Beitrag</option><option value="Carousel">Karussell</option><option value="Reel">Reel</option><option value="Story">Story</option></select></div></div>
-  <div class="field"><label for="np-files">Bilder oder Video</label><label class="mm-drop" id="np-drop"><input type="file" id="np-files" multiple accept="image/*,video/*" hidden><b>＋ Bild, Karussell oder Video hochladen</b><span>mehrere Bilder auf einmal = Karussell · oder hierher ziehen · bis 500 MB</span></label><div class="bm" id="np-med"></div></div>
+  <div class="field"><label for="np-files">Bilder oder Video</label><label class="mm-drop" id="np-drop"><input type="file" id="np-files" multiple accept="image/*,video/*" hidden><b>＋ Bild, Karussell oder Video hochladen</b><span>mehrere Bilder auf einmal = Karussell · oder hierher ziehen · bis 50 MB</span></label><div class="bm" id="np-med"></div></div>
   <div class="field"><label>Thema / Titel</label><input id="np-title" placeholder="z. B. Neue Winterkarte"></div>
   <div class="f-row"><div class="field"><label for="np-date">Datum</label><input id="np-date" type="date"></div><div class="field"><label for="np-time">Uhrzeit (optional)</label><input id="np-time" type="time"></div></div>
   <div class="f-row"><div class="field"><label for="np-status">Danach</label><select id="np-status"><option value="konzept">Konzept, noch in Arbeit</option><option value="intern">Interne Prüfung</option><option value="freigabe">Direkt an den Kunden zur Freigabe</option></select></div><div class="field"><label>Plattform</label><select id="np-pf"><option>Instagram</option><option>Facebook</option><option>Instagram + Facebook</option><option>TikTok</option><option>LinkedIn</option></select></div></div>
@@ -701,7 +701,7 @@ td.r,th.r{text-align:right}
   <div class="f-row"><div class="field"><label>Plattform</label><select id="nc-pf"><option>Meta</option><option>Google</option><option>Meta + Google</option><option>TikTok</option></select></div><div class="field"><label>Mediabudget gesamt (€)</label><input id="nc-budget" type="number" min="50" step="50" value="1000"></div></div>
   <div class="f-row"><div class="field"><label>Start</label><input id="nc-start" type="date"></div><div class="field"><label>Ende</label><input id="nc-end" type="date"></div></div>
   <div class="field"><label>Zielgruppe</label><input id="nc-aud" placeholder="z. B. Wien + 30 km, 25–55, Interesse Fitness"></div>
-  <div class="field"><label for="nc-files">Werbemittel</label><label class="mm-drop" id="nc-drop"><input type="file" id="nc-files" multiple accept="image/*,video/*" hidden><b>＋ Bilder oder Videos hochladen</b><span>mehrere auf einmal · oder hierher ziehen · bis 500 MB</span></label><div class="bm" id="nc-med"></div></div>
+  <div class="field"><label for="nc-files">Werbemittel</label><label class="mm-drop" id="nc-drop"><input type="file" id="nc-files" multiple accept="image/*,video/*" hidden><b>＋ Bilder oder Videos hochladen</b><span>mehrere auf einmal · oder hierher ziehen · bis 50 MB</span></label><div class="bm" id="nc-med"></div></div>
   <div class="field"><label>Beiträge aus dem Redaktionsplan (optional, mit Komma getrennt)</label><input id="nc-cre" placeholder="z. B. Neujahrs-Angebot, Reel Transformation"></div>
   <div class="field"><label for="nc-status">Danach</label><select id="nc-status"><option value="entwurf">Entwurf, noch nicht beim Kunden</option><option value="freigabe">Direkt an den Kunden zur Freigabe</option></select></div>
   <p class="bm-err" id="nc-err" role="alert"></p>
@@ -717,13 +717,13 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=30"></script>
-<script src="protokoll.js?v=30"></script>
-<script src="wissen.js?v=30"></script>
-<script src="skript.js?v=30"></script>
-<script src="meta.js?v=30"></script>
-<script src="beitrag.js?v=30"></script>
-<script src="projekte.js?v=30"></script>
+<script src="iso.js?v=31"></script>
+<script src="protokoll.js?v=31"></script>
+<script src="wissen.js?v=31"></script>
+<script src="skript.js?v=31"></script>
+<script src="meta.js?v=31"></script>
+<script src="beitrag.js?v=31"></script>
+<script src="projekte.js?v=31"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -2238,7 +2238,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-28-4';
+const APP_V='2026-12-28-5';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
