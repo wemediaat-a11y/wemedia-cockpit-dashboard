@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=36">
+<link rel="stylesheet" href="projekte.css?v=37">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -730,15 +730,15 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=36"></script>
-<script src="protokoll.js?v=36"></script>
-<script src="wissen.js?v=36"></script>
-<script src="skript.js?v=36"></script>
-<script src="meta.js?v=36"></script>
-<script src="beitrag.js?v=36"></script>
-<script src="briefing.js?v=36"></script>
-<script src="performance.js?v=36"></script>
-<script src="projekte.js?v=36"></script>
+<script src="iso.js?v=37"></script>
+<script src="protokoll.js?v=37"></script>
+<script src="wissen.js?v=37"></script>
+<script src="skript.js?v=37"></script>
+<script src="meta.js?v=37"></script>
+<script src="beitrag.js?v=37"></script>
+<script src="briefing.js?v=37"></script>
+<script src="performance.js?v=37"></script>
+<script src="projekte.js?v=37"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -908,14 +908,17 @@ function rSocial(){if(!['kunden','pipeline','freigaben','vorschlaege'].includes(
 const openCount=()=>S.posts.filter(p=>['freigabe','aenderung'].includes(p.status)).length+S.camps.filter(k=>['freigabe','aenderung'].includes(k.status)||k.change).length;
 // ---------- campaigns ----------
 let kaFilter='alle';
-function campCard(k,forClient){const c=cl(k.client);const act=['aktiv','beendet'].includes(k.status);const pct=act&&k.budget?Math.min(100,Math.round((k.spend||0)/k.budget*100)):0;const cpl=act&&k.res?k.spend/k.res:null;
-  return `<div class="card cl kc" data-camp="${k.id}"><div class="hd"><span class="co">${esc(c.name[0])}</span><div><b title="${esc(k.name)}">${esc(k.name)}</b><span>${forClient?'':esc(c.name)+' · '}${k.pf} · Ziel: ${k.goal}</span></div><span class="pill ${cPill(k.status)}">${cName(k.status)}</span></div>
-    <div class="nums"><div><span>Mediabudget</span><b class="num">${k.budget?eur(k.budget):'–'}</b></div><div><span>Laufzeit</span><b class="num" style="font-size:13px">${dDE(k.start)} – ${dDE(k.end)}</b></div><div><span>${act?resLabel(k):'Werbemittel'}</span><b class="num">${act?k.res:(k.creative||[]).length||(k.cre||[]).length}</b></div></div>${(k.creative||[]).length?`<div class="kc-m">${k.creative.slice(0,5).map(x=>`<span><img src="${esc(mUrl(k.client,x))}" alt="" loading="lazy">${bmVid(k,x)?'<i>▶</i>':''}</span>`).join('')}${k.creative.length>5?`<b>+${k.creative.length-5}</b>`:''}</div>`:''}${ncNeu(k).length?`<div class="sub" style="margin-top:8px">${ncText(k)} auf den Kunden</div>`:''}
-    ${act&&!k.budget?`<div class="plan"><span>Kein Budget und keine Ergebnisse eingetragen</span></div>`:act?`<div class="bar"><i class="${pct>90?'mid':''}" style="width:${pct}%"></i></div><div class="plan"><span>${eur(k.spend)} von ${eur(k.budget)} ausgegeben${cpl?` · ${eur(cpl)} / ${resLabel(k).replace('Tsd. ','')}`:''}</span><span class="num">${pct} %</span></div>`
-    :k.status==='freigabe'?`<div class="plan"><span style="color:var(--warn)">Wartet auf Budget-Freigabe durch ${esc(S.users.find(u=>u.client===c.id)?.name||c.name)}</span><span>${cDays(k)} Tage · Ø ${eur(k.budget/cDays(k))}/Tag</span></div>`
-    :k.status==='aenderung'?`<div class="plan"><span style="color:var(--rose)">${esc(k.comments.filter(x=>x.kunde||x.who==='Kunde').slice(-1)[0]?.text||'Änderung angefragt')}</span></div>`
-    :k.approval?`<div class="plan"><span>Freigegeben von ${esc(k.approval.by)} · ${dDE(k.approval.at)}</span><span>${cDays(k)} Tage</span></div>`
-    :`<div class="plan"><span>Entwurf – noch nicht beim Kunden</span><span>${cDays(k)} Tage · Ø ${eur(k.budget/cDays(k))}/Tag</span></div>`}</div>`}
+// forClient: Karte steht schon beim Kunden, dann braucht sie Name und Logo nicht
+function campCard(k,forClient){const c=cl(k.client),act=['aktiv','beendet'].includes(k.status),tage=cDays(k),L=k.creative||[],nW=L.length||(k.cre||[]).length;const pct=act&&k.budget?Math.min(100,Math.round((k.spend||0)/k.budget*100)):0;const cpl=act&&k.res?k.spend/k.res:null;
+  const bild=x=>`<img src="${esc(mUrl(k.client,x))}" alt="" loading="lazy" onerror="this.remove()">${bmVid(k,x)?'<i>▶</i>':''}`;
+  const fuss=act&&!k.budget?'Kein Budget und keine Ergebnisse eingetragen':act?`${eur(k.spend)} von ${eur(k.budget)} ausgegeben (${pct} %)${cpl?` · ${eur(cpl)} / ${resLabel(k).replace('Tsd. ','')}`:''}`
+    :k.status==='freigabe'?`<span style="color:var(--warn)">Wartet auf Budget-Freigabe durch ${esc(S.users.find(u=>u.client===c.id)?.name||c.name)}</span>`
+    :k.status==='aenderung'?`<span style="color:var(--rose)">${esc(k.comments.filter(x=>x.kunde||x.who==='Kunde').slice(-1)[0]?.text||'Änderung angefragt')}</span>`
+    :k.approval?`Freigegeben von ${esc(k.approval.by)} · ${dDE(k.approval.at)}`:k.status==='freigegeben'?'Vom Kunden freigegeben':'Noch nicht beim Kunden';
+  return `<div class="card cl kc" data-camp="${k.id}"><div class="kc-t"><span class="kc-b">${L.length?bild(L[0]):'<em>Kein Bild</em>'}</span><div class="kc-h"><span class="pill ${cPill(k.status)}">${cName(k.status)}</span><b>${esc(k.name)}</b><span>${forClient?'':esc(c.name)+' · '}${esc(k.pf)} · Ziel: ${esc(k.goal)}</span><span>${nW} Werbemittel</span></div></div>
+    <div class="kc-f"><div><span>Budget</span><b class="num">${k.budget?eur(k.budget):'–'}</b><small>${k.budget?`Ø ${eur(k.budget/tage)} pro Tag`:'nicht eingetragen'}</small></div><div><span>Laufzeit</span><b class="num">${dDE(k.start)} – ${dDE(k.end)}</b><small>${tage} Tag${tage===1?'':'e'}</small></div>${act?`<div class="w"><span>${resLabel(k)}</span><b class="num">${k.res||'–'}</b></div>`:''}</div>
+    ${L.length>1?`<div class="kc-m">${L.slice(1,6).map(x=>`<span>${bild(x)}</span>`).join('')}${L.length>6?`<b>+${L.length-6}</b>`:''}</div>`:''}${ncNeu(k).length?`<div class="sub">${ncText(k)} auf den Kunden</div>`:''}
+    ${act&&k.budget?`<div class="bar"><i class="${pct>90?'mid':''}" style="width:${pct}%"></i></div>`:''}<div class="kc-u"><span>${fuss}</span><span class="go">Öffnen →</span></div></div>`}
 function rKamp(){const ks=S.camps;
   $$('#ka-filter button').forEach(b=>b.classList.toggle('active',b.dataset.f===kaFilter));
   const order={aenderung:0,freigabe:1,aktiv:2,freigegeben:3,entwurf:4,beendet:5};
@@ -2268,7 +2271,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-28-10';
+const APP_V='2026-12-28-11';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
