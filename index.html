@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=31">
+<link rel="stylesheet" href="projekte.css?v=32">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -717,13 +717,13 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=31"></script>
-<script src="protokoll.js?v=31"></script>
-<script src="wissen.js?v=31"></script>
-<script src="skript.js?v=31"></script>
-<script src="meta.js?v=31"></script>
-<script src="beitrag.js?v=31"></script>
-<script src="projekte.js?v=31"></script>
+<script src="iso.js?v=32"></script>
+<script src="protokoll.js?v=32"></script>
+<script src="wissen.js?v=32"></script>
+<script src="skript.js?v=32"></script>
+<script src="meta.js?v=32"></script>
+<script src="beitrag.js?v=32"></script>
+<script src="projekte.js?v=32"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -1897,8 +1897,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tlpw
     try{const r=await teamAdmin({action:'set_password',email:em,password:pw.trim()});toast(r.created?`Login für ${u?u.name:em} angelegt ✓`:`Passwort für ${u?u.name:em} geändert ✓`,5000);loadLogins()}catch(err){toast('Fehler: '+err.message,6000)}}
   else{const em=b.dataset.tlmail;const nm=prompt('Neue E-Mail-Adresse:',em.endsWith('.test')?'':em);if(!nm||nm.trim().toLowerCase()===em)return;
     try{await teamAdmin({action:'set_email',email:em,new_email:nm.trim()});const u=(S.users||[]).find(x=>(x.email||'').toLowerCase()===em);if(u)u.email=nm.trim().toLowerCase();toast('E-Mail geändert ✓');await liveLoad(S.me);loadLogins()}catch(err){toast('Fehler: '+err.message,6000)}}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-tlinv]');if(!b)return;const em=b.dataset.tlinv;if(!confirm('Einladung per E-Mail an '+em+' schicken?'))return;b.disabled=true;b.textContent='Wird verschickt …';
+  try{await loginMail({email:em,einladung:true});toast('Einladung an '+em+' verschickt ✓',5000);b.textContent='Verschickt ✓'}catch(err){toast(err.message,6000);b.disabled=false;b.textContent='Einladung schicken'}});
 function rTeam(){const mods=MODULES.filter(m=>m.id!=='home'&&!m.admin);
-  $('#team-tbl').innerHTML=`<thead><tr><th>Benutzer</th><th>Rolle</th>${mods.map(m=>`<th>${m.name}</th>`).join('')}<th>Status</th>${LIVE&&S.me?.role==='admin'?'<th>Login</th>':''}</tr></thead><tbody>${S.users.map(u=>`<tr style="cursor:default"><td><div class="pc"><span class="avatar sm">${u.role==='kunde'?u.id:teamBild(u.name,u.id)}</span><div><b>${esc(u.name)}</b><span>${esc(u.email)}${u.client?' · '+esc(cl(u.client).name):''}</span></div></div></td><td><span class="pill ${u.role==='admin'?'acc':''}">${ROLES[u.role].name}</span></td>${mods.map(m=>`<td><input type="checkbox" data-acc="${u.role}:${m.id}" ${S.access[u.role].includes(m.id)?'checked':''} ${u.role==='admin'?'disabled':''}></td>`).join('')}<td><span class="pill ${u.invited===false?'warn':'good'}">${u.invited===false?'Einladung offen':'Aktiv'}</span></td>${LIVE&&S.me?.role==='admin'?(()=>{const em=(u.email||'').toLowerCase(),L=teamLogins&&teamLogins[em];const self=em===(S.me.email||'').toLowerCase();return `<td style="white-space:nowrap"><span style="font-size:12px;color:var(--muted);margin-right:6px">${!teamLogins?'…':L&&L.login?(L.last?'zuletzt '+dDE(L.last.slice(0,10)):'noch nie angemeldet'):'kein Login'}</span>${self?`<button class="btn sm" data-tlself="1">Eigenes Passwort setzen</button>`:''}${self?'':`<button class="btn sm" data-tlpw="${esc(em)}">${L&&L.login?'Passwort neu':'Passwort setzen'}</button> <button class="btn sm ghost" data-tlmail="${esc(em)}">E-Mail ${em.endsWith('.test')?'eintragen':'ändern'}</button>`}</td>`})():''}</tr>`).join('')}</tbody>`;if(LIVE&&S.me?.role==='admin'&&!teamLogins&&!rTeam._ld){rTeam._ld=1;loadLogins()}}
+  $('#team-tbl').innerHTML=`<thead><tr><th>Benutzer</th><th>Rolle</th>${mods.map(m=>`<th>${m.name}</th>`).join('')}<th>Status</th>${LIVE&&S.me?.role==='admin'?'<th>Login</th>':''}</tr></thead><tbody>${S.users.map(u=>`<tr style="cursor:default"><td><div class="pc"><span class="avatar sm">${u.role==='kunde'?u.id:teamBild(u.name,u.id)}</span><div><b>${esc(u.name)}</b><span>${esc(u.email)}${u.client?' · '+esc(cl(u.client).name):''}</span></div></div></td><td><span class="pill ${u.role==='admin'?'acc':''}">${ROLES[u.role].name}</span></td>${mods.map(m=>`<td><input type="checkbox" data-acc="${u.role}:${m.id}" ${S.access[u.role].includes(m.id)?'checked':''} ${u.role==='admin'?'disabled':''}></td>`).join('')}<td><span class="pill ${u.invited===false?'warn':'good'}">${u.invited===false?'Einladung offen':'Aktiv'}</span></td>${LIVE&&S.me?.role==='admin'?(()=>{const em=(u.email||'').toLowerCase(),L=teamLogins&&teamLogins[em];const self=em===(S.me.email||'').toLowerCase();return `<td style="white-space:nowrap"><span style="font-size:12px;color:var(--muted);margin-right:6px">${!teamLogins?'…':L&&L.login?(L.last?'zuletzt '+dDE(L.last.slice(0,10)):'noch nie angemeldet'):'kein Login'}</span>${self?`<button class="btn sm" data-tlself="1">Eigenes Passwort setzen</button>`:''}${self?'':`<button class="btn sm" data-tlpw="${esc(em)}">${L&&L.login?'Passwort neu':'Passwort setzen'}</button> ${em.endsWith('.test')?'':`<button class="btn sm" data-tlinv="${esc(em)}">Einladung schicken</button> `}<button class="btn sm ghost" data-tlmail="${esc(em)}">E-Mail ${em.endsWith('.test')?'eintragen':'ändern'}</button>`}</td>`})():''}</tr>`).join('')}</tbody>`;if(LIVE&&S.me?.role==='admin'&&!teamLogins&&!rTeam._ld){rTeam._ld=1;loadLogins()}}
 document.addEventListener('change',e=>{const i=e.target.closest('[data-acc]');if(i){const [r,m]=i.dataset.acc.split(':');const a=S.access[r];if(i.checked&&!a.includes(m))a.push(m);if(!i.checked)S.access[r]=a.filter(x=>x!==m);save();toast(`${ROLES[r].name}: ${MODULES.find(x=>x.id===m).name} ${i.checked?'freigeschaltet':'entzogen'}`)}});
 
 // ---------- drawer ----------
@@ -2166,10 +2168,16 @@ async function openOnbFormLive(token){$('#login').hidden=true;$('#app').hidden=t
     if(error||!ok){$('#of-submit').disabled=false;$('#of-submit').textContent='Absenden – Markenprofil anlegen';toast('Senden fehlgeschlagen'+(error?': '+error.message:' – Link abgelaufen?'),6000);return}
     $('#of-form').hidden=true;$('#of-done').hidden=false;window.scrollTo({top:0})}}
 
+// Login-Link und Einladung per E-Mail (Edge Function login-link); der Link öffnet #anmelden/<art>/<code>
+async function loginMail(body){const {data,error}=await sb.functions.invoke('login-link',{body});if(error){let m='Das hat nicht geklappt. Bitte nochmal versuchen.';try{const j=await error.context.json();m=j.error||m}catch(_){}throw new Error(m)}return data}
+function rLinkLogin(art,code){rLoginLive('loading');$('#lg-demo').textContent='Du bleibst danach auf diesem Gerät angemeldet.';
+  $('#roles').innerHTML=`<div class="live-login"><h2>Willkommen</h2><p>Dein Link ist bereit. Ein Klick, und du bist im Cockpit.</p><button class="btn primary" id="ll-go">Jetzt anmelden</button></div>`;
+  $('#ll-go').onclick=async()=>{const b=$('#ll-go');b.disabled=true;b.textContent='Anmelden …';const {error}=await sb.auth.verifyOtp({token_hash:code,type:art});history.replaceState(null,'',location.pathname);
+    if(error){rLoginLive('link');toast('Der Link ist abgelaufen oder schon benutzt. Bitte hier einen neuen anfordern.',8000);return}liveBoot()}}
 // Login per Magic Link
-function rLoginLive(state){if(!state)state='link';if(!DB.mail)try{DB.mail=localStorage.getItem('wm-mail')||''}catch(e){}const box=$('#roles');const mb=$('.modebar');if(mb)mb.hidden=true;lgSide(true);$('#lg-demo').textContent='Login-Link kommt per E-Mail – im selben Browser öffnen.';
+function rLoginLive(state){if(!state)state='link';if(!DB.mail)try{DB.mail=localStorage.getItem('wm-mail')||''}catch(e){}const box=$('#roles');const mb=$('.modebar');if(mb)mb.hidden=true;lgSide(true);$('#lg-demo').textContent='Login-Link kommt per E-Mail.';
   $('#lg-lead').textContent='CRM, Social Media, Grafik, Performance und Kundenportal – Agents arbeiten vor, Menschen geben frei.';
-  if(state==='sent'){box.innerHTML=`<div class="live-login"><h2>Mail ist unterwegs ✓</h2><p>Öffne den Link in der E-Mail an <b>${esc(DB.mail||'')}</b> – im selben Browser wie dieses Fenster.</p><button class="btn" id="ll-back">Andere E-Mail</button></div>`;$('#ll-back').onclick=()=>rLoginLive();return}
+  if(state==='sent'){box.innerHTML=`<div class="live-login"><h2>Mail ist unterwegs ✓</h2><p>Öffne den Link in der E-Mail an <b>${esc(DB.mail||'')}</b>. Kommt nichts an, ist diese Adresse nicht hinterlegt oder die Mail liegt im Spam.</p><button class="btn" id="ll-back">Andere E-Mail</button></div>`;$('#ll-back').onclick=()=>rLoginLive();return}
   if(state==='noaccess'){box.innerHTML=`<div class="live-login"><h2>Noch kein Zugang</h2><p>Für <b>${esc(DB.mail||'diese E-Mail')}</b> gibt es keine Einladung. Bitte bei Camillo melden.</p><button class="btn" id="ll-out">Abmelden</button></div>`;$('#ll-out').onclick=async()=>{await sb.auth.signOut();rLoginLive()};return}
   if(state==='loading'){box.innerHTML=`<div class="live-login"><h2>Lädt …</h2><p>Daten werden geladen.</p></div>`;return}
   if(state!=='link'){$('#lg-demo').textContent='Zugangsdaten bekommst du von Camillo.';
@@ -2180,8 +2188,8 @@ function rLoginLive(state){if(!state)state='link';if(!DB.mail)try{DB.mail=localS
   box.innerHTML=`<form class="live-login" id="ll-form"><h2>Login-Link</h2><p>Ohne Passwort: Du bekommst einen Link per E-Mail. Danach bleibst du auf diesem Gerät angemeldet.</p><input type="email" id="ll-mail" placeholder="name@wemedia.at" autocomplete="email" required value="${esc(DB.mail||'')}"><button class="btn primary" type="submit">Login-Link senden</button><button class="btn ghost sm" type="button" id="ll-back2">Mit Passwort anmelden</button></form>`;
   $('#ll-back2').onclick=()=>rLoginLive('pw');
   $('#ll-form').onsubmit=async e=>{e.preventDefault();const m=$('#ll-mail').value.trim();if(!/@/.test(m))return;DB.mail=m;if(/@team\.wemedia\.test$/i.test(m)){rLoginLive('pw');toast('Dieses Konto hat kein Postfach – bitte mit Passwort anmelden',5000);return}const btn=$('#ll-form button[type=submit]');btn.disabled=true;btn.textContent='Wird gesendet …';
-    const {error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
-    if(error){btn.disabled=false;btn.textContent='Login-Link senden';toast(error.message.includes('rate')?'Zu viele Login-Mails in kurzer Zeit – bitte in ein paar Minuten nochmal':'Fehler: '+error.message,6000);return}
+    let error=null;try{await loginMail({email:m})}catch(e){error=e}
+    if(error){btn.disabled=false;btn.textContent='Login-Link senden';toast(error.message,6000);return}
     rLoginLive('sent')}}
 // Admin: Ansicht als andere Rolle (Vorschau) + Abmelden
 function rPreviewLive(){rLogin();const ml=$('#mode-lbl');const mb=$('.modebar');if(mb){mb.hidden=false;mb.innerHTML=`<span>Live · angemeldet als ${esc(S.me.email)} · Vorschau: Rolle wählen</span><button class="btn sm" id="ll-signout">Abmelden</button>`;$('#ll-signout').onclick=async()=>{await sb.auth.signOut();location.reload()}}
@@ -2222,7 +2230,9 @@ async function liveBoot(){
   rLoginLive('loading');
   const {data:{session}}=await sb.auth.getSession();
   if(new URLSearchParams(location.search).has('code'))history.replaceState(null,'',location.pathname+location.hash);
-  if(!session)return rLoginLive();
+  const lk=location.hash.match(/^#anmelden\/(magiclink|signup|invite)\/([\w-]+)$/);
+  if(!session)return lk?rLinkLogin(lk[1],lk[2]):rLoginLive();
+  if(lk)history.replaceState(null,'',location.pathname);
   DB.mail=session.user.email;try{localStorage.setItem('wm-mail',DB.mail)}catch(e){}
   const {data:prof}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
   if(!prof)return rLoginLive('noaccess');
@@ -2238,7 +2248,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-28-5';
+const APP_V='2026-12-28-6';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});

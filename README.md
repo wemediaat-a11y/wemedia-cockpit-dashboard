@@ -54,6 +54,8 @@ Kontakte, „Gut zu wissen“ und Meeting-Protokolle liegen in der eigenen Tabel
 Tabellen `wissen` (Einträge mit Art, Quelle, Status vorschlag/aktiv/abgelehnt/veraltet) und `wissen_quellen` (was schon ausgewertet ist), nur Team. Reiter „Wissen“ im Kundenprofil (`wissen.js`). Die Aktion `lernen` im `content-agent` wertet neue Protokolle, „Gut zu wissen“ und Kundenkommentare aus (4 pro Aufruf; `nur_zaehlen` kostet nichts) und schreibt Vorschläge. Nach dem Speichern eines Protokolls läuft sie automatisch. Der Content-Agent bekommt nur bestätigte Einträge (`kundenwissen`).
 
 ## E-Mail-Erinnerung Tagesreport
+Edge Function `login-link`: Login-Link und Einladungen per Resend (die eingebauten Supabase-Mails gehen nur an Projektmitglieder), Bremse in `login_mails`. Der Link öffnet `#anmelden/<art>/<code>`; erst der Klick auf „Jetzt anmelden“ löst ihn ein.
+
 Edge Function `erinnerung`, ausgelöst von pg_cron (Job `tagesreport-erinnerung`), Mo–Fr 16:30 Wiener Zeit, nicht an österreichischen Feiertagen. Empfänger stehen in `team_mail` (die Login-Adressen in `profiles` bleiben getrennt), verschickt wird über Resend. Secrets: `RESEND_API_KEY`, optional `RESEND_FROM`. `{nur_zeigen:true}` verschickt nichts.
 
 ## Video-Skript
