@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=29">
+<link rel="stylesheet" href="projekte.css?v=30">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -717,13 +717,13 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=29"></script>
-<script src="protokoll.js?v=29"></script>
-<script src="wissen.js?v=29"></script>
-<script src="skript.js?v=29"></script>
-<script src="meta.js?v=29"></script>
-<script src="beitrag.js?v=29"></script>
-<script src="projekte.js?v=29"></script>
+<script src="iso.js?v=30"></script>
+<script src="protokoll.js?v=30"></script>
+<script src="wissen.js?v=30"></script>
+<script src="skript.js?v=30"></script>
+<script src="meta.js?v=30"></script>
+<script src="beitrag.js?v=30"></script>
+<script src="projekte.js?v=30"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -2167,19 +2167,19 @@ async function openOnbFormLive(token){$('#login').hidden=true;$('#app').hidden=t
     $('#of-form').hidden=true;$('#of-done').hidden=false;window.scrollTo({top:0})}}
 
 // Login per Magic Link
-function rLoginLive(state){const box=$('#roles');const mb=$('.modebar');if(mb)mb.hidden=true;lgSide(true);$('#lg-demo').textContent='Login-Link kommt per E-Mail – im selben Browser öffnen.';
+function rLoginLive(state){if(!state)state='link';if(!DB.mail)try{DB.mail=localStorage.getItem('wm-mail')||''}catch(e){}const box=$('#roles');const mb=$('.modebar');if(mb)mb.hidden=true;lgSide(true);$('#lg-demo').textContent='Login-Link kommt per E-Mail – im selben Browser öffnen.';
   $('#lg-lead').textContent='CRM, Social Media, Grafik, Performance und Kundenportal – Agents arbeiten vor, Menschen geben frei.';
   if(state==='sent'){box.innerHTML=`<div class="live-login"><h2>Mail ist unterwegs ✓</h2><p>Öffne den Link in der E-Mail an <b>${esc(DB.mail||'')}</b> – im selben Browser wie dieses Fenster.</p><button class="btn" id="ll-back">Andere E-Mail</button></div>`;$('#ll-back').onclick=()=>rLoginLive();return}
   if(state==='noaccess'){box.innerHTML=`<div class="live-login"><h2>Noch kein Zugang</h2><p>Für <b>${esc(DB.mail||'diese E-Mail')}</b> gibt es keine Einladung. Bitte bei Camillo melden.</p><button class="btn" id="ll-out">Abmelden</button></div>`;$('#ll-out').onclick=async()=>{await sb.auth.signOut();rLoginLive()};return}
   if(state==='loading'){box.innerHTML=`<div class="live-login"><h2>Lädt …</h2><p>Daten werden geladen.</p></div>`;return}
   if(state!=='link'){$('#lg-demo').textContent='Zugangsdaten bekommst du von Camillo.';
-    box.innerHTML=`<form class="live-login" id="ll-pw"><h2>Anmelden</h2><input type="email" id="ll-mail" placeholder="name@wemedia.at" autocomplete="username" required value="${esc(DB.mail||'')}"><input type="password" id="ll-pass" placeholder="Passwort" autocomplete="current-password" required><button class="btn primary" type="submit">Anmelden</button><button class="btn ghost sm" type="button" id="ll-link">Stattdessen Login-Link per E-Mail</button></form>`;
+    box.innerHTML=`<form class="live-login" id="ll-pw"><h2>Anmelden</h2><p>Mit deinem persönlichen Passwort, nicht mit dem Team-Passwort.</p><input type="email" id="ll-mail" placeholder="name@wemedia.at" autocomplete="username" required value="${esc(DB.mail||'')}"><input type="password" id="ll-pass" placeholder="Passwort" autocomplete="current-password" required><button class="btn primary" type="submit">Anmelden</button><button class="btn ghost sm" type="button" id="ll-link">Stattdessen Login-Link per E-Mail</button></form>`;
     $('#ll-link').onclick=()=>{DB.mail=$('#ll-mail').value.trim();rLoginLive('link')};
     $('#ll-pw').onsubmit=async e=>{e.preventDefault();const m=$('#ll-mail').value.trim(),pw=$('#ll-pass').value;DB.mail=m;const btn=$('#ll-pw button[type=submit]');btn.disabled=true;btn.textContent='Anmelden …';
       const {error}=await sb.auth.signInWithPassword({email:m,password:pw});if(error){btn.disabled=false;btn.textContent='Anmelden';toast(/invalid/i.test(error.message)?'E-Mail oder Passwort stimmt nicht':'Fehler: '+error.message,5000);return}liveBoot()};return}
-  box.innerHTML=`<form class="live-login" id="ll-form"><h2>Login-Link</h2><p>Mit deiner E-Mail-Adresse – du bekommst einen Login-Link.</p><input type="email" id="ll-mail" placeholder="name@wemedia.at" autocomplete="email" required value="${esc(DB.mail||'')}"><button class="btn primary" type="submit">Login-Link senden</button><button class="btn ghost sm" type="button" id="ll-back2">Mit Passwort anmelden</button></form>`;
-  $('#ll-back2').onclick=()=>rLoginLive();
-  $('#ll-form').onsubmit=async e=>{e.preventDefault();const m=$('#ll-mail').value.trim();if(!/@/.test(m))return;DB.mail=m;const btn=$('#ll-form button[type=submit]');btn.disabled=true;btn.textContent='Wird gesendet …';
+  box.innerHTML=`<form class="live-login" id="ll-form"><h2>Login-Link</h2><p>Ohne Passwort: Du bekommst einen Link per E-Mail. Danach bleibst du auf diesem Gerät angemeldet.</p><input type="email" id="ll-mail" placeholder="name@wemedia.at" autocomplete="email" required value="${esc(DB.mail||'')}"><button class="btn primary" type="submit">Login-Link senden</button><button class="btn ghost sm" type="button" id="ll-back2">Mit Passwort anmelden</button></form>`;
+  $('#ll-back2').onclick=()=>rLoginLive('pw');
+  $('#ll-form').onsubmit=async e=>{e.preventDefault();const m=$('#ll-mail').value.trim();if(!/@/.test(m))return;DB.mail=m;if(/@team\.wemedia\.test$/i.test(m)){rLoginLive('pw');toast('Dieses Konto hat kein Postfach – bitte mit Passwort anmelden',5000);return}const btn=$('#ll-form button[type=submit]');btn.disabled=true;btn.textContent='Wird gesendet …';
     const {error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
     if(error){btn.disabled=false;btn.textContent='Login-Link senden';toast(error.message.includes('rate')?'Zu viele Login-Mails in kurzer Zeit – bitte in ein paar Minuten nochmal':'Fehler: '+error.message,6000);return}
     rLoginLive('sent')}}
@@ -2223,7 +2223,7 @@ async function liveBoot(){
   const {data:{session}}=await sb.auth.getSession();
   if(new URLSearchParams(location.search).has('code'))history.replaceState(null,'',location.pathname+location.hash);
   if(!session)return rLoginLive();
-  DB.mail=session.user.email;
+  DB.mail=session.user.email;try{localStorage.setItem('wm-mail',DB.mail)}catch(e){}
   const {data:prof}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
   if(!prof)return rLoginLive('noaccess');
   try{await liveLoad(prof)}catch(e){console.warn(e);$('#roles').innerHTML=`<div class="live-login"><h2>Datenbank nicht erreichbar</h2><p>${esc(e.message||e)}</p><button class="btn" onclick="location.reload()">Neu laden</button></div>`;return}
@@ -2238,7 +2238,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-28-3';
+const APP_V='2026-12-28-4';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});

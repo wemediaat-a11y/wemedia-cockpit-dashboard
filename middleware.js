@@ -60,6 +60,10 @@ ${error ? `<div class="err">${esc(error)}</div>` : ''}
 export default async function middleware(req) {
   const url = new URL(req.url);
 
+  // Nur eine Adresse: sonst braucht jede Adresse ihre eigene Anmeldung (Pfad und Login-Code bleiben erhalten)
+  if (url.hostname === 'wemedia-cockpit-dashboard.vercel.app' && (req.method === 'GET' || req.method === 'HEAD'))
+    return new Response(null, { status: 307, headers: { Location: 'https://dashboard.wemedia.at' + url.pathname + url.search, 'Cache-Control': 'no-store' } });
+
   if (url.pathname === '/__logout') return redirect('/', cookie('', 0));
 
   if (req.method === 'POST' && url.pathname === '/__login') {
