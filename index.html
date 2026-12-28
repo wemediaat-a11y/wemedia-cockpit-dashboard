@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=40">
+<link rel="stylesheet" href="projekte.css?v=41">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -732,15 +732,15 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Weiter zur Vorschau</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=40"></script>
-<script src="protokoll.js?v=40"></script>
-<script src="wissen.js?v=40"></script>
-<script src="skript.js?v=40"></script>
-<script src="meta.js?v=40"></script>
-<script src="beitrag.js?v=40"></script>
-<script src="briefing.js?v=40"></script>
-<script src="performance.js?v=40"></script>
-<script src="projekte.js?v=40"></script>
+<script src="iso.js?v=41"></script>
+<script src="protokoll.js?v=41"></script>
+<script src="wissen.js?v=41"></script>
+<script src="skript.js?v=41"></script>
+<script src="meta.js?v=41"></script>
+<script src="beitrag.js?v=41"></script>
+<script src="briefing.js?v=41"></script>
+<script src="performance.js?v=41"></script>
+<script src="projekte.js?v=41"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -1906,7 +1906,15 @@ function rGrafik(){const ps=S.posts.filter(p=>GRAFIK_ST.includes(p.status)).sort
     $$('#gr-list [data-figcopy]').forEach(x=>x.onclick=async()=>{await copyBoard(cl(+x.dataset.figcopy));const w=window.open(FIGMA_PLUGIN,'_blank');if(w){try{w.opener=null}catch(e){}}else toast('Figma-Fenster wurde blockiert – bitte Pop-ups für das Cockpit erlauben',5000)});
     $$('#gr-list [data-figdone]').forEach(x=>x.onclick=()=>{const t=S.tasks.find(y=>y.id==x.dataset.figdone);const u=($(`#gr-list [data-figurl="${t.id}"]`).value||'').trim();if(!/^https:\/\/(www\.)?figma\.com\//.test(u)){toast('Bitte zuerst den Figma-Link einfügen (Teilen → Link kopieren)');$(`#gr-list [data-figurl="${t.id}"]`).focus();return}
       const b=brand(t.clientId);b.figma={url:u,at:dDE(TODAY),by:me().user.name};t.done=true;t.doneAt=TODAY;t.doneText='✓ Figma-Board für '+(cl(t.clientId)||{}).name+' angelegt';learn(t.clientId,'Figma-Board von '+me().user.name+' angelegt','Grafik');save();updateBell();rGrafik();toast('Board hinterlegt – Social Media sieht den Link im Kundenprofil')})}}
-function rCrm(){const f=$('#crm-frame');if(f&&f.src==='about:blank'){f.src='https://wemedia-crm.vercel.app/?embed=1'+(S.crmReset?'&reset='+S.crmReset:'')+((document.cookie.match(/(?:^|;\s*)wm_auth=([0-9a-f]{64})/)||[])[1]?'&wmauth='+document.cookie.match(/(?:^|;\s*)wm_auth=([0-9a-f]{64})/)[1]:'')+(S.role==='admin'?'&nav=side':'')+'#'+crmSub;f.onload=()=>crmNav()}else crmNav();return;$('#crm-kpis').innerHTML=[['Offene Pipeline','€ 338,5k','15 Deals · € 175k gewichtet'],['Gewonnen Q4','€ 65,2k','26 % vom Ziel'],['Calls analysiert','5','Setter Ø 81 · Closer Ø 73'],['Übergabe offen','1','an Social Media Manager']].map(x=>`<div class="card kpi"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('')}
+// Kundenkontakte ans CRM geben (nur anzeigen). Eine Person bei mehreren Kunden steht dort einmal.
+const CRM_URL='https://wemedia-crm.vercel.app';
+async function crmKontaktListe(){let I={};if(LIVE){const {data,error}=await sb.from('client_intern').select('client_id,data');if(error)throw error;(data||[]).forEach(x=>I[x.client_id]=(x.data||{}).kontakte||[])}else for(const k in S.intern||{})I[k]=(S.intern[k]||{}).kontakte||[];
+  const M=new Map();for(const c of allClients()){if(/^wemedia$/i.test(c.name))continue;const K=(I[c.id]||[]).slice(),f=c.firma||{};if(c.contact&&!K.some(k=>String(k.name||'').trim().toLowerCase()===c.contact.trim().toLowerCase()))K.unshift({name:c.contact,rolle:'',mail:'',tel:''});
+    for(const k of K){const key=(k.mail||k.name+'|'+c.id).toLowerCase(),a=M.get(key);if(a){if(!a.F.includes(c.name))a.F.push(c.name);if(k.rolle&&!a.R.includes(k.rolle))a.R.push(k.rolle);if(!a.phone)a.phone=k.tel||'';continue}M.set(key,{name:k.name,email:k.mail||'',phone:k.tel||'',R:k.rolle?[k.rolle]:[],F:[c.name],branche:c.branche||'',client:c.id})}}
+  return [...M.values()].map(({R,F,...k})=>({...k,rolle:R.join(' · '),company:F.join(', ')}))}
+async function crmKontakte(){try{const liste=await crmKontaktListe(),f=$('#crm-frame');if(f&&f.contentWindow)f.contentWindow.postMessage({type:'wemedia.kontakte',liste},CRM_URL)}catch(e){console.warn('CRM-Kontakte',e)}}
+window.addEventListener('message',e=>{const f=$('#crm-frame');if(e.origin!==CRM_URL||!f||e.source!==f.contentWindow||!e.data||e.data.type!=='wemedia.kunde'||!S.role||!cl(+e.data.client)||!S.access[S.role].includes('social'))return;profClient=planClient=+e.data.client;kpTab='profil';location.hash='kunde'});
+function rCrm(){const f=$('#crm-frame');if(f&&f.src==='about:blank'){f.src='https://wemedia-crm.vercel.app/?embed=1'+(S.crmReset?'&reset='+S.crmReset:'')+((document.cookie.match(/(?:^|;\s*)wm_auth=([0-9a-f]{64})/)||[])[1]?'&wmauth='+document.cookie.match(/(?:^|;\s*)wm_auth=([0-9a-f]{64})/)[1]:'')+(S.role==='admin'?'&nav=side':'')+'#'+crmSub;f.onload=()=>{crmNav();crmKontakte()}}else{crmNav();crmKontakte()}return;$('#crm-kpis').innerHTML=[['Offene Pipeline','€ 338,5k','15 Deals · € 175k gewichtet'],['Gewonnen Q4','€ 65,2k','26 % vom Ziel'],['Calls analysiert','5','Setter Ø 81 · Closer Ø 73'],['Übergabe offen','1','an Social Media Manager']].map(x=>`<div class="card kpi"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('')}
 // ---------- team ----------
 let teamLogins=null;
 const PW_W=['Achse','Fokus','Ziegel','Kurve','Linse','Anker','Brise','Kompass','Welle','Funke','Pixel','Kontur','Raster','Motiv','Farbe','Kante','Bogen','Signal','Faden','Prisma'];
@@ -2299,7 +2307,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-28-14';
+const APP_V='2026-12-28-15';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
