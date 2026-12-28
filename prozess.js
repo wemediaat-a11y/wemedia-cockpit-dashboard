@@ -2,8 +2,8 @@
 
 // ---------- Links aus den E-Mails: #beitrag/<id>, #kampagne/<id>, #vertrag/<Kunde> ----------
 function tiefLink(){const m=/^#(beitrag|kampagne|vertrag)\/(\d+)$/.exec(location.hash);if(!m||!S.role)return false;const id=+m[2],o=m[1]==='beitrag'?post(id):m[1]==='kampagne'?camp(id):cl(id),A=S.access[S.role];
-  if(m[1]==='vertrag'&&o&&A.includes('social')){profClient=planClient=id;kpTab='profil';history.replaceState(null,'','#kunde');route();setTimeout(()=>{const b=$('#kp-vertrag');if(b)b.scrollIntoView({block:'center'})},600);return true}
-  history.replaceState(null,'',o&&S.role==='grafik'?'#grafik/'+o.client+'/briefings':'#home');route();if(o&&m[1]!=='vertrag')m[1]==='beitrag'?openPost(id):openCamp(id);else if(!o)toast('Das gibt es im Cockpit nicht mehr',4000);return true}
+  if(m[1]==='vertrag'&&o&&A.includes('social')){profClient=planClient=id;kpTab='profil';history.replaceState(null,'','#kunde/'+id+'/profil');route();setTimeout(()=>{const b=$('#kp-vertrag');if(b)b.scrollIntoView({block:'center'})},600);return true}
+  history.replaceState(null,'',o&&S.role==='grafik'?'#grafik/'+o.client+'/aufgaben':'#home');route();if(o&&m[1]!=='vertrag')m[1]==='beitrag'?openPost(id):openCamp(id);else if(!o)toast('Das gibt es im Cockpit nicht mehr',4000);return true}
 
 // ---------- Verträge ----------
 let VT=null; // {Kunde: {von,bis,kuend,stand,hinweis,quelle}}
@@ -52,5 +52,5 @@ let TH=null;async function tmHinweise(){if(!LIVE||S.me?.role!=='admin')return;if
   document.querySelectorAll('#team-tbl .tm').forEach(d=>{const u=S.users.find(x=>(x.email||'').toLowerCase()===d.dataset.tm),z=d.querySelector('.tm-a');if(!u||!u.uid||TH[u.uid]===undefined||!z||d.querySelector('.tm-h'))return;const l=document.createElement('label');l.className='tm-h';l.innerHTML=`<input type="checkbox" ${TH[u.uid]?'checked':''}> E-Mail bei neuen Aufgaben, Rückfragen und Kundenreaktionen`;
     l.firstChild.onchange=async ev=>{const an=ev.target.checked,{error}=await sb.from('team_mail').update({hinweise:an}).eq('profile_id',u.uid);if(error){ev.target.checked=!an;toast('Nicht gespeichert: '+error.message);return}TH[u.uid]=an;toast(an?`${u.name} bekommt E-Mails`:`${u.name} bekommt keine E-Mails mehr`)};z.after(l)})}
 // Beim Start einmal laden, damit Startseite und Glocke Bescheid wissen
-async function pzStart(){try{await Promise.all([vtLaden(),wqLaden()]);if(!$('#app').hidden){updateBell();if((location.hash||'#home')==='#home')rHome()}}catch(e){console.warn('Verträge/Wissen',e)}}
+async function pzStart(){try{await Promise.all([vtLaden(),wqLaden(),fgLinksLaden()]);if(!$('#app').hidden){updateBell();if((location.hash||'#home')==='#home')rHome()}}catch(e){console.warn('Verträge/Wissen',e)}}
 document.addEventListener('click',e=>{if(e.target.closest('#wp-b [data-close]'))close()});
