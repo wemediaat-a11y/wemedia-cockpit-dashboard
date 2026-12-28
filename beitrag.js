@@ -149,3 +149,11 @@ async function ncSpeichern(){if(bmBusy)return;const err=$('#nc-err');err.textCon
   if(status==='freigabe')k.comments.push({who:me().user.name.split(' ')[0],text:`Zur Freigabe gesendet: ${eur(budget)}, ${dDE(start)} – ${dDE(end)}.`,at:'Heute'});
   S.camps.push(k);save();updateBell();ncM.forEach(i=>URL.revokeObjectURL(i.url));ncM=[];ncZeig();['#nc-name','#nc-aud','#nc-cre','#nc-start','#nc-end'].forEach(x=>$(x).value='');$('#nc-status').value='entwurf';
   close();if(location.hash.startsWith('#performance')){const z='#performance/'+c.id;if(location.hash===z)route();else location.hash=z}else{profClient=planClient=c.id;kpTab='camps';location.hash='kunde';if(location.hash==='#kunde')route()}toast(status==='freigabe'?`„${n}“ angelegt und an ${c.name} zur Freigabe geschickt`:'Kampagne angelegt – als Entwurf, noch nicht beim Kunden')}
+
+// ---------- Eigene Kommentare ändern oder löschen (Kundenkommentare und Freigabe-Vermerke bleiben) ----------
+const cmMein=x=>S.role!=='kunde'&&!x.kunde&&!['Kunde','Agent'].includes(x.who)&&String(x.who).split(' ')[0]===me().user.name.split(' ')[0]&&!/^(Zur (Budget-)?Freigabe|Zusammengelegt|Fertig –|Briefing final|Abgabe zurück|Korrektur: |Budget|Kampagne )/.test(x.text||'');
+const cmKn=(x,o)=>cmMein(x)?`<div class="cm-k"><button type="button" data-cm="edit:${o.comments.indexOf(x)}">Bearbeiten</button><button type="button" data-cm="del:${o.comments.indexOf(x)}">Löschen</button></div>`:'';
+function cmBinden(o,neu){$$('#dr-body [data-cm]').forEach(b=>b.onclick=()=>{const [a,i]=b.dataset.cm.split(':'),x=o.comments[+i];if(!x||!cmMein(x))return;
+  if(a==='del'){if(!confirm('Diesen Kommentar löschen?'))return;o.comments=o.comments.filter(y=>y!==x);save();neu();toast('Kommentar gelöscht');return}
+  const box=b.closest('.cmt').lastElementChild;box.innerHTML='<textarea class="cm-t" aria-label="Kommentar bearbeiten"></textarea><div class="cm-k"><button type="button" data-z="1">Speichern</button><button type="button" data-z="0">Abbrechen</button></div>';const t=box.querySelector('textarea');t.value=x.text;t.focus();
+  box.querySelectorAll('[data-z]').forEach(z=>z.onclick=()=>{if(z.dataset.z==='1'){const v=t.value.trim();if(!v){t.focus();return}x.text=v;save()}neu()})})}
