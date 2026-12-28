@@ -1,6 +1,6 @@
 // Bilder, Karussell und Videos in Beiträgen: hochladen, sortieren, abspielen.
 // p.creative = Bilder in Reihenfolge (bei einem Video dessen Titelbild), p.vids = {Titelbild: Video}. So zeigen alle Vorschauen ein Bild, und nur wer abspielt, lädt das Video.
-const BM_MAX=50*1024*1024; // Grenze des Speichers (Supabase → Storage → Settings); dort erhöhen, dann hier anpassen
+const BM_MAX=500*1024*1024,BM_TEIL=6*1024*1024; // tatsächliche Grenze: Supabase → Storage → Settings (Global file size limit); lehnt der Speicher ab, kommt die Meldung sofort
 const bmMB=n=>(n/1048576).toLocaleString('de-AT',{maximumFractionDigits:n<1e7?1:0})+' MB';
 const bmVid=(p,x)=>((p&&p.vids)||{})[x]||'';
 const bmHeic=f=>/hei[cf]/i.test(f.type||'')||/\.hei[cf]$/i.test(f.name||'');
@@ -23,11 +23,29 @@ async function bmVorbereiten(files){const out=[];
     out.push({f,vid,poster,url:URL.createObjectURL(poster||f)})}
   return out}
 const bmPfad=(cid,pid,name)=>`${cid}/creative/${pid}-up-${uid()}-${Math.random().toString(36).slice(2,7)}-${String(name).replace(/[^\w.\-]+/g,'_').slice(-60)}`;
+// Große Dateien in Teilen hochladen (TUS): Nach einer Unterbrechung geht es beim letzten Teil weiter. Zu große Dateien lehnt der Speicher ab, bevor etwas gesendet wird.
+async function bmTeile(path,blob,type,token,fort){const b64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))),kopf={'x-signature':token,apikey:SB_KEY,'Tus-Resumable':'1.0.0'};
+  const warte=ms=>new Promise(r=>setTimeout(r,ms));
+  const zuGross=()=>new Error(`Die Datei hat ${bmMB(blob.size)}, das lässt der Speicher gerade nicht zu. Bitte Camillo Bescheid geben oder kleiner exportieren.`);
+  let url='';for(let v=0;!url;v++){let r=null;try{r=await fetch(SB_URL+'/storage/v1/upload/resumable/sign',{method:'POST',headers:{...kopf,'Upload-Length':String(blob.size),'Upload-Metadata':[['bucketName','brand-files'],['objectName',path],['contentType',type],['cacheControl','3600']].map(([k,w])=>k+' '+b64(w)).join(',')}})}catch(e){}
+    if(r&&r.status===201){url=new URL(r.headers.get('Location'),SB_URL).href;break}
+    if(r&&r.status===413)throw zuGross();
+    if(r&&r.status<500)throw new Error('Fehler '+r.status+' '+(await r.text()).slice(0,120));
+    if(v>=4)throw new Error('Verbindung unterbrochen');await warte(1000*2**v)}
+  let ab=0,fehl=0;while(ab<blob.size){const stueck=blob.slice(ab,ab+BM_TEIL);
+    const st=await new Promise(ok=>{const x=new XMLHttpRequest();x.open('PATCH',url);for(const k in kopf)x.setRequestHeader(k,kopf[k]);x.setRequestHeader('Upload-Offset',String(ab));x.setRequestHeader('Content-Type','application/offset+octet-stream');
+      x.upload.onprogress=e=>fort(Math.min(blob.size,ab+e.loaded));x.onload=()=>ok({s:x.status,o:+x.getResponseHeader('Upload-Offset')});x.onerror=()=>ok({s:0});x.send(stueck)});
+    if(st.s===204&&st.o>ab){ab=st.o;fehl=0;continue}
+    if(st.s===413)throw zuGross();
+    if(++fehl>6)throw new Error(st.s?'Fehler '+st.s:'Verbindung unterbrochen');await warte(1000*2**Math.min(fehl,4));
+    try{const h=await fetch(url,{method:'HEAD',headers:kopf});if(h.ok){const o=+h.headers.get('Upload-Offset');if(o>=0)ab=o}}catch(e){}}
+  fort(blob.size)}
 // Eine Datei hochladen, mit Fortschritt
 async function bmSenden(path,blob,type,fort){
   if(!LIVE){DB.urls=DB.urls||{};DB.urls[path]=URL.createObjectURL(blob);fort(blob.size);return}
   const {data,error}=await sb.storage.from('brand-files').createSignedUploadUrl(path);if(error)throw new Error(error.message);
-  await new Promise((ok,nein)=>{const x=new XMLHttpRequest(),fd=new FormData();fd.append('cacheControl','3600');fd.append('',new File([blob],'datei',{type}));
+  if(blob.size>BM_TEIL)await bmTeile(path,blob,type,data.token,fort);
+  else await new Promise((ok,nein)=>{const x=new XMLHttpRequest(),fd=new FormData();fd.append('cacheControl','3600');fd.append('',new File([blob],'datei',{type}));
     x.open('PUT',data.signedUrl);x.upload.onprogress=e=>fort(Math.min(blob.size,e.loaded));
     x.onload=()=>{if(x.status<300)return ok();let m='';try{m=JSON.parse(x.responseText).message}catch(_){}nein(new Error(x.status===413||/size/i.test(m)?'Die Datei ist zu groß für den Speicher ('+bmMB(blob.size)+').':m||'Fehler '+x.status))};
     x.onerror=()=>nein(new Error('Verbindung unterbrochen'));x.send(fd)});
