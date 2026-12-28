@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=39">
+<link rel="stylesheet" href="projekte.css?v=40">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -723,21 +723,24 @@ td.r,th.r{text-align:right}
   <div class="field" id="ms-f-val" hidden><label id="ms-vlabel">Wert</label><input id="ms-val"></div>
   <div class="field"><label>Warum angepasst? (lernt der Agent)</label><input id="ms-note" placeholder="z. B. Du-Form statt Sie, kürzer, kein Rabatt-Wording"></div>
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn warn" id="ms-reject">Verwerfen</button><button class="btn primary" id="ms-accept">Angepasst übernehmen</button></div></div></div>
+<div class="modal" id="m-einl"><div class="box"><h2 id="ei-t">Einladung</h2><dl class="ei-k"><dt>An</dt><dd id="ei-an"></dd><dt>Von</dt><dd id="ei-von"></dd><dt>Betreff</dt><dd id="ei-betr"></dd></dl>
+  <iframe id="ei-html" title="Vorschau der E-Mail" sandbox="" tabindex="-1"></iframe><p class="sub" id="ei-info"></p><p class="bm-err" id="ei-err" role="alert"></p>
+  <div class="mf"><button class="btn ghost" data-close>Schließen</button><button class="btn primary" id="ei-los" disabled>Einladung schicken</button></div></div></div>
 <div class="modal" id="m-user"><div class="box"><h2>Benutzer einladen</h2>
   <div class="f-row"><div class="field"><label>Name</label><input id="nu-name"></div><div class="field"><label>E-Mail</label><input id="nu-email" type="email"></div></div>
   <div class="field"><label>Rolle</label><select id="nu-role"></select></div>
-  <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
+  <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Weiter zur Vorschau</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=39"></script>
-<script src="protokoll.js?v=39"></script>
-<script src="wissen.js?v=39"></script>
-<script src="skript.js?v=39"></script>
-<script src="meta.js?v=39"></script>
-<script src="beitrag.js?v=39"></script>
-<script src="briefing.js?v=39"></script>
-<script src="performance.js?v=39"></script>
-<script src="projekte.js?v=39"></script>
+<script src="iso.js?v=40"></script>
+<script src="protokoll.js?v=40"></script>
+<script src="wissen.js?v=40"></script>
+<script src="skript.js?v=40"></script>
+<script src="meta.js?v=40"></script>
+<script src="beitrag.js?v=40"></script>
+<script src="briefing.js?v=40"></script>
+<script src="performance.js?v=40"></script>
+<script src="projekte.js?v=40"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -1916,15 +1919,28 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tlpw
     try{const r=await teamAdmin({action:'set_password',email:em,password:pw.trim()});toast(r.created?`Login für ${u?u.name:em} angelegt ✓`:`Passwort für ${u?u.name:em} geändert ✓`,5000);loadLogins()}catch(err){toast('Fehler: '+err.message,6000)}}
   else{const em=b.dataset.tlmail;const nm=prompt('Neue E-Mail-Adresse:',em.endsWith('.test')?'':em);if(!nm||nm.trim().toLowerCase()===em)return;
     try{await teamAdmin({action:'set_email',email:em,new_email:nm.trim()});const u=(S.users||[]).find(x=>(x.email||'').toLowerCase()===em);if(u)u.email=nm.trim().toLowerCase();toast('E-Mail geändert ✓');await liveLoad(S.me);loadLogins()}catch(err){toast('Fehler: '+err.message,6000)}}});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-tlinv]');if(!b)return;const em=b.dataset.tlinv;if(!confirm('Einladung per E-Mail an '+em+' schicken?'))return;b.disabled=true;b.textContent='Wird verschickt …';
-  try{await loginMail({email:em,einladung:true});toast('Einladung an '+em+' verschickt ✓',5000);b.textContent='Verschickt ✓'}catch(err){toast(err.message,6000);b.disabled=false;b.textContent='Einladung schicken'}});
+// Einladung: erst die echte E-Mail zeigen (der Server schickt sie zur Vorschau, ohne zu versenden), dann verschicken
+const eiZeit=t=>{const d=new Date(t),o={timeZone:'Europe/Vienna'},h=d.toLocaleDateString('de-AT',o)===new Date().toLocaleDateString('de-AT',o);return (h?'heute':'am '+d.toLocaleDateString('de-AT',{...o,day:'numeric',month:'long'}))+' um '+d.toLocaleTimeString('de-AT',{...o,hour:'2-digit',minute:'2-digit'})+' Uhr'};
+let eiFuer='';
+async function einladen(em){const u=(S.users||[]).find(x=>(x.email||'').toLowerCase()===em),los=$('#ei-los');eiFuer=em;
+  $('#ei-t').textContent='Einladung'+(u?' an '+u.name:'');['#ei-an','#ei-von','#ei-betr'].forEach(x=>$(x).textContent='…');$('#ei-html').style.visibility='hidden';$('#ei-info').textContent='Vorschau wird geladen …';$('#ei-err').textContent='';los.disabled=true;los.textContent='Einladung schicken';
+  $('#m-einl').classList.add('open');$('#scrim').classList.add('open');
+  try{const v=await loginMail({email:em,einladung:true,vorschau:true});if(eiFuer!==em)return;
+    $('#ei-an').textContent=v.an;$('#ei-von').textContent=v.von;$('#ei-betr').textContent=v.betreff;const fr=$('#ei-html').cloneNode();fr.srcdoc=v.html;fr.style.visibility='';$('#ei-html').replaceWith(fr);los.disabled=false;los.textContent=v.zuletzt?'Nochmal schicken':'Einladung schicken';
+    $('#ei-info').textContent=(v.zuletzt?'Schon verschickt '+eiZeit(v.zuletzt)+'. ':'')+'Genau so kommt die E-Mail an.'}
+  catch(err){if(eiFuer!==em)return;$('#ei-info').textContent='';$('#ei-err').textContent=err.message}}
+async function einladungLos(){const b=$('#ei-los'),em=eiFuer;b.disabled=true;b.textContent='Wird verschickt …';$('#ei-err').textContent='';
+  try{const r=await loginMail({email:em,einladung:true});close();toast('Einladung an '+(r.an||em)+' verschickt ✓',6000);loadLogins()}
+  catch(err){$('#ei-err').textContent=err.message;b.disabled=false;b.textContent='Nochmal versuchen'}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tlinv]');if(b)einladen(b.dataset.tlinv);if(e.target.closest('#ei-los'))einladungLos()});
 // Team: eine Zeile pro Person, aufgeklappt stehen Bereiche (gelten je Rolle) und Login
 const tmAuf=new Set();let tmKunden=false;
-function tmLogin(u){const em=(u.email||'').toLowerCase();if(em.endsWith('.test'))return ['Echte E-Mail fehlt','warn'];if(!LIVE)return u.invited===false?['Einladung offen','warn']:['Aktiv','good'];if(!teamLogins)return ['','']; const L=teamLogins[em];return L&&L.last?['Zuletzt '+dDE(L.last.slice(0,10)),'good']:L&&L.login?['Noch nie angemeldet','warn']:['Kein Login','']}
-function tmZeile(u){const em=(u.email||'').toLowerCase(),test=em.endsWith('.test'),mods=MODULES.filter(m=>m.id!=='home'&&!m.admin),A=S.access[u.role]||[],alle=u.role==='admin',an=mods.filter(m=>alle||A.includes(m.id)),st=tmLogin(u),darf=LIVE&&S.me?.role==='admin',L=teamLogins&&teamLogins[em],selbst=darf&&em===(S.me.email||'').toLowerCase(),mit=S.users.filter(x=>x.role===u.role).length;
-  return `<details class="tm" data-tm="${esc(em)}" ${tmAuf.has(em)?'open':''}><summary><span class="avatar">${u.role==='kunde'?esc(u.id):teamBild(u.name,esc(u.id))}</span><span class="tm-n"><b>${esc(u.name)}</b><span>${test?'':esc(u.email)}${u.client&&cl(u.client)?' · '+esc(cl(u.client).name):''}</span></span><span class="pill ${alle?'acc':''} tm-r">${ROLES[u.role].name}</span><span class="tm-i" aria-label="${an.length} Bereiche">${alle?'<em>Alle Bereiche</em>':an.map(m=>`<i title="${esc(m.name)}">${m.icon}</i>`).join('')}</span><span class="tm-s">${st[0]?`<span class="pill ${st[1]}">${st[0]}</span>`:''}</span><span class="tm-c" aria-hidden="true"></span></summary>
+const tmMail=u=>{const em=(u.email||'').toLowerCase();return !em.endsWith('.test')?em:((teamLogins||{})[em]||{}).mail||''};
+function tmLogin(u){const em=(u.email||'').toLowerCase();if(LIVE&&!teamLogins)return ['',''];if(!tmMail(u))return ['Echte E-Mail fehlt','warn'];if(!LIVE)return u.invited===false?['Einladung offen','warn']:['Aktiv','good'];if(!teamLogins)return ['','']; const L=teamLogins[em];return L&&L.last?['Zuletzt '+dDE(L.last.slice(0,10)),'good']:L&&L.eingeladen?['Eingeladen','violet']:L&&L.login?['Noch nie angemeldet','warn']:['Kein Login','']}
+function tmZeile(u){const em=(u.email||'').toLowerCase(),mail=tmMail(u),test=!mail,kd=u.role==='kunde',mods=MODULES.filter(m=>m.id!=='home'&&!m.admin),A=S.access[u.role]||[],alle=u.role==='admin',an=mods.filter(m=>alle||A.includes(m.id)),st=tmLogin(u),darf=LIVE&&S.me?.role==='admin',L=teamLogins&&teamLogins[em],selbst=darf&&em===(S.me.email||'').toLowerCase(),mit=S.users.filter(x=>x.role===u.role).length;
+  return `<details class="tm" data-tm="${esc(em)}" ${tmAuf.has(em)?'open':''}><summary><span class="avatar">${u.role==='kunde'?esc(u.id):teamBild(u.name,esc(u.id))}</span><span class="tm-n"><b>${esc(u.name)}</b><span>${esc(mail)}${u.client&&cl(u.client)?' · '+esc(cl(u.client).name):''}</span></span><span class="pill ${alle?'acc':''} tm-r">${ROLES[u.role].name}</span><span class="tm-i" aria-label="${an.length} Bereiche">${alle?'<em>Alle Bereiche</em>':an.map(m=>`<i title="${esc(m.name)}">${m.icon}</i>`).join('')}</span><span class="tm-s">${st[0]?`<span class="pill ${st[1]}">${st[0]}</span>`:''}</span><span class="tm-c" aria-hidden="true"></span></summary>
    <div class="tm-d"><div><h3>Bereiche</h3>${alle?'<p>Super-Admins sehen immer alles.</p>':`<p>${mit>1?`Gilt für alle ${mit} mit der Rolle „${ROLES[u.role].name}“.`:`Gilt für die Rolle „${ROLES[u.role].name}“.`}</p><div class="tm-m">${mods.map(m=>`<label><input type="checkbox" role="switch" data-acc="${u.role}:${m.id}" ${A.includes(m.id)?'checked':''}><span class="ic">${m.icon}</span><span>${m.name}</span><i></i></label>`).join('')}</div>`}</div>
-   ${darf?`<div><h3>Login</h3><p>${test?'Hier ist noch eine Platzhalter-Adresse eingetragen. Ohne echte E-Mail geht keine Einladung.':L&&L.last?'Zuletzt angemeldet am '+dDE(L.last.slice(0,10),{day:'numeric',month:'long',year:'numeric'})+'.':L&&L.login?'Der Login ist angelegt, wurde aber noch nie benutzt.':teamLogins?'Noch kein Login angelegt.':'Wird geladen …'}</p><div class="tm-a">${selbst?'<button class="btn sm" data-tlself="1">Eigenes Passwort setzen</button>':`${test?'':`<button class="btn sm" data-tlinv="${esc(em)}">Einladung schicken</button>`}<button class="btn sm" data-tlmail="${esc(em)}">E-Mail ${test?'eintragen':'ändern'}</button>${test?'':`<button class="btn sm ghost" data-tlpw="${esc(em)}">${L&&L.login?'Passwort neu setzen':'Passwort setzen'}</button>`}`}</div></div>`:''}</div></details>`}
+   ${darf?`<div><h3>Login</h3><p>${test?'Hier ist noch eine Platzhalter-Adresse eingetragen. Ohne echte E-Mail geht keine Einladung.':L&&L.last?'Zuletzt angemeldet am '+dDE(L.last.slice(0,10),{day:'numeric',month:'long',year:'numeric'})+'.':L&&L.login?'Noch nie angemeldet.':teamLogins?'Noch kein Login angelegt.':'Wird geladen …'}${L&&L.eingeladen?' Einladung verschickt '+eiZeit(L.eingeladen)+'.':''}${kd?' Kunden geben auf ihrer eigenen Website frei und brauchen hier keine Einladung.':''}</p><div class="tm-a">${selbst?'<button class="btn sm" data-tlself="1">Eigenes Passwort setzen</button>':`${test||kd?'':`<button class="btn sm" data-tlinv="${esc(em)}">Einladung ansehen und schicken</button>`}<button class="btn sm" data-tlmail="${esc(em)}">E-Mail ${test?'eintragen':'ändern'}</button>${test?'':`<button class="btn sm ghost" data-tlpw="${esc(em)}">${L&&L.login?'Passwort neu setzen':'Passwort setzen'}</button>`}`}</div></div>`:''}</div></details>`}
 function rTeam(){const O=['admin','smm','grafik','performance','sales'],T=S.users.filter(u=>u.role!=='kunde').sort((a,b)=>O.indexOf(a.role)-O.indexOf(b.role)||a.name.localeCompare(b.name,'de')),K=S.users.filter(u=>u.role==='kunde');
   $('#team-tbl').innerHTML=`<div class="tm-l">${T.map(tmZeile).join('')}</div>${K.length?`<details class="tm-k" ${tmKunden?'open':''}><summary>Kundenzugänge · ${K.length}</summary><div class="tm-l">${K.map(tmZeile).join('')}</div></details>`:''}`;
   $$('#team-tbl .tm').forEach(d=>d.ontoggle=()=>{d.open?tmAuf.add(d.dataset.tm):tmAuf.delete(d.dataset.tm)});const k=$('#team-tbl .tm-k');if(k)k.ontoggle=()=>{tmKunden=k.open};
@@ -2035,7 +2051,9 @@ bfInit();
 pfInit();
 ncInit();
 $$('[data-close]').forEach(b=>b.onclick=close);
-$('#nu-save').onclick=()=>{const n=$('#nu-name').value.trim();if(!n){$('#nu-name').focus();return}S.users.push({id:n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(),name:n,email:$('#nu-email').value.trim(),role:$('#nu-role').value});save();close();rTeam();toast(LIVE?'Einladung angelegt – Login über die eigene E-Mail auf dieser Seite':'Einladung gesendet (Demo)');$('#nu-name').value=$('#nu-email').value=''};
+$('#nu-save').onclick=async()=>{const n=$('#nu-name').value.trim(),em=$('#nu-email').value.trim().toLowerCase();if(!n){$('#nu-name').focus();return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$('#nu-email').focus();toast('Bitte eine gültige E-Mail eingeben');return}if(S.users.some(u=>(u.email||'').toLowerCase()===em)){toast('Diese E-Mail ist im Team schon vergeben');return}
+  const rolle=$('#nu-role').value;S.users.push({id:n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(),name:n,email:em,role:rolle});save();close();rTeam();$('#nu-name').value=$('#nu-email').value='';toast(n+' angelegt');
+  if(LIVE&&rolle!=='kunde'){clearTimeout(DB.timer);while(DB.busy)await new Promise(r=>setTimeout(r,150));await runSync();loadLogins();einladen(em)}};
 const q=$('#q'),pop=$('#search-pop');if(q){q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();if(!v){pop.classList.remove('open');return}const cs=allClients().filter(c=>c.name.toLowerCase().includes(v)).slice(0,4),ps=S.posts.filter(p=>p.title.toLowerCase().includes(v)).slice(0,6),ks=S.camps.filter(k=>k.name.toLowerCase().includes(v)).slice(0,4);pop.innerHTML=cs.map(c=>`<button data-client="${c.id}"><span class="co">${esc(c.name[0])}</span><span>${esc(c.name)}</span><span class="k">Kunde</span></button>`).join('')+ks.map(k=>`<button data-camp="${k.id}"><span class="co">€</span><span>${esc(k.name)} · ${esc(cl(k.client).name)}</span><span class="k">${cName(k.status)}</span></button>`).join('')+ps.map(p=>`<button data-post="${p.id}"><span class="co">▦</span><span>${esc(p.title)} · ${esc(cl(p.client).name)}</span><span class="k">${stName(p.status)}</span></button>`).join('')||'<div style="padding:10px;color:var(--faint)">Nichts gefunden.</div>';pop.classList.add('open')});document.addEventListener('click',e=>{if(!e.target.closest('#search'))pop.classList.remove('open')});pop.addEventListener('click',()=>{pop.classList.remove('open');q.value=''});document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();q.focus()}})}
 // init
 document.documentElement.dataset.theme='light';
@@ -2281,7 +2299,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-28-13';
+const APP_V='2026-12-28-14';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});

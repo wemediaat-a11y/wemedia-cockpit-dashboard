@@ -1,5 +1,5 @@
 // WEMEDIA team-admin: Logins für Team und Kunden verwalten – nur für Admins.
-//   {action:'list'}                          → {users:[{email, uid, login, last}]}   (zu jeder Einladung)
+//   {action:'list'}                          → {users:[{email, uid, login, last, mail, eingeladen}]}   (mail = echtes Postfach, eingeladen = letzte Einladung)
 //   {action:'set_password', email, password} → legt den Login an (falls noch keiner existiert) oder setzt das Passwort neu
 //   {action:'set_email', email, new_email}   → ändert die E-Mail in Einladung, Login und Profil
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
@@ -35,8 +35,15 @@ Deno.serve(async (req) => {
     const byMail = (m: string) => all.find((u) => (u.email ?? "").toLowerCase() === m.toLowerCase());
 
     if (body.action === "list") {
-      const { data: inv } = await admin.from("invites").select("email");
-      return json({ users: (inv ?? []).map((i) => { const u = byMail(i.email); return { email: i.email, uid: u?.id ?? null, login: !!u, last: u?.last_sign_in_at ?? null }; }) });
+      const [{ data: inv }, { data: tm }, { data: lm }] = await Promise.all([
+        admin.from("invites").select("email"),
+        admin.from("team_mail").select("profile_id,mail").eq("aktiv", true),
+        admin.from("login_mails").select("email,am").eq("art", "einladung").order("am", { ascending: false }).limit(200),
+      ]);
+      return json({ users: (inv ?? []).map((i) => {
+        const u = byMail(i.email), mail = /\.test$/.test(i.email) ? (tm ?? []).find((t) => t.profile_id === u?.id)?.mail ?? null : i.email;
+        return { email: i.email, uid: u?.id ?? null, login: !!u, last: u?.last_sign_in_at ?? null, mail, eingeladen: (lm ?? []).find((x) => x.email === mail)?.am ?? null };
+      }) });
     }
 
     const email = String(body.email ?? "").trim().toLowerCase();
