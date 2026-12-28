@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=32">
+<link rel="stylesheet" href="projekte.css?v=33">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -717,13 +717,13 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=32"></script>
-<script src="protokoll.js?v=32"></script>
-<script src="wissen.js?v=32"></script>
-<script src="skript.js?v=32"></script>
-<script src="meta.js?v=32"></script>
-<script src="beitrag.js?v=32"></script>
-<script src="projekte.js?v=32"></script>
+<script src="iso.js?v=33"></script>
+<script src="protokoll.js?v=33"></script>
+<script src="wissen.js?v=33"></script>
+<script src="skript.js?v=33"></script>
+<script src="meta.js?v=33"></script>
+<script src="beitrag.js?v=33"></script>
+<script src="projekte.js?v=33"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -1191,7 +1191,7 @@ function monthCardHtml(c,ym){const m=monthOf(c,ym),o=mCounts(c.id,ym),ph=mPhase(
       act=`<button class="btn primary" data-mf="send" data-cid="${c.id}" data-ym="${ym}">Themen an ${esc(CONTACT[c.id]||c.contact||'Kunden')} schicken (${nk.length}${ks.filter(k=>k.status==='entwurf').length?' + '+ks.filter(k=>k.status==='entwurf').length+' Kampagnen':''})</button><button class="btn ghost sm" data-mf="skip" data-cid="${c.id}" data-ym="${ym}">Ohne Themenfreigabe direkt an ${esc(teamName('grafik','Grafik'))}</button>${rej.length?`<div class="mf-note">⚠ ${rej.length} Thema${rej.length>1?'en':''} vom Kunden abgelehnt – im Kalender öffnen, anpassen, dann erneut schicken.</div>`:''}`}
     else if(ph==='themen')act=`<span class="pill warn">Wartet auf ${esc(CONTACT[c.id]||c.contact||'Kunde')}${m.themes&&m.themes.sentAt?' · seit '+dDE(m.themes.sentAt):''}</span><button class="btn ghost sm" data-mf="ok" data-cid="${c.id}" data-ym="${ym}">Kunde hat mündlich bestätigt → an ${esc(teamName('grafik','Grafik'))}</button>`;
     else if(ph==='produktion')act=`<span class="pill">${esc(teamName('grafik','Grafik'))} gestaltet · ${(o.produktion||0)} offen</span>`;
-    else if(ph==='pruefung')act=`<button class="btn primary" data-mf="review" data-cid="${c.id}" data-ym="${ym}">${o.pruefung} Creatives prüfen</button>`;
+    else if(ph==='pruefung')act=`<button class="btn primary" data-mf="review" data-cid="${c.id}" data-ym="${ym}">${o.pruefung} Beiträge prüfen und an den Kunden schicken</button><span class="pill warn">Beim Kunden noch nicht sichtbar</span>`;
     else if(ph==='freigabe')act=`<span class="pill warn">${o.freigabe} beim Kunden zur Freigabe</span>`;
     else act=`<span class="pill good">✓ ${ymLabel(ym)} fertig</span>`}
   const links=String(m.links||'');
@@ -1259,13 +1259,14 @@ function monthAction(a,c,ym){const m=monthOf(c,ym,true),ps=mPosts(c.id,ym),ks=mC
 // Interne Prüfung: pro Creative „Passt“ oder „Korrektur an Grafik“, danach gesammelt an den Kunden
 function openReview(cid,ym){const c=cl(cid);const ps=mPosts(cid,ym).filter(p=>p.status==='intern').sort((a,b)=>a.date.localeCompare(b.date));
   $('#dr-title').textContent='Interne Prüfung · '+c.name;$('#dr-sub').textContent=`${ymLabel(ym)} · erst wenn es passt, sieht es der Kunde`;
-  $('#dr-body').innerHTML=ps.length?ps.map(p=>`<div class="ag-item rv ${p.reviewOk?'ok':''}" data-rv="${p.id}"><div class="r1"><div class="pv ${p.type==='Reel'||p.type==='Story'?'reel':''} v${p.v}" style="width:64px;height:80px;flex:none;font-size:9px;padding:6px"><span class="tp">${esc(p.type)}</span></div><div style="flex:1;min-width:0"><b>${esc(p.title)}</b><div class="idea" style="margin:2px 0">${dDE(p.date)} · ${esc(p.pf)}${p.figma?` · <a href="${esc(p.figma)}" target="_blank" rel="noopener">in Figma ansehen ↗</a>`:''}</div>
+  $('#dr-body').innerHTML=ps.length?ps.map(p=>`<div class="ag-item rv ${p.reviewOk?'ok':''}" data-rv="${p.id}"><div class="r1"><div class="pv ${p.type==='Reel'||p.type==='Story'?'reel':''} v${p.v}" style="width:64px;height:80px;flex:none;font-size:9px;padding:6px${postImg(p)?`;background:url('${esc(postImg(p))}') center/cover`:''}"><span class="tp">${esc(p.type)}</span></div><div style="flex:1;min-width:0"><b>${esc(p.title)}</b><div class="idea" style="margin:2px 0">${dDE(p.date)} · ${esc(p.pf)}${p.figma?` · <a href="${esc(p.figma)}" target="_blank" rel="noopener">in Figma ansehen ↗</a>`:''}${!(p.creative||[]).length&&!(p.media||[]).length?' · <b style="color:var(--rose)">Bild oder Video fehlt</b>':''}</div>
       <details><summary>Caption & Briefing</summary><div style="white-space:pre-line;font-size:12.5px;margin:6px 0">${esc(p.caption||'')}</div>${S.briefs[p.id]?`<div class="brief">${S.briefs[p.id]}</div>`:''}</details></div></div>
       <div class="r1" style="margin-top:10px">${p.reviewOk?`<span class="pill good">✓ Passt</span><button class="btn ghost sm" data-rva="undo">rückgängig</button>`:`<button class="btn primary sm" data-rva="ok">✓ Passt</button><input data-rvt placeholder="Korrektur für ${esc(teamName('grafik','Grafik'))} …" style="flex:1;min-width:160px"><button class="btn sm" data-rva="fix">Korrektur senden</button>`}</div></div>`).join(''):'<div style="color:var(--faint)">Nichts mehr zu prüfen.</div>';
   const ok=ps.filter(p=>p.reviewOk);
-  $('#dr-foot').innerHTML=`<button class="btn primary" id="rv-send" ${ok.length?'':'disabled'}>${ok.length} an ${esc(CONTACT[c.id]||c.contact||'Kunden')} zur Freigabe</button><button class="btn ghost" id="rv-x" style="margin-left:auto">Schließen</button>`;
+  $('#dr-foot').innerHTML=`<button class="btn primary" id="rv-send" ${ok.length?'':'disabled'}>${ok.length} an ${esc(CONTACT[c.id]||c.contact||'Kunden')} zur Freigabe</button>${ps.some(p=>!p.reviewOk&&((p.creative||[]).length||(p.media||[]).length))?`<button class="btn" id="rv-alle">Alle mit Bild passen</button>`:''}<button class="btn ghost" id="rv-x" style="margin-left:auto">Schließen</button>`;
   $('#rv-x').onclick=close;
-  $('#rv-send').onclick=()=>{ok.forEach(p=>{p.status='freigabe';delete p.reviewOk;p.comments.push({who:me().user.name.split(' ')[0],text:'Intern geprüft ✓ – an Kunden zur Freigabe.',at:'Heute'})});save();close();rAll();updateBell();toast(`${ok.length} Creatives an ${c.name} zur Freigabe geschickt`)};
+  if($('#rv-alle'))$('#rv-alle').onclick=()=>{ps.forEach(p=>{if((p.creative||[]).length||(p.media||[]).length)p.reviewOk=true});save();openReview(cid,ym)};
+  $('#rv-send').onclick=async()=>{const b=$('#rv-send');b.disabled=true;b.textContent='Wird geschickt …';let raus=[];try{raus=await bmFuerKunde(ok)}catch(e){toast('Hat nicht geklappt: '+e.message,6000)}if(!raus.length){save();openReview(cid,ym);return}raus.forEach(p=>{p.status='freigabe';delete p.reviewOk;p.comments.push({who:me().user.name.split(' ')[0],text:'Intern geprüft ✓ – an Kunden zur Freigabe.',at:'Heute'})});save();close();rAll();updateBell();toast(`${raus.length} Creatives an ${c.name} zur Freigabe geschickt`)};
   $$('#dr-body [data-rva]').forEach(b=>b.onclick=()=>{const el=b.closest('[data-rv]'),p=post(+el.dataset.rv);
     if(b.dataset.rva==='ok')p.reviewOk=true;if(b.dataset.rva==='undo')delete p.reviewOk;
     if(b.dataset.rva==='fix'){const t=el.querySelector('[data-rvt]').value.trim();if(!t){el.querySelector('[data-rvt]').focus();toast('Bitte kurz schreiben, was geändert werden soll');return}
@@ -1913,11 +1914,11 @@ function openPost(id){const p=post(id);if(!p)return;cur=p;const c=cl(p.client),r
   const ym=String(p.date||'').slice(0,7),pool=((brand(p.client).months||{})[ym]||{}).files||[];
   $('#dr-body').innerHTML=`<div class="steps ${role==='kunde'?'s3':''}">${steps}</div><div class="pv ${p.type==='Reel'||p.type==='Story'?'reel':''} v${p.v}" ${pmUrl?`style="background:linear-gradient(180deg,#0000 45%,#000a),url('${esc(pmUrl)}') center/cover"`:''}><span class="tp">${p.type}</span>${esc(p.title)}</div>
     ${role!=='kunde'?(()=>{const [w,t]=ballOf(p);const nm=w==='smm'?teamName('smm','Social Media'):w==='grafik'?teamName('grafik','Grafik'):w==='kunde'?c.name:'';const mine=(w===role)||(role==='admin'&&w!=='kunde'&&w!=='fertig');return `<div class="ball ${mine?'me':''}"><span>Am Ball</span><b>${w==='fertig'?'✓ Fertig':esc(nm)}</b><i>${esc(t)}${p.korrektur&&w==='grafik'?' · Korrektur: '+esc(p.korrektur):''}</i></div>`})():''}
-    ${canEdit||(p.creative||[]).length?`<div class="section-title">Fertige Gestaltung${(p.creative||[]).length?' · '+p.creative.length+(p.type==='Carousel'?' Slides':''):''}</div>
+    ${canEdit||(p.creative||[]).length?`<div class="section-title">Bilder & Video${(p.creative||[]).length?' · '+p.creative.length+(p.type==='Carousel'?' Slides':''):''}</div>
       ${(p.creative||[]).length?bmGalerie(p,canEdit):canEdit?`<div class="sub" style="margin:-4px 0 8px">Noch keine Gestaltung – ${esc(teamName('grafik','Grafik'))} verknüpft den Figma-Frame, oder du lädst Bild oder Video hier hoch.</div>`:''}
-      ${canEdit?`<div class="cr-row"><input id="cr-link" placeholder="Figma-Link zum Frame (Rechtsklick → Copy link)" value="${esc(p.figma||'')}"><button class="btn sm" id="cr-fig" type="button">Aus Figma holen</button>${p.figma?`<a class="btn sm ghost" href="${esc(p.figma)}" target="_blank" rel="noopener">Öffnen ↗</a>`:''}<label class="btn sm ghost" style="cursor:pointer"><span id="cr-lab">${BM_LAB}</span><input type="file" id="cr-up" multiple accept="image/*,video/*" hidden></label>${(p.creative||[]).length?`<button class="btn sm ghost" id="cr-clear" type="button">entfernen</button>`:''}</div>`:''}`:''}
-    ${canEdit||(p.media||[]).length?`<div class="section-title">Bilder / Rohmaterial${(p.media||[]).length?' · '+p.media.length:''}</div><div class="pm">${thumbs(c,p.media,canEdit?'pmrm':null)}${canEdit?`<label class="btn sm" style="cursor:pointer;align-self:center">＋ Hochladen<input type="file" id="pm-up" multiple accept="image/*,video/*" hidden></label>${pool.some(f=>isImg(f)||isVid(f))?`<button type="button" class="btn sm ghost" id="pm-pick" style="align-self:center">Aus Monats-Material</button>`:''}`:''}</div>
-    ${canEdit&&mPick==='p'+p.id?`<div class="mm-pick">${pool.filter(f=>isImg(f)||isVid(f)).map(f=>`<button type="button" class="${(p.media||[]).includes(f.path)?'on':''}" data-pmpath="${esc(f.path)}" title="${esc(f.name)}">${isVid(f)?'<span class="vid">▶</span>':`<img src="${esc(f.data||'')}" alt="">`}</button>`).join('')}</div>`:''}`:''}
+      ${canEdit?`<div class="cr-row"><input id="cr-link" placeholder="Figma-Link zum Frame (Rechtsklick → Copy link)" value="${esc(p.figma||'')}"><button class="btn sm" id="cr-fig" type="button">Aus Figma holen</button>${p.figma?`<a class="btn sm ghost" href="${esc(p.figma)}" target="_blank" rel="noopener">Öffnen ↗</a>`:''}<label class="btn sm ghost" style="cursor:pointer"><span id="cr-lab">${BM_LAB}</span><input type="file" id="cr-up" multiple accept="image/*,video/*" hidden></label>${pool.some(f=>isImg(f)||isVid(f))?`<button type="button" class="btn sm ghost" id="pm-pick">Aus Monats-Material</button>`:''}${(p.creative||[]).length?`<button class="btn sm ghost" id="cr-clear" type="button">entfernen</button>`:''}</div>`:''}`:''}
+    ${canEdit&&mPick==='p'+p.id?`<div class="mm-pick">${pool.filter(f=>isImg(f)||isVid(f)).map(f=>`<button type="button" class="${(p.creative||[]).concat(Object.values(p.vids||{})).includes(f.path)?'on':''}" data-pmpath="${esc(f.path)}" title="${esc(f.name)}">${isVid(f)?'<span class="vid">▶</span>':`<img src="${esc(f.data||'')}" alt="">`}</button>`).join('')}</div>`:''}
+    ${(p.media||[]).length&&role!=='kunde'?`<div class="section-title">Rohmaterial · ${p.media.length}</div><div class="sub" style="margin:-4px 0 8px">Das sieht der Kunde nicht.</div><div class="pm">${thumbs(c,p.media,canEdit?'pmrm':null)}${canEdit?`<button type="button" class="btn sm" id="pm-fertig" style="align-self:center">Als fertige Bilder übernehmen</button>`:''}</div>`:''}
     ${p.slides?`<div class="section-title">Slides</div><ol style="margin:0 0 14px;padding-left:20px;font-size:13px">${String(p.slides).split('\n').filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
     ${role==='grafik'&&S.briefs[p.id]?`<div class="section-title">Briefing</div><div class="brief" style="margin-bottom:16px">${S.briefs[p.id]}</div>`:''}${canEdit||p.headline||p.subline?`<div class="f-row"><div class="field"><label>H1 – Headline auf dem Bild</label><input id="dr-h1" maxlength="120" value="${esc(p.headline||'')}" ${canEdit?'':'readonly'}></div><div class="field"><label>Subline auf dem Bild</label><input id="dr-subl" maxlength="160" value="${esc(p.subline||'')}" ${canEdit?'':'readonly'}></div></div>`:''}<div class="field"><label>Caption</label><textarea id="dr-cap" ${canEdit?'':'readonly'}>${esc(p.caption)}</textarea></div>
     <div class="field"><label>Hashtags</label><input id="dr-tags" value="${esc(p.hashtags)}" ${canEdit?'':'readonly'}></div>
@@ -1930,7 +1931,7 @@ function openPost(id){const p=post(id);if(!p)return;cur=p;const c=cl(p.client),r
   else{foot=`<button class="btn primary" id="act-save">Speichern</button>`+(['konzept','intern','aenderung'].includes(p.status)&&role!=='grafik'?`<button class="btn ${p.status==='konzept'?'':'ghost'}" id="act-togr">${p.status==='konzept'?'Briefing final → an '+esc(teamName('grafik','Grafik')):'Korrektur → zurück an '+esc(teamName('grafik','Grafik'))}</button>`:'')+(p.status==='intern'&&role!=='grafik'?`<button class="btn" id="act-tofg">An Kunden zur Freigabe</button>`:'')+(GRAFIK_ST.includes(p.status)&&role!=='grafik'?`<button class="btn ghost" id="act-back">↶ Zurückholen</button>`:'')+(p.status==='freigegeben'?`<button class="btn" id="act-plan">Einplanen</button>`:'')+(GRAFIK_ST.includes(p.status)&&role!=='smm'?`<button class="btn" id="act-done">Fertig → an ${esc(teamName('smm','Social Media'))}</button>`:'')+(!S.briefs[p.id]&&role!=='grafik'?`<button class="btn" id="act-brief">✦ Briefing generieren</button>`:'')+(['admin','smm'].includes(role)?`<button class="btn ghost" id="act-del">Löschen</button>`:'')+`<button class="btn ghost" id="act-portal" style="margin-left:auto">Kundenansicht</button>`}
   $('#dr-foot').innerHTML=foot;$('#scrim').classList.add('open');$('#drawer').classList.add('open');
   const bind=(id,fn)=>{const b=$('#'+id);if(b)b.onclick=fn};
-  const up=$('#pm-up');if(up)up.onchange=async()=>{const m=monthOf(c,ym,true);const before=new Set((m.files||[]).map(f=>f.path));await uploadMonthFiles(c,ym,[...up.files]);p.media=(p.media||[]).concat((m.files||[]).filter(f=>!before.has(f.path)).map(f=>f.path));save();if(cur===p)openPost(p.id)};
+  bind('pm-fertig',async()=>{const b=$('#pm-fertig');b.disabled=true;b.textContent='Wird übernommen …';try{await bmAusMaterial(p,p.media);save();rAll()}catch(e){toast('Hat nicht geklappt: '+e.message,6000)}if(cur===p)openPost(p.id)});
   const crSave=async(paths,urls)=>{p.creative=paths;bmSauber(p);(urls||[]).forEach((u,i)=>{if(u)DB.urls[paths[i]]=u});p.creativeAt=TODAY;save();rAll();if(cur===p)openPost(p.id)};
   const crFetch=async(silent)=>{const link=($('#cr-link')||{}).value?.trim()||p.figma;if(!link){if(!silent)toast('Bitte zuerst den Figma-Link einfügen');return false}p.figma=link;
     const b=$('#cr-fig');if(b){b.disabled=true;b.textContent='Holt aus Figma …'}
@@ -1941,12 +1942,14 @@ function openPost(id){const p=post(id);if(!p)return;cur=p;const c=cl(p.client),r
   bmBinden(p);
   bind('cr-clear',()=>{if(!confirm('Fertige Gestaltung aus dem Beitrag entfernen?'))return;p.creative=[];delete p.vids;save();rAll();openPost(p.id)});
   bind('pm-pick',()=>{mPick=mPick==='p'+p.id?null:'p'+p.id;openPost(p.id)});
-  $$('#dr-body [data-pmpath]').forEach(b=>b.onclick=()=>{const pa=b.dataset.pmpath;p.media=p.media||[];p.media=p.media.includes(pa)?p.media.filter(q=>q!==pa):p.media.concat(pa);save();openPost(p.id)});
+  $$('#dr-body [data-pmpath]').forEach(b=>b.onclick=async()=>{const pa=b.dataset.pmpath,t=Object.keys(p.vids||{}).find(k=>p.vids[k]===pa)||pa;b.disabled=true;
+    if((p.creative||[]).includes(t)){p.creative=p.creative.filter(q=>q!==t);bmSauber(p)}else try{await bmAusMaterial(p,[pa])}catch(e){toast('Hat nicht geklappt: '+e.message,6000)}
+    save();rAll();if(cur===p)openPost(p.id)});
   $$('#dr-body .pm [data-pmrm]').forEach(b=>b.onclick=()=>{p.media=(p.media||[]).filter(q=>q!==b.dataset.pmrm);save();openPost(p.id)});
   bind('act-approve',()=>{p.status='freigegeben';p.comments.push({who:'Kunde',text:'Freigegeben ✓',at:'Heute'});save();close();rAll();toast(`„${p.title}“ freigegeben – wird eingeplant`)});
   bind('act-change',()=>{const t=$('#dr-cmt').value.trim();if(!t){$('#dr-cmt').focus();toast('Bitte kurz beschreiben, was geändert werden soll');return}p.comments.push({who:'Kunde',text:t,at:'Heute'});p.status='aenderung';learn(p.client,t,'Änderung · '+p.title);save();close();rAll();toast('Änderung angefragt – geht an Social Media zurück · Agent merkt sich das Feedback')});
-  bind('act-save',()=>{p.caption=$('#dr-cap').value;if($('#dr-h1')&&!$('#dr-h1').readOnly){p.headline=$('#dr-h1').value.trim();p.subline=$('#dr-subl').value.trim()}p.hashtags=$('#dr-tags').value;p.status=$('#dr-status').value;p.date=$('#dr-date').value||p.date;save();close();rAll();toast('Beitrag gespeichert')});
-  bind('act-tofg',()=>{p.status='freigabe';save();close();rAll();toast(`An ${c.name} zur Freigabe gesendet`)});
+  bind('act-save',async()=>{p.caption=$('#dr-cap').value;if($('#dr-h1')&&!$('#dr-h1').readOnly){p.headline=$('#dr-h1').value.trim();p.subline=$('#dr-subl').value.trim()}p.hashtags=$('#dr-tags').value;const st=$('#dr-status').value;p.date=$('#dr-date').value||p.date;if(st==='freigabe'&&p.status!=='freigabe'){let ok=[];try{ok=await bmFuerKunde([p])}catch(e){toast('Hat nicht geklappt: '+e.message,6000)}if(ok.length)p.status=st}else p.status=st;save();close();rAll();toast(p.status===st?'Beitrag gespeichert':'Gespeichert, aber noch nicht an den Kunden geschickt',4000)});
+  bind('act-tofg',async()=>{const b=$('#act-tofg');b.disabled=true;let ok=[];try{ok=await bmFuerKunde([p])}catch(e){toast('Hat nicht geklappt: '+e.message,6000)}if(!ok.length){save();if(cur===p)openPost(p.id);return}p.status='freigabe';save();close();rAll();toast(`An ${c.name} zur Freigabe gesendet`)});
   bind('act-back',()=>{const to=p.korrektur||p.reviewOk!==undefined?'intern':'konzept';p.status=to;p.comments.push({who:me().user.name,text:'Von '+teamName('grafik','Grafik')+' zurückgeholt.',at:'Heute'});save();close();rAll();updateBell();toast('Zurückgeholt – liegt wieder bei '+teamName('smm','Social Media'))});
   bind('act-togr',()=>{const t=$('#dr-cmt').value.trim();const first=p.status==='konzept';if(!confirm(first?`„${p.title}“ an ${teamName('grafik','Grafik')} übergeben?`:`Korrektur an ${teamName('grafik','Grafik')} schicken?`))return;if(!first&&!t){$('#dr-cmt').focus();toast('Bitte kurz unten in den Kommentar schreiben, was Artur ändern soll');return}p.caption=$('#dr-cap').value;if($('#dr-h1')&&!$('#dr-h1').readOnly){p.headline=$('#dr-h1').value.trim();p.subline=$('#dr-subl').value.trim()}p.hashtags=$('#dr-tags').value;p.status=first?'briefing':'produktion';if(t){p.comments.push({who:me().user.name,text:(first?'':'Korrektur: ')+t,at:'Heute'});if(!first)p.korrektur=t}p.comments.push({who:me().user.name,text:first?'Briefing final – an '+teamName('grafik','Grafik')+' übergeben.':'Zurück an '+teamName('grafik','Grafik')+'.',at:'Heute'});delete p.reviewOk;save();close();rAll();updateBell();toast(first?'An '+teamName('grafik','Grafik')+' übergeben – liegt jetzt in der Produktions-Queue':'Korrektur an '+teamName('grafik','Grafik')+' geschickt')});
   bind('act-plan',()=>{p.status='geplant';save();close();rAll();toast('Eingeplant · Veröffentlichung '+dDE(p.date))});
@@ -2248,7 +2251,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-28-6';
+const APP_V='2026-12-28-7';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});

@@ -80,7 +80,7 @@ async function npSpeichern(weiter){if(bmBusy)return;const err=$('#np-err');err.t
   S.posts.push(p);save();updateBell();
   planClient=profClient=c.id;kpTab='plan';planMonth=date.slice(0,7);if(!PLAN_MONTHS.some(m=>m.ym===planMonth))planMonth=PLAN_MONTHS[0].ym;
   npLeer(!weiter);if(!weiter)close();location.hash='kunde';if(location.hash==='#kunde')route();
-  toast(status==='freigabe'?`„${t}“ angelegt und an ${c.name} zur Freigabe geschickt`:`„${t}“ angelegt`);
+  toast(status==='freigabe'?`„${t}“ angelegt und an ${c.name} zur Freigabe geschickt`:`„${t}“ angelegt${status==='intern'?' – noch nicht beim Kunden sichtbar':''}`);
   if(weiter){$('#m-post').classList.add('open');$('#scrim').classList.add('open');$('#m-post .box').scrollTop=0;$('#np-date').focus()}}
 
 // ---------- Im geöffneten Beitrag ----------
@@ -95,6 +95,18 @@ function bmBinden(p,wieder){const neu=()=>{bmSauber(p);p.creativeAt=TODAY;if(!wi
     try{const r=await bmHoch(p.client,p.id,it,s=>{if(lab&&lab.isConnected)lab.textContent=s});p.creative=(p.creative||[]).concat(r.creative);p.vids={...(p.vids||{}),...r.vids};neu();toast('Hochgeladen')}
     catch(e){toast('Hochladen hat nicht geklappt: '+e.message,7000);if(lab&&lab.isConnected)lab.textContent=BM_LAB}finally{it.forEach(i=>URL.revokeObjectURL(i.url))}};
   const d=$('#act-del');if(d)d.onclick=()=>{if(!confirm(`„${p.title}“ wirklich löschen?`+(['freigabe','aenderung','freigegeben','geplant'].includes(p.status)?' Der Beitrag verschwindet auch beim Kunden.':'')))return;S.posts=S.posts.filter(x=>x!==p);save();close();rAll();updateBell();toast('Beitrag gelöscht')}}
+// Dateien aus dem Monats-Material als fertige Bilder übernehmen: Bilder direkt, Videos bekommen ein Titelbild. Nur p.creative/p.vids sieht der Kunde.
+async function bmAusMaterial(p,pfade){const nm=x=>(mFile(p.client,x)||{}).name||x,L=[...pfade].sort((a,b)=>nm(a).localeCompare(nm(b),'de',{numeric:true}));const creative=(p.creative||[]).slice(),vids={...(p.vids||{})};
+  for(const x of L){if(creative.includes(x)||Object.values(vids).includes(x))continue;const f=mFile(p.client,x)||{name:x};
+    if(!isVid(f)){creative.push(x);continue}
+    let bild=null;try{const r=await fetch(mUrl(p.client,x));if(!r.ok)throw new Error(r.status);bild=await bmPoster(await r.blob())}catch(e){console.warn('Titelbild',e)}
+    const t=bmPfad(p.client,p.id,'titelbild.jpg');await bmSenden(t,bild||await bmErsatz(),'image/jpeg',()=>{});creative.push(t);vids[t]=x}
+  p.creative=creative;p.vids=vids;bmSauber(p);p.creativeAt=TODAY;p.media=(p.media||[]).filter(x=>!pfade.includes(x));if(creative.length>1&&p.type==='Feed')p.type='Carousel'}
+// Vor dem Schicken an den Kunden: Material übernehmen; Beiträge ohne Datei nur auf Nachfrage mitschicken. Ergebnis: die Beiträge, die raus dürfen.
+async function bmFuerKunde(ps){for(const p of ps)if(!(p.creative||[]).length&&(p.media||[]).length)await bmAusMaterial(p,p.media);
+  const leer=ps.filter(p=>!(p.creative||[]).length);if(!leer.length)return ps;
+  const n=leer.map(p=>'– '+p.title).join('\n');
+  return confirm(`Ohne Bild oder Video:\n${n}\n\nTrotzdem an den Kunden schicken? Bei „Abbrechen“ ${leer.length>1?'bleiben diese':'bleibt dieser'} in der internen Prüfung.`)?ps:ps.filter(p=>!leer.includes(p))}
 const BM_LAB='Bild, Karussell oder Video hochladen';
 
 // ---------- Kampagnen: Werbemittel ----------
