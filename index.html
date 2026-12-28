@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=37">
+<link rel="stylesheet" href="projekte.css?v=38">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -730,15 +730,15 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=37"></script>
-<script src="protokoll.js?v=37"></script>
-<script src="wissen.js?v=37"></script>
-<script src="skript.js?v=37"></script>
-<script src="meta.js?v=37"></script>
-<script src="beitrag.js?v=37"></script>
-<script src="briefing.js?v=37"></script>
-<script src="performance.js?v=37"></script>
-<script src="projekte.js?v=37"></script>
+<script src="iso.js?v=38"></script>
+<script src="protokoll.js?v=38"></script>
+<script src="wissen.js?v=38"></script>
+<script src="skript.js?v=38"></script>
+<script src="meta.js?v=38"></script>
+<script src="beitrag.js?v=38"></script>
+<script src="briefing.js?v=38"></script>
+<script src="performance.js?v=38"></script>
+<script src="projekte.js?v=38"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -840,12 +840,14 @@ const learnScore=cid=>{const b=brand(cid),ps=S.posts.filter(p=>p.client==cid);co
   return Math.min(100,voll*10+Math.min(20,b.learned.length*4)+Math.min(10,ok))};
 
 // ---------- login ----------
-function rLogin(){const ml=$('#mode-lbl');if(ml)ml.textContent='Daten werden lokal in diesem Browser gespeichert.';lgSide();$('#roles').innerHTML=Object.entries(ROLES).map(([k,r],i)=>{const u=S.users.find(x=>x.role===k);return `<button class="role ${k==='admin'?'admin':''}" data-role="${k}"><div class="illu"><div class="iso" data-iso="${k}"></div><span class="no">0${i+1}</span></div><div class="body"><span class="hd"><b>${r.name}</b><span class="arr"><svg class="i" viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></span></span><span class="ds">${r.desc}</span><div class="mods">${S.access[k].filter(m=>m!=='home').map(m=>MODULES.find(x=>x.id===m)).filter(Boolean).map(m=>`<i>${m.name}</i>`).join('')}</div><span class="ft"><span><em>${u?esc(u.name):'Noch nicht besetzt'}</em><span class="go">Anmelden <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></span></div></button>`}).join('');if(window.isoMount)isoMount($('#login'))}
+// Kunden melden sich in ihrem eigenen Dashboard an, daher vorerst nicht in der Auswahl
+const lgRollen=()=>Object.entries(ROLES).filter(([k])=>k!=='kunde');
+function rLogin(){const ml=$('#mode-lbl');if(ml)ml.textContent='Daten werden lokal in diesem Browser gespeichert.';lgSide();$('#roles').innerHTML=lgRollen().map(([k,r],i)=>{const u=S.users.find(x=>x.role===k);return `<button class="role ${k==='admin'?'admin':''}" data-role="${k}"><div class="illu"><div class="iso" data-iso="${k}"></div><span class="no">0${i+1}</span></div><div class="body"><span class="hd"><b>${r.name}</b><span class="arr"><svg class="i" viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></span></span><span class="ds">${r.desc}</span><div class="mods">${S.access[k].filter(m=>m!=='home').map(m=>MODULES.find(x=>x.id===m)).filter(Boolean).map(m=>`<i>${m.name}</i>`).join('')}</div><span class="ft"><span><em>${u?esc(u.name):'Noch nicht besetzt'}</em><span class="go">Anmelden <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></span></div></button>`}).join('');if(window.isoMount)isoMount($('#login'))}
 // Rollen-Seite: Sidebar mit den Bereichen (wie im Cockpit) – Klick meldet in dem Bereich an, Zeigen hebt die Kachel hervor
 const LG_ICON={admin:'home',sales:'crm',smm:'social',grafik:'grafik',performance:'performance',kunde:'portal'};
 function lgSide(form){const L=$('#login');L.classList.toggle('lg-form',!!form);$('#lg-date').textContent=new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});$('#lg-title').textContent=form?'Anmelden':'Bereiche · Rolle wählen';
   const M=id=>MODULES.find(x=>x.id===id)||MODULES[0];
-  $('#lg-nav').innerHTML=`<div class="sec">Übersicht</div><button class="nv active" type="button" data-lg-top><span class="ic">${M('home').icon}</span><span class="lbl"><b>Gesamtübersicht</b><span>${form?'Ein Login für alles':'Alle Bereiche'}</span></span></button><div class="sec">Bereiche</div>`+Object.entries(ROLES).map(([k,r],i)=>{const u=!form&&S&&S.users?S.users.find(x=>x.role===k):null;return `<button class="nv" type="button" ${form?'disabled':`data-role="${k}"`} data-lg="${k}"><span class="ic">${M(LG_ICON[k]).icon}</span><span class="lbl"><b>${r.name}</b><span>${form?'':u?esc(u.name):'Noch nicht besetzt'}</span></span><span class="cnt lg-no">0${i+1}</span></button>`}).join('');
+  $('#lg-nav').innerHTML=`<div class="sec">Übersicht</div><button class="nv active" type="button" data-lg-top><span class="ic">${M('home').icon}</span><span class="lbl"><b>Gesamtübersicht</b><span>${form?'Ein Login für alles':'Alle Bereiche'}</span></span></button><div class="sec">Bereiche</div>`+lgRollen().map(([k,r],i)=>{const u=!form&&S&&S.users?S.users.find(x=>x.role===k):null;return `<button class="nv" type="button" ${form?'disabled':`data-role="${k}"`} data-lg="${k}"><span class="ic">${M(LG_ICON[k]).icon}</span><span class="lbl"><b>${r.name}</b><span>${form?'':u?esc(u.name):'Noch nicht besetzt'}</span></span><span class="cnt lg-no">0${i+1}</span></button>`}).join('');
   $('#lg-foot').textContent=form?'Zugang bekommst du von Camillo':typeof LIVE!=='undefined'&&LIVE&&S&&S.me?S.me.email:'Demo · Daten nur in diesem Browser';if(window.isoMount)isoMount($('.lg-hero'))}
 document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('#lg-nav [data-lg]');$$('#roles .role.hl').forEach(x=>x.classList.remove('hl'));if(b){const c=$(`#roles [data-role="${b.dataset.lg}"]`);if(c)c.classList.add('hl')}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-lg-top]'))window.scrollTo({top:0,behavior:'smooth'})});
@@ -2271,7 +2273,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-28-11';
+const APP_V='2026-12-28-12';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
