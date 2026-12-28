@@ -20,10 +20,11 @@ function htListe(role){const L=[],add=x=>L.push(x),P=S.posts,K=allClients(),erst
   if(role==='performance')S.camps.filter(k=>(k.fragen||[]).some(f=>!f.a)).forEach(k=>{const f=k.fragen.find(x=>!x.a);add({g:'heute',c:cl(k.client),t:`${f.von} hat eine Rückfrage zu „${k.name}“`,s:f.t,camp:k.id})});
   if(role==='admin'){myInbox().forEach(x=>{if(x.kind==='offer')add({g:'heute',t:x.t.title,s:x.t.sub,go:'crm'});else if(x.kind==='onb')add({g:'woche',c:x.c,t:'Neuer Kunde, Onboarding läuft',s:x.c.name,go:'onb:'+x.c.id});else add({g:'heute',t:x.sg.title,s:x.sg.why||'',go:'freigaben'})});
     for(const r of ['smm','grafik','performance']){const n=htListe(r).filter(x=>x.g==='spaet').length;if(n)add({g:'heute',t:`Bei ${teamName(r,ROLES[r].name)} ${n===1?'ist 1 Sache':'sind '+n+' Sachen'} überfällig`,s:ROLES[r].name,wer:r})}}
+  if(typeof vtAufgaben==='function'){vtAufgaben(role).forEach(add);wqAufgabe(role).forEach(add)}
   if(role==='sales')openTasks().forEach(t=>add({g:'heute',t:t.title,s:t.sub,go:t.go||'crm'}));
   if(role===S.role&&typeof pmHomeItems==='function')pmHomeItems().forEach(x=>add({g:/morgen/.test(x[0])||/nichts überfällig/.test(x[1])?'woche':'heute',t:x[0],s:x[1].replace(/^Projekte & To-dos · /,''),go:x[2]}));
   const R={spaet:0,heute:1,woche:2};return L.filter(x=>x.c!==undefined?x.c:1).sort((a,b)=>R[a.g]-R[b.g]||(b.rot?1:0)-(a.rot?1:0)||String(a.d||'9').localeCompare(String(b.d||'9')))}
-const htAttr=x=>x.post?`data-post="${x.post}"`:x.camp?`data-camp="${x.camp}"`:x.grb?`data-htgr="${x.grb.o.client}"`:x.wer?`data-htwer="${x.wer}"`:x.live?`data-htpl="${x.c.id}"`:x.go&&x.go.startsWith('pf:')?`data-pfk="${x.go.slice(3)}"`:`data-go="${esc(x.go||'home')}"`;
+const htAttr=x=>x.go2?`data-htgo="${x.go2}"`:x.wp?'data-wp="0"':x.post?`data-post="${x.post}"`:x.camp?`data-camp="${x.camp}"`:x.grb?`data-htgr="${x.grb.o.client}"`:x.wer?`data-htwer="${x.wer}"`:x.live?`data-htpl="${x.c.id}"`:x.go&&x.go.startsWith('pf:')?`data-pfk="${x.go.slice(3)}"`:`data-go="${esc(x.go||'home')}"`;
 const htLogo=c=>{if(!c)return '<span class="ht-l i">✓</span>';const l=cliLogo(c);return `<span class="ht-l">${l?avLogo(l):esc(c.name[0])}</span>`};
 const htZeile=x=>`<div class="ht-z" ${htAttr(x)} tabindex="0" role="button">${htLogo(x.c)}<span class="ht-t"><b>${esc(x.t)}</b><small>${esc([x.c&&x.c.name,x.s].filter(Boolean).join(' · ').slice(0,140))}</small></span>${x.live?`<button type="button" class="btn sm" data-htlive="${x.live.join()}">Ist online ✓</button>`:x.d?`<span class="pill ${x.g==='spaet'?'rose':''}">${dDE(x.d)}</span>`:''}<i aria-hidden="true">›</i></div>`;
 
@@ -46,6 +47,7 @@ function rHeute(){const r=S.role,wer=r==='admin'?htWer||'admin':r,L=htListe(wer)
 
 document.addEventListener('click',e=>{const l=e.target.closest('[data-htlive]');if(l){e.stopPropagation();const I=l.dataset.htlive.split(',').map(Number),X=I.map(post).filter(p=>p&&p.status==='geplant');if(X.length>1&&!confirm(`${X.length} Beiträge als veröffentlicht abhaken?\n\n${X.map(p=>'• '+p.title).join('\n')}`))return;X.forEach(p=>p.status='live');save();rAll();updateBell();toast(X.length>1?X.length+' Beiträge sind abgehakt':'Abgehakt')}},true);
 document.addEventListener('click',e=>{const w=e.target.closest('[data-htwer]');if(w){htWer=w.dataset.htwer;glZu();if(location.hash!=='#home'&&location.hash)location.hash='home';else rHome();return}
+  const h2=e.target.closest('[data-htgo]');if(h2){glZu();location.hash=h2.dataset.htgo;return}
   const g=e.target.closest('[data-htgr]');if(g){glZu();location.hash='grafik/'+g.dataset.htgr;return}
   const p=e.target.closest('[data-htpl]');if(p&&!e.target.closest('[data-htlive]')){glZu();profClient=planClient=+p.dataset.htpl;planMonth=TODAY.slice(0,7);planAll=false;kpTab='plan';location.hash='kunde';if(location.hash==='#kunde')route();return}
   if(e.target.closest('#gl-pop .ht-z'))glZu();else if(!e.target.closest('#gl-pop,#notif-btn'))glZu()});

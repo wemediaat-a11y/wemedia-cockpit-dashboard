@@ -3,6 +3,7 @@
 // Auth: Ticket aus agent_tickets mit purpose 'erinnerung' im Feld „ticket“. {nur_zeigen:true} verschickt nichts und zeigt, wer dran wäre. {test:true} schickt eine Testmail nur an Admins aus team_mail.
 // Secrets: RESEND_API_KEY (Pflicht), RESEND_FROM (optional). Empfänger: Tabelle team_mail. Doppelt senden verhindert mail_log.
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
+import { knopf, M, rahmen } from "./mail.ts";
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json" } });
 
 function wien(d = new Date()) {
@@ -60,7 +61,7 @@ Deno.serve(async (req) => {
           to: [p.mail],
           subject: (test ? "Test: " : "") + "Dein Tagesreport für heute",
           text: `Hallo ${p.name},\n\nes ist 16:30, Zeit für deinen Tagesreport: Was hast du heute erledigt und wie lange hat es ungefähr gedauert?\n\nJetzt ausfüllen: ${link}\n\nWas du heute im Cockpit abgehakt hast, ist schon vorbereitet.\n\nWEMEDIA Cockpit`,
-          html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#141416;max-width:480px"><p>Hallo ${esc(p.name)},</p><p>es ist 16:30, Zeit für deinen Tagesreport: Was hast du heute erledigt und wie lange hat es ungefähr gedauert?</p><p style="margin:22px 0"><a href="${link}" style="background:#cefb56;color:#141416;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:99px;display:inline-block">Tagesreport ausfüllen</a></p><p style="color:#77777f;font-size:13px">Was du heute im Cockpit abgehakt hast, ist schon vorbereitet.</p></div>`,
+          html: rahmen(`<p style="margin:0 0 14px">Hallo ${esc(p.name)},</p><p style="margin:0 0 24px">es ist 16:30, Zeit für deinen Tagesreport: Was hast du heute erledigt und wie lange hat es ungefähr gedauert?</p>` + knopf("Tagesreport ausfüllen", link) + `<p style="margin:24px 0 0;font-size:13px;color:${M.grau}">Was du heute im Cockpit abgehakt hast, ist schon vorbereitet.</p>`),
         }),
       });
       if (r.ok) out.push(`${p.name}: verschickt`);

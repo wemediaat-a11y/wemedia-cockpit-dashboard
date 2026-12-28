@@ -4,6 +4,7 @@
 //   {email, einladung:true, vorschau:true} → verschickt nichts, gibt genau diese E-Mail zurück {an, von, betreff, html, zuletzt}.
 // Bremse: Tabelle login_mails (1 Mail pro Minute und Adresse, 6 pro Stunde, insgesamt 40 pro Stunde).
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
+import { knopf, M, rahmen } from "./mail.ts";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
@@ -19,21 +20,17 @@ const AUFGABE: Record<string, string> = {
 };
 // Eine Stelle für Versand und Vorschau, damit beides immer gleich aussieht
 function brief(einladung: boolean, name: string, rolle: string, link: string) {
-  const vor = String(name || "").split(" ")[0], knopf = einladung ? "Einladung annehmen" : "Jetzt anmelden";
+  const vor = String(name || "").split(" ")[0], ktext = einladung ? "Einladung annehmen" : "Jetzt anmelden";
   const text1 = einladung ? `du bist zum WEMEDIA Cockpit eingeladen. ${AUFGABE[rolle] ?? "Dort planen wir Beiträge und Kampagnen für unsere Kunden."}` : "hier ist dein Login-Link für das WEMEDIA Cockpit.";
   const danach = [
     "Fragt die Seite zuerst nach dem Team-Passwort, bekommst du es von Camillo.",
     `Der Link gilt eine Stunde und nur einmal. Ist er abgelaufen, öffne ${SEITE.replace(/^https:\/\/|\/$/g, "")}, gib diese E-Mail-Adresse ein und du bekommst einen neuen.`,
   ];
-  const f = "font-family:Arial,Helvetica,sans-serif";
   return {
     betreff: einladung ? "Einladung zum WEMEDIA Cockpit" : "Dein Login-Link für das WEMEDIA Cockpit",
-    text: `Hallo ${vor},\n\n${text1}\n\n${knopf}: ${link}\n\n${danach.join("\n\n")}\n\nWEMEDIA Cockpit`,
-    html: `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#ebeaef"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ebeaef"><tr><td align="center" style="padding:28px 14px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px">`
-      + `<tr><td bgcolor="#141416" style="background:#141416;border-radius:22px 22px 0 0;padding:22px 30px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding-right:12px"><img src="${SEITE}icon.png" width="34" height="34" alt="" style="display:block;border:0"></td><td style="${f};font-size:16px;font-weight:bold;letter-spacing:1px;color:#ffffff">WEMEDIA <span style="font-weight:normal;color:#cefb56">Cockpit</span></td></tr></table></td></tr>`
-      + `<tr><td bgcolor="#ffffff" style="background:#ffffff;border-radius:0 0 22px 22px;padding:30px;${f};color:#141416"><p style="margin:0 0 14px;font-size:24px;line-height:1.25;font-weight:bold">Hallo ${esc(vor)},</p><p style="margin:0 0 24px;font-size:16px;line-height:1.55">${esc(text1)}</p>`
-      + `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#cefb56" style="background:#cefb56;border-radius:99px"><a href="${esc(link)}" style="${f};display:inline-block;padding:14px 28px;font-size:16px;font-weight:bold;color:#141416;text-decoration:none">${knopf}</a></td></tr></table>`
-      + `<div style="border-top:1px solid #e6e5eb;margin:28px 0 0;padding-top:18px">${danach.map((x, i) => `<p style="margin:${i ? 10 : 0}px 0 0;font-size:13px;line-height:1.55;color:#5c5c66">${esc(x)}</p>`).join("")}</div></td></tr></table></td></tr></table></body></html>`,
+    text: `Hallo ${vor},\n\n${text1}\n\n${ktext}: ${link}\n\n${danach.join("\n\n")}\n\nWEMEDIA Cockpit`,
+    html: rahmen(`<p style="margin:0 0 14px;font-size:24px;line-height:1.25;font-weight:bold;color:${M.text}">Hallo ${esc(vor)},</p><p style="margin:0 0 24px">${esc(text1)}</p>` + knopf(ktext, esc(link))
+      + `<div style="border-top:1px solid ${M.linie};margin:28px 0 0;padding-top:18px">${danach.map((x, i) => `<p style="margin:${i ? 10 : 0}px 0 0;font-size:13px;line-height:1.55;color:${M.grau}">${esc(x)}</p>`).join("")}</div>`),
   };
 }
 
