@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=35">
+<link rel="stylesheet" href="projekte.css?v=36">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -658,13 +658,14 @@ td.r,th.r{text-align:right}
 
   <!-- CRM / PERFORMANCE / FINANZEN placeholders -->
   <section class="view" id="v-crm" style="max-width:none"><iframe id="crm-frame" title="CRM" src="about:blank" style="width:100%;height:calc(100vh - 90px);border:0;border-radius:22px;background:var(--card)"></iframe></section>
-  <section class="view" id="v-performance"><div class="page-head"><div><div class="eyebrow">Modul · Performance</div><h1>Kampagnen & Ads</h1><p>Alle Meta- & Google-Kampagnen über alle Kunden. Budget wird vom Kunden freigegeben, der Performance-Agent übernimmt Reporting und Optimierungsvorschläge.</p></div></div>
-    <div id="pf-wrap"><div id="pf-meta"></div>
-      <div class="section-title" style="margin-top:0">✦ Empfehlungen des Performance-Agents</div><div class="sg-grid" id="pf-sugg" style="margin-bottom:var(--gap)"></div>
-      <div class="grid g-4" style="margin-bottom:var(--gap)" id="ka-kpis"></div>
-      <div class="toolbar"><div class="tabs" id="ka-filter"><button data-f="alle" class="active">Alle</button><button data-f="freigabe">Zur Freigabe</button><button data-f="aktiv">Aktiv</button><button data-f="entwurf">Entwurf</button><button data-f="beendet">Beendet</button></div><button class="btn primary" data-open="camp"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neue Kampagne</button></div>
-      <div class="client-grid" id="ka-list"></div>
-    </div>
+  <section class="view" id="v-performance">
+    <div id="pf-start"><div class="page-head"><div><div class="eyebrow">Modul · Performance</div><h1>Kampagnen & Reports</h1><p>Kunde anklicken → was zu tun ist, Kampagnen, Reports und die Zahlen aus Meta.</p></div><div class="actions"><button class="btn primary" data-open="camp"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neue Kampagne</button></div></div>
+      <div class="toolbar"><div class="tabs" id="pf-tabs"><button data-t="kunden" class="active">Kunden</button><button data-t="alle">Alle Kampagnen</button></div></div>
+      <div id="pf-kunden"></div>
+      <div id="pf-wrap" hidden><div id="pf-meta"></div>
+        <div class="toolbar"><div class="tabs" id="ka-filter"><button data-f="alle" class="active">Alle</button><button data-f="freigabe">Zur Freigabe</button><button data-f="aktiv">Aktiv</button><button data-f="entwurf">Entwurf</button><button data-f="beendet">Beendet</button></div></div>
+        <div class="client-grid" id="ka-list"></div></div></div>
+    <div id="pf-kunde" hidden></div>
   </section>
 
   <!-- PROJEKTE & TO-DOS (projekte.js) -->
@@ -729,14 +730,15 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=35"></script>
-<script src="protokoll.js?v=35"></script>
-<script src="wissen.js?v=35"></script>
-<script src="skript.js?v=35"></script>
-<script src="meta.js?v=35"></script>
-<script src="beitrag.js?v=35"></script>
-<script src="briefing.js?v=35"></script>
-<script src="projekte.js?v=35"></script>
+<script src="iso.js?v=36"></script>
+<script src="protokoll.js?v=36"></script>
+<script src="wissen.js?v=36"></script>
+<script src="skript.js?v=36"></script>
+<script src="meta.js?v=36"></script>
+<script src="beitrag.js?v=36"></script>
+<script src="briefing.js?v=36"></script>
+<script src="performance.js?v=36"></script>
+<script src="projekte.js?v=36"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -866,7 +868,7 @@ const myInbox=()=>[...openTasks().filter(t=>t.kind==='offer').map(t=>({kind:'off
 $('#logout').onclick=()=>{if(LIVE){if(S.me&&S.me.role==='admin'){$('#app').hidden=true;$('#login').hidden=false;rPreviewLive()}else sb.auth.signOut().then(()=>location.reload());return}S.role=null;save();$('#app').hidden=true;$('#login').hidden=false;rLogin()};
 let profClient=1,kpTab='plan';
 function route(){let h=(location.hash||'#home').slice(1).replace(/[^a-z]/g,'');if(!S.role){return}if((h==='kunde'||h==='onb')&&S.access[S.role].includes('social')){if(!cl(profClient)&&!allClients().length)h='social'}else if(!S.access[S.role].includes(h))h=S.access[S.role][0];
-  $$('.view').forEach(v=>v.classList.toggle('active',v.id==='v-'+h));syncNav();$('#crumb').textContent=h==='onb'?'Onboarding / '+((cl(profClient)||allClients()[0]||{}).name||'Kunde'):h==='kunde'?'Social Media / '+((cl(profClient)||allClients()[0]||{}).name||'Kunde'):(MODULES.find(x=>x.id===h)||{}).name;$('#top-cta').hidden=!(S.access[S.role].includes('social')&&['home','social','grafik','kunde'].includes(h));
+  $$('.view').forEach(v=>v.classList.toggle('active',v.id==='v-'+h));syncNav();$('#crumb').textContent=h==='onb'?'Onboarding / '+((cl(profClient)||allClients()[0]||{}).name||'Kunde'):h==='kunde'?'Social Media / '+((cl(profClient)||allClients()[0]||{}).name||'Kunde'):(h==='performance'&&pfOffen()?'Performance / '+pfOffen().name:(MODULES.find(x=>x.id===h)||{}).name);$('#top-cta').hidden=!(S.access[S.role].includes('social')&&['home','social','grafik','kunde'].includes(h));
   document.title=((h==='kunde'||h==='onb')?(h==='onb'?'Onboarding · ':'')+((cl(profClient)||allClients()[0]||{}).name||'Kunde'):(MODULES.find(x=>x.id===h)||{}).name)+' · WEMEDIA Cockpit';({home:rHome,social:rSocial,portal:rPortal,grafik:rGrafik,team:rTeam,crm:rCrm,performance:rPerf,kunde:rKunde,onb:rOb,freigaben:rMine,projekte:rProjekte,onboarding:rOnbList})[h]();window.scrollTo({top:0})}
 window.addEventListener('hashchange',route);
 $('#nav').addEventListener('click',e=>{const t=e.target.closest('[data-toggle]');if(t){S.navOpen=S.navOpen||{};const g=t.dataset.toggle;S.navOpen[g]=!(t.closest('.grp').classList.contains('open'));save();renderNav();syncNav();return}
@@ -914,8 +916,7 @@ function campCard(k,forClient){const c=cl(k.client);const act=['aktiv','beendet'
     :k.status==='aenderung'?`<div class="plan"><span style="color:var(--rose)">${esc(k.comments.filter(x=>x.kunde||x.who==='Kunde').slice(-1)[0]?.text||'Änderung angefragt')}</span></div>`
     :k.approval?`<div class="plan"><span>Freigegeben von ${esc(k.approval.by)} · ${dDE(k.approval.at)}</span><span>${cDays(k)} Tage</span></div>`
     :`<div class="plan"><span>Entwurf – noch nicht beim Kunden</span><span>${cDays(k)} Tage · Ø ${eur(k.budget/cDays(k))}/Tag</span></div>`}</div>`}
-function rKamp(){const ks=S.camps;const open=ks.filter(k=>['freigabe','aenderung'].includes(k.status)),akt=ks.filter(k=>k.status==='aktiv');
-  $('#ka-kpis').innerHTML=[['Budget zur Freigabe',eur(sum(open,k=>k.budget)),`${open.length} Kampagnen warten auf Kunden`],['Aktive Kampagnen',akt.length,`${eur(sum(akt,k=>k.budget))} freigegebenes Budget`],['Ausgegeben (laufend)',eur(sum(akt,k=>k.spend)),`${Math.round(sum(akt,k=>k.spend)/Math.max(1,sum(akt,k=>k.budget))*100)} % der aktiven Budgets`],['Ø Cost per Result',eur(sum(akt,k=>k.spend)/Math.max(1,sum(akt,k=>k.res))),`${sum(akt,k=>k.res)} Ergebnisse aus Meta & Google`]].map(x=>`<div class="card kpi"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('');
+function rKamp(){const ks=S.camps;
   $$('#ka-filter button').forEach(b=>b.classList.toggle('active',b.dataset.f===kaFilter));
   const order={aenderung:0,freigabe:1,aktiv:2,freigegeben:3,entwurf:4,beendet:5};
   const list=ks.filter(k=>kaFilter==='alle'||(kaFilter==='freigabe'?['freigabe','aenderung'].includes(k.status):k.status===kaFilter)).sort((a,b)=>order[a.status]-order[b.status]||a.start.localeCompare(b.start));
@@ -1899,9 +1900,6 @@ function rGrafik(){const ps=S.posts.filter(p=>GRAFIK_ST.includes(p.status)).sort
     $$('#gr-list [data-figdone]').forEach(x=>x.onclick=()=>{const t=S.tasks.find(y=>y.id==x.dataset.figdone);const u=($(`#gr-list [data-figurl="${t.id}"]`).value||'').trim();if(!/^https:\/\/(www\.)?figma\.com\//.test(u)){toast('Bitte zuerst den Figma-Link einfügen (Teilen → Link kopieren)');$(`#gr-list [data-figurl="${t.id}"]`).focus();return}
       const b=brand(t.clientId);b.figma={url:u,at:dDE(TODAY),by:me().user.name};t.done=true;t.doneAt=TODAY;t.doneText='✓ Figma-Board für '+(cl(t.clientId)||{}).name+' angelegt';learn(t.clientId,'Figma-Board von '+me().user.name+' angelegt','Grafik');save();updateBell();rGrafik();toast('Board hinterlegt – Social Media sieht den Link im Kundenprofil')})}}
 function rCrm(){const f=$('#crm-frame');if(f&&f.src==='about:blank'){f.src='https://wemedia-crm.vercel.app/?embed=1'+(S.crmReset?'&reset='+S.crmReset:'')+((document.cookie.match(/(?:^|;\s*)wm_auth=([0-9a-f]{64})/)||[])[1]?'&wmauth='+document.cookie.match(/(?:^|;\s*)wm_auth=([0-9a-f]{64})/)[1]:'')+(S.role==='admin'?'&nav=side':'')+'#'+crmSub;f.onload=()=>crmNav()}else crmNav();return;$('#crm-kpis').innerHTML=[['Offene Pipeline','€ 338,5k','15 Deals · € 175k gewichtet'],['Gewonnen Q4','€ 65,2k','26 % vom Ziel'],['Calls analysiert','5','Setter Ø 81 · Closer Ø 73'],['Übergabe offen','1','an Social Media Manager']].map(x=>`<div class="card kpi"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('')}
-function rPerf(){rKamp();rMetaAlle();$('#pf-sugg').innerHTML=openSugg(x=>x.agent==='Performance-Agent').map(suggCard).join('')||'<div class="card" style="color:var(--faint)">Keine offenen Empfehlungen.</div>';return;const akt=S.camps.filter(k=>k.status==='aktiv');$('#pf-kpis').innerHTML=[['Aktive Kampagnen',akt.length,`${akt.filter(k=>/Meta/.test(k.pf)).length} Meta · ${akt.filter(k=>/Google/.test(k.pf)).length} Google`],['Freigegebenes Budget',eur(sum(akt,k=>k.budget)),'laufende Kampagnen'],['Ausgegeben',eur(sum(akt,k=>k.spend)),`${Math.round(sum(akt,k=>k.spend)/Math.max(1,sum(akt,k=>k.budget))*100)} % der Budgets`],['Ø Cost per Result',eur(sum(akt,k=>k.spend)/Math.max(1,sum(akt,k=>k.res))),`${sum(akt,k=>k.res)} Leads / Termine / Verkäufe`]].map(x=>`<div class="card kpi"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('');
-  $('#pf-list').innerHTML=akt.length?`<div class="table-wrap"><table><thead><tr><th>Kunde</th><th>Kampagne</th><th>Plattform</th><th>Laufzeit</th><th>Budget</th><th>Ausgegeben</th><th>Ergebnisse</th><th>Ø Kosten</th></tr></thead><tbody>${akt.map(k=>`<tr data-camp="${k.id}"><td><b>${esc(cl(k.client).name)}</b></td><td>${esc(k.name)}</td><td style="color:var(--muted)">${k.pf}</td><td class="num" style="color:var(--muted)">${dDE(k.start)} – ${dDE(k.end)}</td><td class="num">${eur(k.budget)}</td><td class="num">${eur(k.spend)}</td><td class="num">${k.res} ${resLabel(k)}</td><td class="num">${eur(k.spend/Math.max(1,k.res))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="card" style="color:var(--faint)">Keine aktiven Kampagnen.</div>'}
-
 // ---------- team ----------
 let teamLogins=null;
 const PW_W=['Achse','Fokus','Ziegel','Kurve','Linse','Anker','Brise','Kompass','Welle','Funke','Pixel','Kontur','Raster','Motiv','Farbe','Kante','Bogen','Signal','Faden','Prisma'];
@@ -2021,6 +2019,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $$('[data-open]').forEach(b=>b.onclick=()=>{const k=b.dataset.open;if(k==='post'){const pc=location.hash==='#kunde'?profClient:planClient;$('#np-client').innerHTML=allClients().map(c=>`<option value="${c.id}" ${c.id===pc?'selected':''}>${esc(c.name)}</option>`).join('');npOffen()}if(k==='camp'){const pc=location.hash==='#kunde'?profClient:planClient;$('#nc-client').innerHTML=allClients().map(c=>`<option value="${c.id}" ${c.id===pc?'selected':''}>${esc(c.name)}</option>`).join('')}if(k==='user'){$('#nu-role').innerHTML=Object.entries(ROLES).map(([k,r])=>`<option value="${k}">${r.name}</option>`).join('')}$('#m-'+k).classList.add('open');$('#scrim').classList.add('open')});
 npInit();
 bfInit();
+pfInit();
 ncInit();
 $$('[data-close]').forEach(b=>b.onclick=close);
 $('#nu-save').onclick=()=>{const n=$('#nu-name').value.trim();if(!n){$('#nu-name').focus();return}S.users.push({id:n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(),name:n,email:$('#nu-email').value.trim(),role:$('#nu-role').value});save();close();rTeam();toast(LIVE?'Einladung angelegt – Login über die eigene E-Mail auf dieser Seite':'Einladung gesendet (Demo)');$('#nu-name').value=$('#nu-email').value=''};
@@ -2269,7 +2268,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-28-9';
+const APP_V='2026-12-28-10';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
