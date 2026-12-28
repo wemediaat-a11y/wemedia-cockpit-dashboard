@@ -21,12 +21,12 @@ function bfListe(c,ym,m,ph){const all=mPosts(c.id,ym).slice().sort((a,b)=>String
 document.addEventListener('click',e=>{const n=e.target.closest('[data-bfneu]'),a=e.target.closest('[data-bfauf]');if(n)bfOffen(null,+n.dataset.bfneu);if(a)bfOffen(+a.dataset.bfauf)});
 
 // ---------- Fenster „Briefing“ ----------
-const BF_F=['#bf-title','#bf-date','#bf-see','#bf-h1','#bf-sub','#bf-slides','#bf-cap','#bf-links'];
+const BF_F=['#bf-title','#bf-date','#bf-due','#bf-see','#bf-h1','#bf-sub','#bf-slides','#bf-cap','#bf-links'];
 const bfLeer=()=>{BF_F.forEach(x=>$(x).value='');$('#bf-type').value='Feed';bfNeu.forEach(i=>i.url&&URL.revokeObjectURL(i.url));bfNeu=[];bfM=[]};
 const bfVoll=()=>BF_F.some(x=>$(x).value.trim())||bfNeu.length>0;
 function bfOffen(id,cid,zurueck){const p=id?post(id):null;if(id&&!p)return;bfZurueck=!!zurueck;$('#bf-err').textContent='';
   // Angefangenes neues Briefing bleibt stehen, falls das Fenster aus Versehen zugegangen ist
-  if(p||bfId||bfCid!==cid||!bfVoll()){bfLeer();if(p){$('#bf-title').value=p.title||'';$('#bf-date').value=p.date||'';$('#bf-type').value=SL_FMT.some(f=>f[0]===p.type)?p.type:'Feed';$('#bf-h1').value=p.headline||'';$('#bf-sub').value=p.subline||'';$('#bf-slides').value=p.slides||'';$('#bf-cap').value=p.caption||'';
+  if(p||bfId||bfCid!==cid||!bfVoll()){bfLeer();if(p){$('#bf-title').value=p.title||'';$('#bf-date').value=p.date||'';$('#bf-due').value=p.due||'';$('#bf-type').value=SL_FMT.some(f=>f[0]===p.type)?p.type:'Feed';$('#bf-h1').value=p.headline||'';$('#bf-sub').value=p.subline||'';$('#bf-slides').value=p.slides||'';$('#bf-cap').value=p.caption||'';
       // Briefing vom Agent als Text übernehmen, damit nichts verloren geht
       $('#bf-see').value=p.br?p.br.see||'':S.briefs[p.id]?bfText(S.briefs[p.id]):p.idea||'';$('#bf-links').value=p.br&&p.br.links||'';$('#bf-pf').value=p.pf||'Instagram';if(!$('#bf-pf').value)$('#bf-pf').value='Instagram';bfM=(p.media||[]).slice()}}
   bfId=p?p.id:null;bfCid=p?p.client:cid;const c=cl(bfCid),g=teamName('grafik','die Grafik');
@@ -49,6 +49,7 @@ async function bfSpeichern(art){if(bmBusy)return;const err=$('#bf-err');err.text
   if(!t)return fehlt('Bitte ein Thema eingeben.','#bf-title');
   if(!date)return fehlt('Bitte das Datum wählen, an dem gepostet wird.','#bf-date');
   if(art==='an'&&!see)return fehlt('Bitte kurz beschreiben, was zu sehen sein soll.','#bf-see');
+  if($('#bf-due').value&&$('#bf-due').value>date)return fehlt('Die Abgabe muss vor dem Posting-Datum liegen.','#bf-due');
   if(links&&!bfLinks(links).length)return fehlt('Links bitte vollständig einfügen, mit https:// am Anfang.','#bf-links');
   let p=bfId?post(bfId):null;if(bfId&&!p){err.textContent='Der Beitrag wurde inzwischen gelöscht.';return}
   const id=p?p.id:uid(),media=bfM.slice();
@@ -61,6 +62,7 @@ async function bfSpeichern(art){if(bmBusy)return;const err=$('#bf-err');err.text
   const neu=!p;if(p&&!post(p.id)){err.textContent='Der Beitrag wurde inzwischen gelöscht.';return}
   if(neu){p={id,client:c.id,status:'konzept',v:Math.ceil(Math.random()*8),hashtags:brand(c.id).tags||'',comments:[]};S.posts.push(p)}else p=post(p.id);
   Object.assign(p,{title:t,type:$('#bf-type').value,date,pf:$('#bf-pf').value,caption:$('#bf-cap').value.trim(),headline:v('#bf-h1'),subline:v('#bf-sub'),slides:$('#bf-type').value==='Carousel'?v('#bf-slides'):'',media});
+  if($('#bf-due').value)p.due=$('#bf-due').value;else delete p.due;
   S.briefs=S.briefs||{};
   if(see||links){p.br={see,links,by:me().user.name,at:TODAY};S.briefs[p.id]=bfHtml(p)}else{delete p.br;delete S.briefs[p.id]}
   if(art==='an'){p.status='briefing';delete p.themeNote;p.comments.push({who:me().user.name,text:'Briefing final – an '+teamName('grafik','Grafik')+' übergeben.',at:'Heute'})}
