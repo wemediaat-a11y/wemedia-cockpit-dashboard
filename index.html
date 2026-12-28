@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=38">
+<link rel="stylesheet" href="projekte.css?v=39">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -674,9 +674,8 @@ td.r,th.r{text-align:right}
 
   <!-- TEAM -->
   <section class="view" id="v-team">
-    <div class="page-head"><div><div class="eyebrow">Super-Admin</div><h1>Team & Rollen</h1><p>Wer hat Zugang zu welchem Modul. Kunden sehen nur ihr eigenes Portal.</p></div><div class="actions"><button class="btn primary" data-open="user"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Benutzer einladen</button></div></div>
-    <div class="table-wrap matrix"><table id="team-tbl"></table></div>
-    <p class="demo">Demo-Daten (fiktive Kunden) · WEMEDIA GmbH, Wien</p>
+    <div class="page-head"><div><div class="eyebrow">Super-Admin</div><h1>Team & Rollen</h1><p>Person anklicken → Bereiche ein- und ausschalten, Login und Einladung.</p></div><div class="actions"><button class="btn primary" data-open="user"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Benutzer einladen</button></div></div>
+    <div id="team-tbl"></div>
   </section>
 </main>
 </div></div>
@@ -730,15 +729,15 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Einladung senden</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=38"></script>
-<script src="protokoll.js?v=38"></script>
-<script src="wissen.js?v=38"></script>
-<script src="skript.js?v=38"></script>
-<script src="meta.js?v=38"></script>
-<script src="beitrag.js?v=38"></script>
-<script src="briefing.js?v=38"></script>
-<script src="performance.js?v=38"></script>
-<script src="projekte.js?v=38"></script>
+<script src="iso.js?v=39"></script>
+<script src="protokoll.js?v=39"></script>
+<script src="wissen.js?v=39"></script>
+<script src="skript.js?v=39"></script>
+<script src="meta.js?v=39"></script>
+<script src="beitrag.js?v=39"></script>
+<script src="briefing.js?v=39"></script>
+<script src="performance.js?v=39"></script>
+<script src="projekte.js?v=39"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -1919,9 +1918,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tlpw
     try{await teamAdmin({action:'set_email',email:em,new_email:nm.trim()});const u=(S.users||[]).find(x=>(x.email||'').toLowerCase()===em);if(u)u.email=nm.trim().toLowerCase();toast('E-Mail geändert ✓');await liveLoad(S.me);loadLogins()}catch(err){toast('Fehler: '+err.message,6000)}}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-tlinv]');if(!b)return;const em=b.dataset.tlinv;if(!confirm('Einladung per E-Mail an '+em+' schicken?'))return;b.disabled=true;b.textContent='Wird verschickt …';
   try{await loginMail({email:em,einladung:true});toast('Einladung an '+em+' verschickt ✓',5000);b.textContent='Verschickt ✓'}catch(err){toast(err.message,6000);b.disabled=false;b.textContent='Einladung schicken'}});
-function rTeam(){const mods=MODULES.filter(m=>m.id!=='home'&&!m.admin);
-  $('#team-tbl').innerHTML=`<thead><tr><th>Benutzer</th><th>Rolle</th>${mods.map(m=>`<th>${m.name}</th>`).join('')}<th>Status</th>${LIVE&&S.me?.role==='admin'?'<th>Login</th>':''}</tr></thead><tbody>${S.users.map(u=>`<tr style="cursor:default"><td><div class="pc"><span class="avatar sm">${u.role==='kunde'?u.id:teamBild(u.name,u.id)}</span><div><b>${esc(u.name)}</b><span>${esc(u.email)}${u.client?' · '+esc(cl(u.client).name):''}</span></div></div></td><td><span class="pill ${u.role==='admin'?'acc':''}">${ROLES[u.role].name}</span></td>${mods.map(m=>`<td><input type="checkbox" data-acc="${u.role}:${m.id}" ${S.access[u.role].includes(m.id)?'checked':''} ${u.role==='admin'?'disabled':''}></td>`).join('')}<td><span class="pill ${u.invited===false?'warn':'good'}">${u.invited===false?'Einladung offen':'Aktiv'}</span></td>${LIVE&&S.me?.role==='admin'?(()=>{const em=(u.email||'').toLowerCase(),L=teamLogins&&teamLogins[em];const self=em===(S.me.email||'').toLowerCase();return `<td style="white-space:nowrap"><span style="font-size:12px;color:var(--muted);margin-right:6px">${!teamLogins?'…':L&&L.login?(L.last?'zuletzt '+dDE(L.last.slice(0,10)):'noch nie angemeldet'):'kein Login'}</span>${self?`<button class="btn sm" data-tlself="1">Eigenes Passwort setzen</button>`:''}${self?'':`<button class="btn sm" data-tlpw="${esc(em)}">${L&&L.login?'Passwort neu':'Passwort setzen'}</button> ${em.endsWith('.test')?'':`<button class="btn sm" data-tlinv="${esc(em)}">Einladung schicken</button> `}<button class="btn sm ghost" data-tlmail="${esc(em)}">E-Mail ${em.endsWith('.test')?'eintragen':'ändern'}</button>`}</td>`})():''}</tr>`).join('')}</tbody>`;if(LIVE&&S.me?.role==='admin'&&!teamLogins&&!rTeam._ld){rTeam._ld=1;loadLogins()}}
-document.addEventListener('change',e=>{const i=e.target.closest('[data-acc]');if(i){const [r,m]=i.dataset.acc.split(':');const a=S.access[r];if(i.checked&&!a.includes(m))a.push(m);if(!i.checked)S.access[r]=a.filter(x=>x!==m);save();toast(`${ROLES[r].name}: ${MODULES.find(x=>x.id===m).name} ${i.checked?'freigeschaltet':'entzogen'}`)}});
+// Team: eine Zeile pro Person, aufgeklappt stehen Bereiche (gelten je Rolle) und Login
+const tmAuf=new Set();let tmKunden=false;
+function tmLogin(u){const em=(u.email||'').toLowerCase();if(em.endsWith('.test'))return ['Echte E-Mail fehlt','warn'];if(!LIVE)return u.invited===false?['Einladung offen','warn']:['Aktiv','good'];if(!teamLogins)return ['','']; const L=teamLogins[em];return L&&L.last?['Zuletzt '+dDE(L.last.slice(0,10)),'good']:L&&L.login?['Noch nie angemeldet','warn']:['Kein Login','']}
+function tmZeile(u){const em=(u.email||'').toLowerCase(),test=em.endsWith('.test'),mods=MODULES.filter(m=>m.id!=='home'&&!m.admin),A=S.access[u.role]||[],alle=u.role==='admin',an=mods.filter(m=>alle||A.includes(m.id)),st=tmLogin(u),darf=LIVE&&S.me?.role==='admin',L=teamLogins&&teamLogins[em],selbst=darf&&em===(S.me.email||'').toLowerCase(),mit=S.users.filter(x=>x.role===u.role).length;
+  return `<details class="tm" data-tm="${esc(em)}" ${tmAuf.has(em)?'open':''}><summary><span class="avatar">${u.role==='kunde'?esc(u.id):teamBild(u.name,esc(u.id))}</span><span class="tm-n"><b>${esc(u.name)}</b><span>${test?'':esc(u.email)}${u.client&&cl(u.client)?' · '+esc(cl(u.client).name):''}</span></span><span class="pill ${alle?'acc':''} tm-r">${ROLES[u.role].name}</span><span class="tm-i" aria-label="${an.length} Bereiche">${alle?'<em>Alle Bereiche</em>':an.map(m=>`<i title="${esc(m.name)}">${m.icon}</i>`).join('')}</span><span class="tm-s">${st[0]?`<span class="pill ${st[1]}">${st[0]}</span>`:''}</span><span class="tm-c" aria-hidden="true"></span></summary>
+   <div class="tm-d"><div><h3>Bereiche</h3>${alle?'<p>Super-Admins sehen immer alles.</p>':`<p>${mit>1?`Gilt für alle ${mit} mit der Rolle „${ROLES[u.role].name}“.`:`Gilt für die Rolle „${ROLES[u.role].name}“.`}</p><div class="tm-m">${mods.map(m=>`<label><input type="checkbox" role="switch" data-acc="${u.role}:${m.id}" ${A.includes(m.id)?'checked':''}><span class="ic">${m.icon}</span><span>${m.name}</span><i></i></label>`).join('')}</div>`}</div>
+   ${darf?`<div><h3>Login</h3><p>${test?'Hier ist noch eine Platzhalter-Adresse eingetragen. Ohne echte E-Mail geht keine Einladung.':L&&L.last?'Zuletzt angemeldet am '+dDE(L.last.slice(0,10),{day:'numeric',month:'long',year:'numeric'})+'.':L&&L.login?'Der Login ist angelegt, wurde aber noch nie benutzt.':teamLogins?'Noch kein Login angelegt.':'Wird geladen …'}</p><div class="tm-a">${selbst?'<button class="btn sm" data-tlself="1">Eigenes Passwort setzen</button>':`${test?'':`<button class="btn sm" data-tlinv="${esc(em)}">Einladung schicken</button>`}<button class="btn sm" data-tlmail="${esc(em)}">E-Mail ${test?'eintragen':'ändern'}</button>${test?'':`<button class="btn sm ghost" data-tlpw="${esc(em)}">${L&&L.login?'Passwort neu setzen':'Passwort setzen'}</button>`}`}</div></div>`:''}</div></details>`}
+function rTeam(){const O=['admin','smm','grafik','performance','sales'],T=S.users.filter(u=>u.role!=='kunde').sort((a,b)=>O.indexOf(a.role)-O.indexOf(b.role)||a.name.localeCompare(b.name,'de')),K=S.users.filter(u=>u.role==='kunde');
+  $('#team-tbl').innerHTML=`<div class="tm-l">${T.map(tmZeile).join('')}</div>${K.length?`<details class="tm-k" ${tmKunden?'open':''}><summary>Kundenzugänge · ${K.length}</summary><div class="tm-l">${K.map(tmZeile).join('')}</div></details>`:''}`;
+  $$('#team-tbl .tm').forEach(d=>d.ontoggle=()=>{d.open?tmAuf.add(d.dataset.tm):tmAuf.delete(d.dataset.tm)});const k=$('#team-tbl .tm-k');if(k)k.ontoggle=()=>{tmKunden=k.open};
+  if(LIVE&&S.me?.role==='admin'&&!teamLogins&&!rTeam._ld){rTeam._ld=1;loadLogins()}}
+document.addEventListener('change',e=>{const i=e.target.closest('[data-acc]');if(i){const [r,m]=i.dataset.acc.split(':');const a=S.access[r];if(i.checked&&!a.includes(m))a.push(m);if(!i.checked)S.access[r]=a.filter(x=>x!==m);save();toast(`${ROLES[r].name}: ${MODULES.find(x=>x.id===m).name} ${i.checked?'freigeschaltet':'entzogen'}`);if(i.closest('.tm')){const f=i.dataset.acc,wo=i.closest('.tm').dataset.tm;rTeam();const n=[...document.querySelectorAll('.tm')].find(x=>x.dataset.tm===wo)?.querySelector(`[data-acc="${f}"]`);if(n)n.focus({preventScroll:true})}}});
 
 // ---------- drawer ----------
 let cur=null;
@@ -2273,7 +2281,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-28-12';
+const APP_V='2026-12-28-13';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
