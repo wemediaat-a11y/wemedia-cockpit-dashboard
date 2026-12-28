@@ -43,6 +43,18 @@ async function bmHoch(cid,pid,items,sag){const ges=items.reduce((n,i)=>n+i.f.siz
   finally{bmBusy=false}}
 window.addEventListener('beforeunload',e=>{if(bmBusy){e.preventDefault();e.returnValue=''}});
 
+// Ausgewählte Dateien zeigen, sortieren, entfernen
+function bmListe(box,L,neu){box.innerHTML=L.map((i,k)=>`<div class="bm-i" draggable="true" data-k="${k}"><img src="${esc(i.url)}" alt="">${i.vid?'<span class="bm-v">▶ Video</span>':''}<span class="bm-n">${k+1}</span><button type="button" class="bm-x" data-x="${k}" aria-label="${esc(i.f.name)} entfernen">×</button>${L.length>1?`<div class="bm-p"><button type="button" data-l="${k}" ${k?'':'disabled'} aria-label="nach vorne">‹</button><button type="button" data-r="${k}" ${k<L.length-1?'':'disabled'} aria-label="nach hinten">›</button></div>`:''}</div>`).join('');
+  const tausch=(a,b)=>{L.splice(b,0,L.splice(a,1)[0]);neu()};
+  box.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{URL.revokeObjectURL(L[+b.dataset.x].url);L.splice(+b.dataset.x,1);neu()});
+  box.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>tausch(+b.dataset.l,+b.dataset.l-1));box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>tausch(+b.dataset.r,+b.dataset.r+1));
+  box.querySelectorAll('.bm-i').forEach(d=>{d.ondragstart=e=>{e.dataTransfer.setData('text/x-bm',d.dataset.k)};d.ondragover=e=>e.preventDefault();d.ondrop=e=>{const a=e.dataTransfer.getData('text/x-bm');if(a==='')return;e.preventDefault();e.stopPropagation();tausch(+a,+d.dataset.k)}})}
+// Feld zum Klicken und Hineinziehen
+function bmZone(zone,feld,dazu){const d=$(zone),i=$(feld);const rein=async fs=>{if(bmBusy||!fs.length)return;d.classList.add('wart');const n=await bmVorbereiten(fs);d.classList.remove('wart');dazu(n)};
+  i.onchange=()=>{const f=[...i.files];i.value='';rein(f)};
+  ['dragover','dragenter'].forEach(x=>d.addEventListener(x,e=>{e.preventDefault();d.classList.add('over')}));['dragleave','drop'].forEach(x=>d.addEventListener(x,()=>d.classList.remove('over')));
+  d.addEventListener('drop',e=>{e.preventDefault();rein([...e.dataTransfer.files])})}
+
 // ---------- Dialog „Neuer Beitrag“ ----------
 let npM=[],npArt=false,npSt=false;
 function npOffen(){$('#np-err').textContent='';npZeig()}
@@ -50,17 +62,8 @@ function npLeer(ganz){npM.forEach(i=>URL.revokeObjectURL(i.url));npM=[];npArt=fa
 function npZeig(){const box=$('#np-med');
   if(!npArt){const v=npM.filter(i=>i.vid).length;$('#np-type').value=npM.length>1?'Carousel':v?'Reel':$('#np-type').value==='Story'?'Story':'Feed'}
   if(!npSt)$('#np-status').value=npM.length?'intern':'konzept';
-  box.innerHTML=npM.map((i,k)=>`<div class="bm-i" draggable="true" data-k="${k}"><img src="${esc(i.url)}" alt="">${i.vid?'<span class="bm-v">▶ Video</span>':''}<span class="bm-n">${k+1}</span><button type="button" class="bm-x" data-npx="${k}" aria-label="${esc(i.f.name)} entfernen">×</button>${npM.length>1?`<div class="bm-p"><button type="button" data-npl="${k}" ${k?'':'disabled'} aria-label="nach vorne">‹</button><button type="button" data-npr="${k}" ${k<npM.length-1?'':'disabled'} aria-label="nach hinten">›</button></div>`:''}</div>`).join('');
-  const tausch=(a,b)=>{const x=npM.splice(a,1)[0];npM.splice(b,0,x);npZeig()};
-  box.querySelectorAll('[data-npx]').forEach(b=>b.onclick=()=>{URL.revokeObjectURL(npM[+b.dataset.npx].url);npM.splice(+b.dataset.npx,1);npZeig()});
-  box.querySelectorAll('[data-npl]').forEach(b=>b.onclick=()=>tausch(+b.dataset.npl,+b.dataset.npl-1));
-  box.querySelectorAll('[data-npr]').forEach(b=>b.onclick=()=>tausch(+b.dataset.npr,+b.dataset.npr+1));
-  box.querySelectorAll('.bm-i').forEach(d=>{d.ondragstart=e=>{e.dataTransfer.setData('text/x-bm',d.dataset.k)};d.ondragover=e=>e.preventDefault();d.ondrop=e=>{const a=e.dataTransfer.getData('text/x-bm');if(a==='')return;e.preventDefault();e.stopPropagation();tausch(+a,+d.dataset.k)}})}
-async function npDazu(files){const d=$('#np-drop');if(bmBusy||!files.length)return;d.classList.add('wart');const n=await bmVorbereiten([...files]);d.classList.remove('wart');npM.push(...n);npZeig()}
-function npInit(){const d=$('#np-drop'),i=$('#np-files');
-  i.onchange=()=>{const f=[...i.files];i.value='';npDazu(f)};
-  ['dragover','dragenter'].forEach(x=>d.addEventListener(x,e=>{e.preventDefault();d.classList.add('over')}));['dragleave','drop'].forEach(x=>d.addEventListener(x,()=>d.classList.remove('over')));
-  d.addEventListener('drop',e=>{e.preventDefault();npDazu(e.dataTransfer.files)});
+  bmListe(box,npM,npZeig)}
+function npInit(){bmZone('#np-drop','#np-files',n=>{npM.push(...n);npZeig()});
   $('#np-type').onchange=()=>{npArt=true};$('#np-status').onchange=()=>{npSt=true};
   $('#np-save').onclick=()=>npSpeichern(false);$('#np-next').onclick=()=>npSpeichern(true)}
 async function npSpeichern(weiter){if(bmBusy)return;const err=$('#np-err');err.textContent='';
@@ -81,15 +84,37 @@ async function npSpeichern(weiter){if(bmBusy)return;const err=$('#np-err');err.t
   if(weiter){$('#m-post').classList.add('open');$('#scrim').classList.add('open');$('#m-post .box').scrollTop=0;$('#np-date').focus()}}
 
 // ---------- Im geöffneten Beitrag ----------
-function bmGalerie(p,edit){const L=p.creative||[];return `<div class="bm-g">${L.map((x,k)=>{const v=bmVid(p,x),u=esc(mUrl(p.client,x));return `<div class="bm-i gross">${v?`<video src="${esc(mUrl(p.client,v))}" poster="${u}" controls playsinline preload="none"></video>`:`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt=""></a>`}${edit?`<button type="button" class="bm-x" data-bmx="${k}" aria-label="entfernen">×</button>${L.length>1?`<div class="bm-p"><button type="button" data-bml="${k}" ${k?'':'disabled'} aria-label="nach vorne">‹</button><button type="button" data-bmr="${k}" ${k<L.length-1?'':'disabled'} aria-label="nach hinten">›</button></div>`:''}`:''}</div>`}).join('')}</div>`}
+function bmGalerie(p,edit,neu){const L=p.creative||[];return `<div class="bm-g">${L.map((x,k)=>{const v=bmVid(p,x),u=esc(mUrl(p.client,x));return `<div class="bm-i gross">${v?`<video src="${esc(mUrl(p.client,v))}" poster="${u}" controls playsinline preload="none"></video>`:`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt=""></a>`}${neu&&neu.includes(x)?'<span class="bm-n">neu, noch nicht freigegeben</span>':''}${edit?`<button type="button" class="bm-x" data-bmx="${k}" aria-label="entfernen">×</button>${L.length>1?`<div class="bm-p"><button type="button" data-bml="${k}" ${k?'':'disabled'} aria-label="nach vorne">‹</button><button type="button" data-bmr="${k}" ${k<L.length-1?'':'disabled'} aria-label="nach hinten">›</button></div>`:''}`:''}</div>`}).join('')}</div>`}
 // Videos, deren Titelbild weg ist, nicht mehr mitführen
 function bmSauber(p){if(!p.vids)return;const v={};(p.creative||[]).forEach(x=>{if(p.vids[x])v[x]=p.vids[x]});if(Object.keys(v).length)p.vids=v;else delete p.vids}
-function bmBinden(p){const neu=()=>{bmSauber(p);p.creativeAt=TODAY;save();rAll();if(cur===p)openPost(p.id)};
+function bmBinden(p,wieder){const neu=()=>{bmSauber(p);p.creativeAt=TODAY;if(!wieder&&cur===p&&$('#dr-cap')&&!$('#dr-cap').readOnly){p.caption=$('#dr-cap').value;p.hashtags=$('#dr-tags').value;if($('#dr-date').value)p.date=$('#dr-date').value;p.headline=$('#dr-h1').value.trim();p.subline=$('#dr-subl').value.trim()}save();rAll();if(wieder)wieder();else if(cur===p)openPost(p.id)};
   const tausch=(a,b)=>{const L=p.creative.slice();L.splice(b,0,L.splice(a,1)[0]);p.creative=L;neu()};
-  $$('#dr-body [data-bmx]').forEach(b=>b.onclick=()=>{if(!confirm('Aus dem Beitrag entfernen?'))return;p.creative=p.creative.filter((_,k)=>k!==+b.dataset.bmx);neu()});
+  $$('#dr-body [data-bmx]').forEach(b=>b.onclick=()=>{if(!confirm(wieder?'Aus der Kampagne entfernen?':'Aus dem Beitrag entfernen?'))return;p.creative=p.creative.filter((_,k)=>k!==+b.dataset.bmx);neu()});
   $$('#dr-body [data-bml]').forEach(b=>b.onclick=()=>tausch(+b.dataset.bml,+b.dataset.bml-1));$$('#dr-body [data-bmr]').forEach(b=>b.onclick=()=>tausch(+b.dataset.bmr,+b.dataset.bmr+1));
   const u=$('#cr-up');if(u)u.onchange=async()=>{const fs=[...u.files];u.value='';if(bmBusy||!fs.length)return;const lab=$('#cr-lab'),it=await bmVorbereiten(fs);if(!it.length)return;
     try{const r=await bmHoch(p.client,p.id,it,s=>{if(lab&&lab.isConnected)lab.textContent=s});p.creative=(p.creative||[]).concat(r.creative);p.vids={...(p.vids||{}),...r.vids};neu();toast('Hochgeladen')}
     catch(e){toast('Hochladen hat nicht geklappt: '+e.message,7000);if(lab&&lab.isConnected)lab.textContent=BM_LAB}finally{it.forEach(i=>URL.revokeObjectURL(i.url))}};
   const d=$('#act-del');if(d)d.onclick=()=>{if(!confirm(`„${p.title}“ wirklich löschen?`+(['freigabe','aenderung','freigegeben','geplant'].includes(p.status)?' Der Beitrag verschwindet auch beim Kunden.':'')))return;S.posts=S.posts.filter(x=>x!==p);save();close();rAll();updateBell();toast('Beitrag gelöscht')}}
 const BM_LAB='Bild, Karussell oder Video hochladen';
+
+// ---------- Kampagnen: Werbemittel ----------
+let ncM=[];
+// Nach der Freigabe dazugekommene Werbemittel (approval.cre = freigegebene Dateien)
+const ncNeu=k=>['freigegeben','aktiv'].includes(k.status)?(k.creative||[]).filter(x=>!((k.approval||{}).cre||[]).includes(x)):[];
+const ncText=k=>{const n=ncNeu(k).length;return n===1?'1 neues Werbemittel wartet':n+' neue Werbemittel warten'};
+function ncZeig(){bmListe($('#nc-med'),ncM,ncZeig)}
+function ncInit(){bmZone('#nc-drop','#nc-files',n=>{ncM.push(...n);ncZeig()});$('#nc-save').onclick=ncSpeichern}
+async function ncSpeichern(){if(bmBusy)return;const err=$('#nc-err');err.textContent='';const n=$('#nc-name').value.trim(),c=cl($('#nc-client').value),start=$('#nc-start').value,end=$('#nc-end').value,budget=+$('#nc-budget').value||0,status=$('#nc-status').value;
+  if(!n){err.textContent='Bitte einen Kampagnennamen eingeben.';$('#nc-name').focus();return}
+  if(!start||!end||end<start){err.textContent='Bitte Start und Ende wählen, das Ende darf nicht vor dem Start liegen.';$('#nc-start').focus();return}
+  if(status==='freigabe'&&!budget){err.textContent='Für die Freigabe braucht die Kampagne ein Budget.';$('#nc-budget').focus();return}
+  if(status==='freigabe'&&!ncM.length&&!confirm('Die Kampagne hat noch keine Werbemittel. Trotzdem gleich an den Kunden schicken?'))return;
+  const id=Date.now(),b=$('#nc-save');let med={creative:[],vids:{}};
+  if(ncM.length){b.disabled=true;$('#m-camp').classList.add('laedt');
+    try{med=await bmHoch(c.id,'k'+id,ncM,s=>{b.textContent=s})}catch(e){err.textContent='Hochladen hat nicht geklappt: '+e.message+' Die Kampagne ist noch nicht angelegt, bitte nochmal versuchen.';return}
+    finally{b.disabled=false;b.textContent='Anlegen';$('#m-camp').classList.remove('laedt')}}
+  const k={id,client:c.id,name:n,goal:$('#nc-goal').value,pf:$('#nc-pf').value,start,end,budget,aud:$('#nc-aud').value.trim(),cre:$('#nc-cre').value.split(',').map(x=>x.trim()).filter(Boolean),status,comments:[]};
+  if(med.creative.length){k.creative=med.creative;k.creativeAt=TODAY;if(Object.keys(med.vids).length)k.vids=med.vids}
+  if(status==='freigabe')k.comments.push({who:me().user.name.split(' ')[0],text:`Zur Freigabe gesendet: ${eur(budget)}, ${dDE(start)} – ${dDE(end)}.`,at:'Heute'});
+  S.camps.push(k);save();updateBell();ncM.forEach(i=>URL.revokeObjectURL(i.url));ncM=[];ncZeig();['#nc-name','#nc-aud','#nc-cre','#nc-start','#nc-end'].forEach(x=>$(x).value='');$('#nc-status').value='entwurf';
+  close();profClient=planClient=c.id;kpTab='camps';location.hash='kunde';if(location.hash==='#kunde')route();toast(status==='freigabe'?`„${n}“ angelegt und an ${c.name} zur Freigabe geschickt`:'Kampagne angelegt – als Entwurf, noch nicht beim Kunden')}
