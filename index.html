@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=42">
+<link rel="stylesheet" href="projekte.css?v=43">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -561,15 +561,9 @@ td.r,th.r{text-align:right}
       <div><div class="pills"><span id="home-eyebrow">Übersicht</span><span id="home-date"></span></div><h1 id="home-title">Guten Tag</h1><p id="home-sub">Alle Module auf einen Blick.</p><div class="actions" id="home-acts"></div></div>
       <div class="side-box" id="home-side"></div>
     </div>
-    <div class="alert" id="home-alert"></div>
-    <div class="section-title" style="margin-top:0">So läuft die Agentur · vom Lead bis zur laufenden Kampagne</div>
-    <div class="flow" id="home-flow"></div>
-    <div class="grid g-12">
-      <div class="card c-7"><div class="card-head"><h2>Was heute ansteht</h2></div><div class="row-list" id="home-today"></div></div>
-      <div class="card c-5"><div class="card-head"><h2>Agenten-Status</h2><span class="pill acc">4 Agenten</span></div><div class="row-list" id="home-agents"></div></div>
-    </div>
-    <div class="section-title">Module</div>
-    <div class="grid g-3" id="mods"></div>
+    <div id="home-heute"></div>
+    <div id="home-ag" hidden><div class="section-title">So läuft die Agentur · vom Lead bis zur laufenden Kampagne</div>
+    <div class="flow" id="home-flow"></div></div>
   </section>
 
   <!-- SOCIAL -->
@@ -641,7 +635,7 @@ td.r,th.r{text-align:right}
 
   <!-- KUNDENPORTAL -->
   <section class="view" id="v-portal">
-    <div class="page-head"><div><div class="eyebrow">Kundenportal</div><h1 id="po-title">Guten Tag</h1><p id="po-desc">Hier sehen Sie, was Wemedia für Sie vorbereitet hat. Antippen, prüfen, freigeben – oder kurz sagen, was anders sein soll.</p></div><div class="actions"><span class="pill warn" id="po-open">0 offen</span></div></div>
+    <div class="page-head"><div><div class="eyebrow">Kundenportal</div><h1 id="po-title">Guten Tag</h1><p id="po-desc">Hier sehen Sie, was Wemedia für Sie vorbereitet hat. Antippen, prüfen, freigeben – oder kurz sagen, was anders sein soll.</p></div><div class="actions"><select class="sel" id="po-wahl" aria-label="Kunde wählen" hidden></select><span class="pill warn" id="po-open">0 offen</span></div></div>
     <div id="po-themes"></div>
     <div class="card" style="margin-bottom:var(--gap)"><div class="card-head"><div><h2>Zu erledigen</h2><div class="sub">Beiträge und Kampagnen-Budgets, die auf Ihre Freigabe warten.</div></div></div><div id="po-list"></div></div>
     <div class="grid g-12">
@@ -652,8 +646,8 @@ td.r,th.r{text-align:right}
 
   <!-- GRAFIK -->
   <section class="view" id="v-grafik">
-    <div id="gr-start"><div class="page-head"><div><div class="eyebrow">Modul · Grafik & Content</div><h1>Grafik & Content</h1><p>Kunde anklicken → Aufgaben, Logos, Farben und Design-Regeln.</p></div></div>
-      <div class="grid g-4" style="margin-bottom:var(--gap)" id="gr-kpi"></div><div class="client-grid" id="gr-tiles"></div><div id="gr-list" style="margin-top:var(--gap)"></div></div>
+    <div id="gr-start"><div class="page-head"><div><div class="eyebrow">Modul · Grafik & Content</div><h1>Grafik & Content</h1><p>Kunde anklicken → Briefings, Ablauf, Inhalte, Material, Marke und Regeln.</p></div></div>
+      <div class="grid g-4" style="margin-bottom:var(--gap)" id="gr-kpi"></div><div id="gr-list"></div><div class="client-grid" id="gr-tiles"></div></div>
     <div id="gr-kunde" hidden></div>
   </section>
 
@@ -735,19 +729,20 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Weiter zur Vorschau</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=42"></script>
-<script src="protokoll.js?v=42"></script>
-<script src="wissen.js?v=42"></script>
-<script src="skript.js?v=42"></script>
-<script src="meta.js?v=42"></script>
-<script src="beitrag.js?v=42"></script>
-<script src="briefing.js?v=42"></script>
-<script src="performance.js?v=42"></script>
-<script src="grafik.js?v=42"></script>
-<script src="projekte.js?v=42"></script>
+<script src="iso.js?v=43"></script>
+<script src="protokoll.js?v=43"></script>
+<script src="wissen.js?v=43"></script>
+<script src="skript.js?v=43"></script>
+<script src="meta.js?v=43"></script>
+<script src="beitrag.js?v=43"></script>
+<script src="briefing.js?v=43"></script>
+<script src="performance.js?v=43"></script>
+<script src="grafik.js?v=43"></script>
+<script src="heute.js?v=43"></script>
+<script src="projekte.js?v=43"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-const MONTHS_DE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const MONTHS_DE=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const ymOf=(d)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;const PLAN_MONTHS=[0,1,2].map(i=>{const d=new Date(NOW.getFullYear(),NOW.getMonth()+i,1);return {ym:ymOf(d),label:MONTHS_DE[d.getMonth()]+' '+d.getFullYear()}});
 const MON0=PLAN_MONTHS[0].label.split(' ')[0];const DEF_DATE=shift(TODAY,14);const DEF_START=shift(TODAY,7);const DEF_END=shift(TODAY,37);
 const MODULES=[
@@ -756,7 +751,7 @@ const MODULES=[
   {id:'onboarding',sub:'Neue Kunden aufnehmen',name:'Onboarding',icon:'<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg>',desc:'Neue Kunden vom Vertrieb aufnehmen. Nach dem Abschluss steht der Kunde in Social Media.'},
   {id:'crm',sub:'Leads & Pipeline',name:'CRM',icon:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/></svg>',desc:'Leads, Pipeline, Setter/Closer, KI-Sales-Agent.',ext:'crm.wemedia.at'},
   {id:'social',sub:'Redaktion & Freigaben',name:'Social Media',icon:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>',desc:'Kundenprofile, Redaktionspläne, Freigaben.',ext:'socialmedia.wemedia.at'},
-  {id:'grafik',sub:'Aufgaben & Marken',name:'Grafik & Content',icon:'<svg class="i" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/></svg>',desc:'Produktions-Queue, Creatives vom Grafik-Agenten.'},
+  {id:'grafik',sub:'Briefings & Marken',name:'Grafik & Content',icon:'<svg class="i" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/></svg>',desc:'Produktions-Queue, Creatives vom Grafik-Agenten.'},
   {id:'performance',sub:'Ads & Reporting',name:'Performance',icon:'<svg class="i" viewBox="0 0 24 24"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>',desc:'Kampagnen & Budgets aller Kunden, Reporting, Performance-Agent.'},
   {id:'portal',sub:'Freigaben & Budget',name:'Kundenportal',icon:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',desc:'Was der Kunde sieht: Freigaben, Feed-Vorschau, Budget.'},
   {id:'freigaben',sub:'Was auf dich wartet',name:'Meine Freigaben',icon:'<svg class="i" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>',desc:'Angebote, Budget-Infos, wichtige Agent-Vorschläge, neue Kunden.',admin:true},
@@ -863,19 +858,19 @@ function enter(){$('#login').hidden=true;$('#app').hidden=false;updateBell();con
     renderNav();location.hash=S.access[S.role][0];route();pmBoot()}
 const NAV_GROUPS=[
   {id:'crm',name:'CRM',role:'Setter / Closer',items:[['crm:dashboard','Dashboard'],['crm:pipeline','Pipeline'],['crm:contacts','Kontakte'],['crm:activities','Aktivitäten'],['crm:emails','E-Mails'],['crm:calendar','Kalender'],['crm:reports','Reports'],['crm:agent','KI-Agent']],count:()=>openTasks().filter(t=>t.kind==='offer').length},
-  {id:'social',name:'Social Media',role:'Social Media Manager:in',items:[['onboarding','Onboarding'],['social:kunden','Kunden'],['social:freigaben','Kundenfreigaben'],['social:vorschlaege','Agent-Vorschläge'],['social:pipeline','Produktion'],['performance','Kampagnen & Ads'],['portal','Kundenportal']],count:()=>openCount()+openSugg().length+onbOpen().length},
+  {id:'social',name:'Social Media',role:'Social Media Manager:in',items:[['onboarding','Onboarding'],['social:kunden','Kunden'],['social:freigaben','Kundenfreigaben'],['social:pipeline','Produktion'],['performance','Kampagnen & Ads'],['portal','Kundenportal']],count:()=>openCount()+openSugg().length+onbOpen().length},
   {id:'grafik',name:'Grafik & Content',role:'Grafiker:in',items:[['grafik','Aufgaben']],count:()=>grAuf().filter(a=>a.st!=='fertig').length}];
 function navItem(x,extra=''){return `<button class="nv" data-v="${x.id}"><span class="ic">${x.icon}</span><span class="lbl"><b>${x.name}</b><span>${x.sub}</span></span>${extra}</button>`}
 function renderNav(){const A=S.access[S.role];const M=id=>MODULES.find(m=>m.id===id);
   if(S.role!=='admin'){const groups=[['Arbeitsbereich',['home','projekte','crm','onboarding','social','grafik','performance']],['Verwaltung',['portal','team']]];$('#nav').innerHTML=groups.map(g=>{const its=g[1].filter(id=>A.includes(id));return its.length?`<div class="sec">${g[0]}</div>`+its.map(id=>navItem(M(id),id==='social'?`<span class="cnt" id="nav-fg">${openCount()}</span>`:id==='projekte'?pmNavCnt():id==='onboarding'&&onbNew().length?`<span class="cnt">${onbNew().length}</span>`:'')).join(''):''}).join('');return}
-  S.navOpen=S.navOpen||{};const cur=(location.hash||'#home').slice(1).replace(/[^a-z]/g,'');const curGroup=cur==='kunde'||cur==='onb'||['social','performance','portal','onboarding'].includes(cur)?'social':cur==='crm'?'crm':cur==='grafik'?'grafik':null;
-  let h=`<div class="sec mine">Mein Arbeitsbereich</div>`+['home','freigaben','projekte','team'].map(id=>navItem(M(id),id==='freigaben'?`<span class="cnt" id="nav-mine">${myInbox().length}</span>`:id==='projekte'?pmNavCnt():'')).join('');
+  S.navOpen=S.navOpen||{};const cur=(location.hash||'#home').slice(1).split('/')[0].replace(/[^a-z]/g,'');const curGroup=cur==='kunde'||cur==='onb'||['social','performance','portal','onboarding'].includes(cur)?'social':cur==='crm'?'crm':cur==='grafik'?'grafik':null;
+  let h=`<div class="sec mine">Mein Arbeitsbereich</div>`+['home','freigaben','projekte','team'].map(id=>navItem(M(id),id==='freigaben'?`<span class="cnt" id="nav-mine">${myInbox().length||''}</span>`:id==='projekte'?pmNavCnt():'')).join('');
   h+=NAV_GROUPS.map(g=>{const open=S.navOpen[g.id]||curGroup===g.id;const n=g.count();return `<div class="grp ${open?'open':''}" data-grp="${g.id}"><button class="grp-h" data-toggle="${g.id}"><span class="ic">${M(g.id).icon}</span><span class="lbl"><b>${g.name}</b><span>${g.role}</span></span>${n?`<span class="cnt">${n}</span>`:''}<svg class="i chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="grp-items">${g.items.map(([v,n])=>`<button class="nv sub" data-v="${v}"><span class="lbl"><b>${n}</b></span></button>`).join('')}</div></div>`}).join('');
   $('#nav').innerHTML=h}
 const myInbox=()=>[...openTasks().filter(t=>t.kind==='offer').map(t=>({kind:'offer',t})),...onbOpen().filter(c=>!(S.brands[c.id]&&S.brands[c.id].onb.brand)).map(c=>({kind:'onb',c})),...openSugg(x=>x.kind==='budget').map(sg=>({kind:'sugg',sg}))];
 $('#logout').onclick=()=>{if(LIVE){if(S.me&&S.me.role==='admin'){$('#app').hidden=true;$('#login').hidden=false;rPreviewLive()}else sb.auth.signOut().then(()=>location.reload());return}S.role=null;save();$('#app').hidden=true;$('#login').hidden=false;rLogin()};
 let profClient=1,kpTab='plan';
-function route(){let h=(location.hash||'#home').slice(1).replace(/[^a-z]/g,'');if(!S.role){return}if((h==='kunde'||h==='onb')&&S.access[S.role].includes('social')){if(!cl(profClient)&&!allClients().length)h='social'}else if(!S.access[S.role].includes(h))h=S.access[S.role][0];
+function route(){let h=(location.hash||'#home').slice(1).split('/')[0].replace(/[^a-z]/g,'');if(!S.role){return}if((h==='kunde'||h==='onb')&&S.access[S.role].includes('social')){if(!cl(profClient)&&!allClients().length)h='social'}else if(!S.access[S.role].includes(h))h=S.access[S.role][0];
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='v-'+h));syncNav();$('#crumb').textContent=h==='onb'?'Onboarding / '+((cl(profClient)||allClients()[0]||{}).name||'Kunde'):h==='kunde'?'Social Media / '+((cl(profClient)||allClients()[0]||{}).name||'Kunde'):(h==='performance'&&pfOffen()?'Performance / '+pfOffen().name:h==='grafik'&&grOffen()?'Grafik / '+grOffen().name:(MODULES.find(x=>x.id===h)||{}).name);$('#top-cta').hidden=!(S.access[S.role].includes('social')&&['home','social','grafik','kunde'].includes(h));
   document.title=((h==='kunde'||h==='onb')?(h==='onb'?'Onboarding · ':'')+((cl(profClient)||allClients()[0]||{}).name||'Kunde'):(MODULES.find(x=>x.id===h)||{}).name)+' · WEMEDIA Cockpit';({home:rHome,social:rSocial,portal:rPortal,grafik:rGrafik,team:rTeam,crm:rCrm,performance:rPerf,kunde:rKunde,onb:rOb,freigaben:rMine,projekte:rProjekte,onboarding:rOnbList})[h]();window.scrollTo({top:0})}
 window.addEventListener('hashchange',route);
@@ -885,32 +880,24 @@ $('#nav').addEventListener('click',e=>{const t=e.target.closest('[data-toggle]')
   if(v==='social'&&sub){soTab=sub;if(location.hash==='#social'){rSocial();syncNav()}else location.hash='social';return}
   location.hash=v});
 let crmSub='dashboard';function crmNav(){const f=$('#crm-frame');if(f&&f.contentWindow)f.contentWindow.postMessage({type:'wemedia.nav',hash:crmSub},'*')}
-function syncNav(){const h=(location.hash||'#home').slice(1).replace(/[^a-z]/g,'');$$('#nav button.nv').forEach(b=>{const [v,sub]=b.dataset.v.split(':');let on=false;if(v===h&&!sub)on=true;if(v==='crm'&&h==='crm'&&sub===crmSub)on=true;if(v==='social'&&(h==='social'||h==='kunde')&&sub===(h==='kunde'?'kunden':soTab))on=true;if(v==='onboarding'&&h==='onb')on=true;b.classList.toggle('active',on)});
-  $$('#nav .grp').forEach(g=>{const id=g.dataset.grp;const cur=h==='kunde'||h==='onb'||['social','performance','portal'].includes(h)?'social':h;const open=(S.navOpen||{})[id]||cur===id;g.classList.toggle('open',open)});const nm=$('#nav-mine');if(nm)nm.textContent=myInbox().length}$('#notif-btn').onclick=()=>{const t=openTasks();const parts=[];if(t.length)parts.push(t.map(x=>x.title).join(' · '));const fg=openCount();if(fg)parts.push(fg+' Freigaben offen');const sg=openSugg().length;if(sg)parts.push(sg+' Agent-Vorschläge');toast(parts.length?parts.join(' · '):'Nichts offen',5000)};
+function syncNav(){const h=(location.hash||'#home').slice(1).split('/')[0].replace(/[^a-z]/g,'');$$('#nav button.nv').forEach(b=>{const [v,sub]=b.dataset.v.split(':');let on=false;if(v===h&&!sub)on=true;if(v==='crm'&&h==='crm'&&sub===crmSub)on=true;if(v==='social'&&(h==='social'||h==='kunde')&&sub===(h==='kunde'?'kunden':soTab))on=true;if(v==='onboarding'&&h==='onb')on=true;b.classList.toggle('active',on)});
+  $$('#nav .grp').forEach(g=>{const id=g.dataset.grp;const cur=h==='kunde'||h==='onb'||['social','performance','portal'].includes(h)?'social':h;const open=(S.navOpen||{})[id]||cur===id;g.classList.toggle('open',open)});const nm=$('#nav-mine');if(nm)nm.textContent=myInbox().length||''}$('#notif-btn').onclick=()=>glAuf();
 
 // ---------- home ----------
-function rHome(){const m=me();const fg=S.posts.filter(p=>p.status==='freigabe').length,ae=S.posts.filter(p=>p.status==='aenderung').length,pr=S.posts.filter(p=>['briefing','produktion'].includes(p.status)).length;
-  const low=allClients().filter(c=>c.soll>0&&planned(c.id)<c.soll*0.5);
-  $('#home-date').textContent=`${DAYS_DE[NOW.getDay()]}, ${NOW.getDate()}. ${MONTHS_DE[NOW.getMonth()]}`;$('#home-title').textContent='Guten Tag, '+m.user.name.split(' ')[0]+'.';const tot=S.posts.filter(p=>p.date.startsWith(PLAN_MONTHS[0].ym)).length,soll=allClients().reduce((a,c)=>a+c.soll,0);const A0=S.access[S.role];const cs=S.crmStats||{};
-  if(A0.includes('social'))$('#home-side').innerHTML=`<div class="lbl">Social Media · ${MON0}</div><div class="v num">${tot} von ${soll} Beiträgen geplant</div><div class="s">${allClients().length} Kunden · ${fg} in Freigabe · ${ae} Änderungen</div><div class="segs">${allClients().slice(0,8).map(c=>`<i class="${planned(c.id)>=c.soll*0.8?'on':''}"></i>`).join('')}</div>`;
-  else if(A0.includes('crm'))$('#home-side').innerHTML=`<div class="lbl">CRM · ${cs.quarter||'Quartal'}</div><div class="v num">${cs.open||cs.won?`${eurK(cs.won)} gewonnen · ${cs.goal?Math.round(cs.won/cs.goal*100):0} % vom Ziel`:'Noch kein Deal – leg den ersten Lead an'}</div><div class="s">${cs.open||cs.won?`${cs.open} offene Deals · ${eurK(cs.pipeline)} Pipeline · ${cs.callsToday||0} Calls heute`:'Pipeline leer'}</div><div class="segs">${[...Array(8)].map((_,i)=>`<i class="${cs.goal&&cs.won/cs.goal*8>i?'on':''}"></i>`).join('')}</div>`;
-  else $('#home-side').innerHTML=`<div class="lbl">Grafik & Content</div><div class="v num">${S.posts.filter(p=>GRAFIK_ST.includes(p.status)).length} Creatives in Produktion</div><div class="s">${S.posts.filter(p=>p.status==='aenderung').length} Kundenänderungen · nächste Abgabe ${dDE(shift(TODAY,2))}</div><div class="segs">${[1,1,0,0,0,0,0,0].map(x=>`<i class="${x?'on':''}"></i>`).join('')}</div>`;
-  $('#home-acts').innerHTML=S.role==='admin'?`<button class="btn primary" data-go="freigaben">Meine Freigaben (${myInbox().length}) <span class="arr"><svg class="i" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></span></button><button class="btn" data-go="social:kunden">Kunden <span class="arr" style="background:#ffffff26"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`:A0.includes('social')?`<button class="btn primary" data-go="social:freigaben">Freigaben prüfen <span class="arr"><svg class="i" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></span></button><button class="btn" data-go="social:kunden">Kunden <span class="arr" style="background:#ffffff26"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`:A0.includes('crm')?`<button class="btn primary" data-go="crm">Pipeline öffnen <span class="arr"><svg class="i" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></span></button>`:`<button class="btn primary" data-go="grafik">Produktions-Queue <span class="arr"><svg class="i" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></span></button>`;$('#home-sub').textContent=m.id==='admin'?'Alle Module, Agenten und Kunden auf einen Blick.':`Deine Module: ${S.access[S.role].filter(x=>x!=='home').map(x=>MODULES.find(y=>y.id===x).name).join(', ')}.`;
-  const A=S.access[S.role],n=s=>S.posts.filter(p=>Array.isArray(s)?s.includes(p.status):p.status===s).length,ak=S.camps.filter(x=>x.status==='aktiv').length,kf=S.camps.filter(x=>['freigabe','aenderung'].includes(x.status)).length;
-  const flow=[['Leads & Calls',(S.crmStats||{}).open||0,'offene Deals · Sales-Agent bewertet jeden Call','Setter / Closer','crm',false],['Onboarding',onbOpen().length,'gewonnener Deal → Kundenprofil, Zugänge, Startkampagne','SMM','onboarding',onbOpen().length>0],['Konzept & Briefing',n(['konzept','briefing']),`Content-Agent schlägt vor · ${openSugg().length} Vorschläge offen`,'SMM entscheidet','social:vorschlaege',openSugg().length>0],['Produktion',n(['produktion','intern']),'Grafik-Agent + Grafiker:in, interne Prüfung','Grafik','grafik',false],['Kundenfreigabe',fg+kf,`${fg} Beiträge · ${kf} Kampagnen-Budgets`,'Kunde','social:freigaben',fg+kf>0],['Live & Ads',n(['geplant','live'])+ak,`${n(['geplant','live'])} Beiträge · ${ak} Kampagnen aktiv`,'Performance-Agent','performance',false]];
-  $('#home-flow').innerHTML=flow.map((f,i)=>{const ok=A.includes(f[4].split(':')[0]);return `<div class="st ${f[5]?'hot':''}" ${ok?`data-go="${f[4]}"`:'style="opacity:.55;cursor:default"'}><div class="n">${i+1} · ${f[0]}</div><div class="v num">${f[1]}</div><div class="d">${f[2]}</div><span class="who">${f[3]}</span></div>`}).join('');
-  const al=$('#home-alert');if(low.length&&S.access[S.role].includes('social')){al.hidden=false;al.innerHTML=`⚠ ${low.length} Kunden sind für ${MON0} unter 50 % geplant: ${low.slice(0,3).map(c=>c.name).join(', ')}${low.length>3?' + '+(low.length-3)+' weitere':''} <button class="link" data-go="social:kunden">Redaktionspläne →</button>`}else al.hidden=true;
-  const ko=S.camps.filter(x=>['freigabe','aenderung'].includes(x.status));
-  $('#mods').innerHTML=MODULES.filter(x=>x.id!=='home'&&!(x.admin&&S.role!=='admin')).map(x=>{const ok=S.access[S.role].includes(x.id);return `<div class="card mod ${ok?'':'locked'} ${x.soon?'locked':''}" ${ok&&!x.soon?`data-go="${x.id}"`:''}><div class="ic">${x.icon}</div><h3>${x.name}</h3><p>${x.desc}</p><div class="st">${x.soon?'<span class="pill">In Planung</span>':ok?'<span class="pill good">Aktiv</span>':'<span class="pill">Kein Zugriff</span>'}${x.ext?`<span class="ext">${x.ext}</span>`:''}</div></div>`}).join('');
-  const today=[...pmHomeItems(),...flowItems(),...openTasks().map(t=>[t.title,t.sub,t.go||'crm']),...(S.tasks||[]).filter(t=>t.done&&t.doneAt===TODAY&&(S.role==='admin'||t.for===S.role)).map(t=>[t.doneText||('✓ '+t.title),'Erledigt · heute','crm']),...onbOpen().map(c=>{const o=obState(c);return [`${c.name} · Onboarding ${o.started?'läuft':'offen'}`,`Social · Schritt ${o.cur+1} von ${OBS.length}: ${OBS[o.cur].t}`,'onb:'+c.id]}),[`${fg} Beiträge warten auf Kundenfreigabe`,'Social · Erinnerung an Kunden senden','social'],[`${ko.length} Kampagnen warten auf Budget-Freigabe`,'Social · '+ko.map(x=>cl(x.client).name).slice(0,2).join(', '),'social']];
-  $('#home-today').innerHTML=today.filter(t=>S.access[S.role].includes({onb:'social',kunde:'social',plan:'social'}[t[2].split(':')[0]]||t[2].split(':')[0])&&!/^0 /.test(t[0])).map(t=>`<div class="row" data-go="${t[2]}"><span class="co">${t[2][0].toUpperCase()}</span><div><div class="t">${t[0]}</div><div class="s">${t[1]}</div></div><span class="r pill">→</span></div>`).join('')||'<div class="s" style="color:var(--faint)">Nichts offen.</div>';
-  const nC=openSugg(x=>x.agent==='Content-Agent').length,nP=openSugg(x=>x.agent==='Performance-Agent').length;$('#home-agents').innerHTML=[['Sales-Agent',(S.crmStats||{}).callsToday?`${S.crmStats.callsToday} Calls analysiert heute`:'bereit – wartet auf den ersten Call','good',null],['Content-Agent',`${nC} Vorschläge warten auf Entscheidung`,nC?'warn':'good','social:vorschlaege'],['Grafik-Agent',`${S.posts.filter(p=>['briefing','produktion'].includes(p.status)).length} Entwürfe in Queue`,'good',null],['Performance-Agent',`${S.camps.filter(k=>k.status==='aktiv').length} Kampagnen aktiv · ${nP} Budget-Empfehlungen`,nP?'warn':'good','performance']].map(a=>`<div class="row" ${a[3]&&S.access[S.role].includes(a[3].split(':')[0])?`data-go="${a[3]}" style="cursor:pointer"`:''}><span class="co" style="background:var(--accent-soft);color:var(--ink)">✦</span><div><div class="t">${a[0]}</div><div class="s">${a[1]}</div></div><span class="r pill ${a[2]}">${a[2]==='good'?'läuft':a[2]==='warn'?'wartet auf dich':'bald'}</span></div>`).join('')}
+function rHome(){const m=me(),A=S.access[S.role],cs=S.crmStats||{},n=s=>S.posts.filter(p=>s.includes(p.status)).length,fr=inboxItems().filter(i=>i.st==='freigabe').length,pf='<span class="arr"><svg class="i" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></span>';
+  $('#home-date').textContent=`${DAYS_DE[NOW.getDay()]}, ${NOW.getDate()}. ${MONTHS_DE[NOW.getMonth()]}`;$('#home-title').textContent='Guten Tag, '+m.user.name.split(' ')[0]+'.';
+  if(S.role==='sales')$('#home-side').innerHTML=`<div class="lbl">CRM · ${cs.quarter||'Quartal'}</div><div class="v num">${cs.open||cs.won?`${eurK(cs.won)} gewonnen`:'Noch kein Deal angelegt'}</div><div class="s">${cs.open?`${cs.open} offene Deals · ${eurK(cs.pipeline)} Pipeline`:'Pipeline leer'}</div>`;
+  $('#home-acts').innerHTML=(S.role==='admin'?[['social:kunden','Kunden'],['projekte','Projekte & To-dos']]:S.role==='smm'?[['social:kunden','Kunden'],['grafik','Briefings']]:S.role==='grafik'?[['grafik','Meine Kunden'],['projekte','To-dos']]:S.role==='performance'?[['performance','Kampagnen'],['projekte','To-dos']]:[['crm','Pipeline'],['projekte','To-dos']]).filter(x=>A.includes(x[0].split(':')[0])).map((x,i)=>`<button class="btn ${i?'':'primary'}" data-go="${x[0]}">${x[1]} ${i?pf.replace('class="arr"','class="arr" style="background:#ffffff26"'):pf}</button>`).join('');
+  rHeute();
+  $('#home-ag').hidden=S.role!=='admin';if(S.role!=='admin')return;const g=grAuf();
+  const flow=[['Leads & Calls',cs.open||0,'offene Deals im CRM','Vertrieb','crm'],['Onboarding',onbOpen().length,'neue Kunden werden aufgenommen',teamName('smm','Social Media'),'onboarding'],['Briefing',n(['konzept','themen']),'Beiträge in Vorbereitung',teamName('smm','Social Media'),'social:pipeline'],['Gestaltung',g.filter(a=>a.st!=='fertig').length,`offen · ${n(['intern'])} in interner Prüfung`,teamName('grafik','Grafik'),'grafik'],['Kundenfreigabe',fr,'Beiträge und Kampagnen warten','Kunde','social:freigaben'],['Geplant & Werbung',n(['freigegeben','geplant']),`Beiträge bereit · ${S.camps.filter(x=>x.status==='aktiv').length} Kampagnen aktiv`,teamName('performance','Performance'),'performance']];
+  $('#home-flow').innerHTML=flow.map((f,i)=>`<div class="st" data-go="${f[4]}"><div class="n">${i+1} · ${f[0]}</div><div class="v num">${f[1]}</div><div class="d">${f[2]}</div><span class="who">${esc(f[3])}</span></div>`).join('')}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){let [v,t,ym]=g.dataset.go.split(':');if(v==='onb'||v==='kunde'||v==='plan'){if(t)profClient=planClient=+t;if(v==='plan'&&ym&&ym.length===7){planMonth=ym;planAll=false}if(v!=='onb')kpTab=v==='plan'?'plan':'profil';if(v==='plan')v='kunde';location.hash=v;if(location.hash==='#'+v)route();return}if(v==='social'&&t==='plan'){kpTab='plan';profClient=planClient;location.hash='kunde';if(location.hash==='#kunde')route();return}if(v==='social'&&t==='kampagnen'){location.hash='performance';return}location.hash=v;if(t){soTab=t;setTimeout(rSocial,0)}}});
 function planned(cid,month=PLAN_MONTHS[0].ym){return S.posts.filter(p=>p.client==cid&&p.date.startsWith(month)&&p.status!=='konzept').length}
 
 // ---------- social ----------
 let soTab='kunden',planClient=1,planMonth=PLAN_MONTHS[0].ym,planMode='feed',planAll=true;
-function rSocial(){if(!['kunden','pipeline','freigaben','vorschlaege'].includes(soTab))soTab='kunden';$$('#so-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.t===soTab));['kunden','pipeline','freigaben','vorschlaege'].forEach(t=>$('#so-'+t).hidden=t!==soTab);$('#so-sg-n').textContent=openSugg().length;
+function rSocial(){if(!['kunden','pipeline','freigaben','vorschlaege'].includes(soTab))soTab='kunden';$$('#so-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.t===soTab));['kunden','pipeline','freigaben','vorschlaege'].forEach(t=>$('#so-'+t).hidden=t!==soTab);$('#so-sg-n').textContent=openSugg().length;$('#so-tabs [data-t=vorschlaege]').hidden=!BRIEF_AUTO&&!openSugg().length;
   const fg=openCount();$('#so-fg-n').textContent=fg;const nf=$('#nav-fg');if(nf)nf.textContent=fg;
   ({kunden:rClients,pipeline:rBoard,freigaben:rFreigaben,vorschlaege:rSugg})[soTab]()}
 const openCount=()=>S.posts.filter(p=>['freigabe','aenderung'].includes(p.status)).length+S.camps.filter(k=>['freigabe','aenderung'].includes(k.status)||k.change).length;
@@ -1377,7 +1364,8 @@ $('#ms-reject').onclick=()=>{if(!curSg)return;close();rejectSugg(curSg,$('#ms-no
 $('#btn-brief-all').onclick=()=>{const ps=S.posts.filter(p=>p.status==='konzept'&&!S.briefs[p.id]);let n=0;ps.forEach(p=>{if(addSugg({key:'briefing:'+p.id,kind:'briefing',agent:'Content-Agent',client:p.client,ref:p.id,title:'Briefing für „'+p.title+'“',text:briefingFor(p,''),why:'Konzept ohne Briefing. Erstellt aus Markenprofil, gelernten Regeln und Format-Vorgaben.'}))n++});save();soTab='vorschlaege';sgFilter='open';rSocial();toast(n?`${n} Briefing-Vorschläge vom Content-Agent – bitte prüfen`:'Keine neuen Konzepte ohne Briefing')};
 
 // ---------- portal ----------
-function rPortal(){const cid=myClient()||planClient;const c=cl(cid)||allClients()[0];setTimeout(()=>rPortalThemes(c?c.id:cid),0);if(!c){$('#po-title').textContent='Noch kein Kunde';$('#po-desc').textContent='Sobald ein Deal im CRM gewonnen ist, erscheint der Kunde hier.';$('#po-open').textContent='0 offen';$('#po-list').innerHTML='';$('#po-ig').innerHTML='';$('#po-camp-run').innerHTML='';$('#po-budget').innerHTML='';return}const ps=S.posts.filter(p=>p.client===cid&&p.status!=='themen').sort((a,b)=>b.date.localeCompare(a.date));const ks=S.camps.filter(k=>k.client===cid);
+function rPortalWahl(c){const a=$('#po-wahl');if(!a)return;a.hidden=S.role==='kunde'||!c;if(a.hidden)return;a.innerHTML=allClients().map(x=>`<option value="${x.id}" ${x===c?'selected':''}>${esc(x.name)}</option>`).join('');a.onchange=()=>{planClient=+a.value;rPortal()}}
+function rPortal(){const c=cl(myClient()||planClient)||allClients()[0],cid=c?c.id:0;rPortalWahl(c);setTimeout(()=>rPortalThemes(c?c.id:cid),0);if(!c){$('#po-title').textContent='Noch kein Kunde';$('#po-desc').textContent='Sobald ein Deal im CRM gewonnen ist, erscheint der Kunde hier.';$('#po-open').textContent='0 offen';$('#po-list').innerHTML='';$('#po-ig').innerHTML='';$('#po-camp-run').innerHTML='';$('#po-budget').innerHTML='';return}const ps=S.posts.filter(p=>p.client===cid&&p.status!=='themen').sort((a,b)=>b.date.localeCompare(a.date));const ks=S.camps.filter(k=>k.client===cid);
   const its=inboxItems(cid).filter(it=>it.st==='freigabe');const chg=inboxItems(cid).filter(it=>it.st==='aenderung');
   $('#po-title').textContent=`${c.name} · ${its.length?its.length+' Freigabe'+(its.length>1?'n':'')+' offen':'alles erledigt'}`;$('#po-open').textContent=its.length+' offen';
   $('#po-list').innerHTML=its.map(it=>inboxRow(it,true)).join('')+(chg.length?`<div class="section-title">In Überarbeitung – Ihre Anmerkungen werden eingearbeitet</div>`+chg.map(it=>inboxRow(it,true)).join(''):'')||'<div style="color:var(--faint)">Aktuell nichts offen – alles freigegeben. Danke!</div>';
@@ -1394,7 +1382,7 @@ window.addEventListener('message',e=>{const m=e.data;if(!m||typeof m.type!=='str
   if(m.type==='wemedia.deal.offer'){S.tasks=(S.tasks||[]).map(t=>t.kind==='offer'&&t.dealId===m.deal.id?{...t,done:true,doneAt:TODAY,doneText:`✓ Angebot angelegt und an Kunden verschickt · ${m.deal.company}${m.deal.pkgName?' · '+m.deal.pkgName:''} · ${eur(m.deal.total)}`}:t);save();updateBell();if(S.role==='admin')toast(`✓ Angebot angelegt und an Kunden verschickt · ${m.deal.company}`,5000);return}
   onboardFromDeal(m)});
 const openTasks=()=>(S.tasks||[]).filter(t=>!t.done&&(t.for===S.role||S.role==='admin'));
-function updateBell(){if(S.role){renderNav();syncNav()}const d=$('#notif-n');if(!d)return;const n=openCount()+openSugg().length+openTasks().length;d.textContent=n;d.hidden=!n}
+function updateBell(){if(S.role){renderNav();syncNav()}const d=$('#notif-n');if(!d)return;const n=htGlocke().length;d.textContent=n;d.hidden=!n}
 function slug(n){return n.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'')}
 function onboardFromDeal(m){const d=m.deal;let c=allClients().find(x=>x.name.toLowerCase()===d.company.toLowerCase());const existed=!!c;
   if(!c){c={id:Date.now(),name:d.company,handle:slug(d.company),branche:d.branche||'Handwerk',pf:['IG','FB'],soll:8,smm:'NA',gr:'AR',followers:'—',v:((S.clients.length+3)%8)+1,contact:d.contact,fromDeal:{id:d.id,title:d.title,value:d.value,source:d.source,owner:d.owner,wonAt:d.wonAt,summary:m.summary||'',offer:d.offer||null},firma:d.firma||null,goal:d.goal||'',createdAt:TODAY};if(d.firma&&d.firma.branche)c.branche=d.firma.branche;applyPackage(c,d.pkg||(d.offer&&d.offer.pkg)||'growth',(d.offer&&d.offer.modules)||[]);S.clients.push(c);
@@ -1516,7 +1504,7 @@ function rMine(){const items=myInbox();$('#mi-n').textContent=items.length+' off
     const sg=it.sg;return suggCard(sg)}).join('')||'<div class="card" style="color:var(--faint)">Nichts offen – alles entschieden.</div>';
   const done=(S.tasks||[]).filter(t=>t.done&&t.doneAt===TODAY);const approvals=S.camps.filter(k=>k.approval&&k.approval.at===TODAY);
   $('#mi-info').innerHTML=[...done.map(t=>`<div class="row"><span class="co" style="background:var(--accent-soft)">✓</span><div><div class="t">${esc(t.doneText||t.title)}</div><div class="s">Erledigt · heute</div></div></div>`),...approvals.map(k=>`<div class="row"><span class="co" style="background:var(--accent-soft)">€</span><div><div class="t">${esc(cl(k.client).name)}: ${eur(k.approval.amount)} freigegeben</div><div class="s">Kampagne „${esc(k.name)}“ · von ${esc(k.approval.by)}</div></div></div>`)].join('')||'<div style="color:var(--faint);font-size:13px">Heute noch nichts.</div>';
-  $('#mi-client').innerHTML=inboxItems().map(it=>inboxRow(it,false)).join('')||'<div class="card" style="color:var(--faint)">Nichts offen beim Kunden.</div>'}
+  {const G={};inboxItems().forEach(it=>(G[it.o.client]=G[it.o.client]||[]).push(it));$('#mi-client').innerHTML=Object.entries(G).map(([id,X])=>{const c=cl(+id),ae=X.filter(x=>x.st==='aenderung').length,d=X.map(x=>x.date||'').filter(Boolean).sort()[0];return `<details class="card mi-g"><summary>${htLogo(c)}<span class="ht-t"><b>${esc(c.name)}</b><small>${d?'ab '+dDE(d):''}${ae?` · ${htZ(ae,'Änderungswunsch','Änderungswünsche')}`:''}</small></span><span class="pill ${ae?'rose':'warn'}">${X.length}</span></summary>${X.map(it=>inboxRow(it,true)).join('')}</details>`}).join('')||'<div class="card" style="color:var(--faint)">Nichts offen beim Kunden.</div>'}}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-offer]');if(o){crmSub='pipeline';location.hash='crm';setTimeout(()=>{const f=$('#crm-frame');if(f&&f.contentWindow)f.contentWindow.postMessage({type:'wemedia.openOffer',dealId:+o.dataset.offer},'*')},900)}});
 // ---------- kundenprofil ----------
 function rKunde(){const c=cl(profClient)||allClients()[0];if(!c){location.hash='social';return}profClient=c.id;{const t=(S.tasks||[]).find(x=>x.kind==='onbform'&&x.clientId===c.id&&!x.done);if(t&&S.role!=='kunde'){t.done=true;t.doneAt=TODAY;t.doneText='✓ Onboarding-Formular von '+c.name+' geprüft';save();updateBell()}}const b=brand(c.id),ps=S.posts.filter(p=>p.client===c.id),ks=S.camps.filter(k=>k.client===c.id);const u=S.users.find(x=>x.client===c.id);
@@ -1970,7 +1958,7 @@ function openPost(id){const p=post(id);if(!p)return;cur=p;const c=cl(p.client),r
   const ym=String(p.date||'').slice(0,7),pool=((brand(p.client).months||{})[ym]||{}).files||[];
   $('#dr-body').innerHTML=`<div class="steps ${role==='kunde'?'s3':''}">${steps}</div><div class="pv ${p.type==='Reel'||p.type==='Story'?'reel':''} v${p.v}" ${pmUrl?`style="background:linear-gradient(180deg,#0000 45%,#000a),url('${esc(pmUrl)}') center/cover"`:''}><span class="tp">${p.type}</span>${esc(p.title)}</div>
     ${role!=='kunde'?(()=>{const [w,t]=ballOf(p);const nm=w==='smm'?teamName('smm','Social Media'):w==='grafik'?teamName('grafik','Grafik'):w==='kunde'?c.name:'';const mine=(w===role)||(role==='admin'&&w!=='kunde'&&w!=='fertig');return `<div class="ball ${mine?'me':''}"><span>Am Ball</span><b>${w==='fertig'?'✓ Fertig':esc(nm)}</b><i>${esc(t)}${p.korrektur&&w==='grafik'?' · Korrektur: '+esc(p.korrektur):''}</i></div>`})():''}
-    ${canEdit||(p.creative||[]).length?`<div class="section-title">Bilder & Video${(p.creative||[]).length?' · '+p.creative.length+(p.type==='Carousel'?' Slides':''):''}</div>
+    ${grFrageBox(p)}${canEdit||(p.creative||[]).length?`<div class="section-title">Bilder & Video${(p.creative||[]).length?' · '+p.creative.length+(p.type==='Carousel'?' Slides':''):''}</div>
       ${canEdit?grLeiste(p):''}${(p.creative||[]).length?bmGalerie(p,canEdit):canEdit?`<div class="sub" style="margin:-4px 0 8px">Noch keine Gestaltung – ${esc(teamName('grafik','Grafik'))} verknüpft den Figma-Frame, oder du lädst Bild oder Video hier hoch.</div>`:''}
       ${canEdit?`<div class="cr-row"><input id="cr-link" placeholder="Figma-Link zum Frame (Rechtsklick → Copy link)" value="${esc(p.figma||'')}"><button class="btn sm" id="cr-fig" type="button">Aus Figma holen</button>${p.figma?`<a class="btn sm ghost" href="${esc(p.figma)}" target="_blank" rel="noopener">Öffnen ↗</a>`:''}<label class="btn sm ghost" style="cursor:pointer"><span id="cr-lab">${BM_LAB}</span><input type="file" id="cr-up" multiple accept="image/*,video/*" hidden></label>${pool.some(f=>isImg(f)||isVid(f))?`<button type="button" class="btn sm ghost" id="pm-pick">Aus Monats-Material</button>`:''}${(p.creative||[]).length?`<button class="btn sm ghost" id="cr-clear" type="button">entfernen</button>`:''}</div>`:''}`:''}
     ${canEdit&&mPick==='p'+p.id?`<div class="mm-pick">${pool.filter(f=>isImg(f)||isVid(f)).map(f=>`<button type="button" class="${(p.creative||[]).concat(Object.values(p.vids||{})).includes(f.path)?'on':''}" data-pmpath="${esc(f.path)}" title="${esc(f.name)}">${isVid(f)?'<span class="vid">▶</span>':`<img src="${esc(f.data||'')}" alt="">`}</button>`).join('')}</div>`:''}
@@ -2002,7 +1990,7 @@ function openPost(id){const p=post(id);if(!p)return;cur=p;const c=cl(p.client),r
     if((p.creative||[]).includes(t)){p.creative=p.creative.filter(q=>q!==t);bmSauber(p)}else try{await bmAusMaterial(p,[pa])}catch(e){toast('Hat nicht geklappt: '+e.message,6000)}
     save();rAll();if(cur===p)openPost(p.id)});
   $$('#dr-body .pm [data-pmrm]').forEach(b=>b.onclick=()=>{p.media=(p.media||[]).filter(q=>q!==b.dataset.pmrm);save();openPost(p.id)});
-  cmBinden(p,()=>openPost(p.id));
+  cmBinden(p,()=>openPost(p.id));grFrageBind(p,()=>openPost(p.id));
   bind('act-zur',()=>{p.status='produktion';delete p.abgabe;p.comments.push({who:me().user.name,text:'Abgabe zurückgeholt, wird noch überarbeitet.',at:'Heute'});save();rAll();updateBell();openPost(p.id);toast('Zurückgeholt – steht wieder auf „In Arbeit“')});
   bind('act-approve',()=>{p.status='freigegeben';p.comments.push({who:'Kunde',text:'Freigegeben ✓',at:'Heute'});save();close();rAll();toast(`„${p.title}“ freigegeben – wird eingeplant`)});
   bind('act-change',()=>{const t=$('#dr-cmt').value.trim();if(!t){$('#dr-cmt').focus();toast('Bitte kurz beschreiben, was geändert werden soll');return}p.comments.push({who:'Kunde',text:t,at:'Heute'});p.status='aenderung';learn(p.client,t,'Änderung · '+p.title);save();close();rAll();toast('Änderung angefragt – geht an Social Media zurück · Agent merkt sich das Feedback')});
@@ -2037,7 +2025,7 @@ function openCamp(id){const k=camp(id);if(!k)return;if(S.role==='grafik'){openAu
   const form=canEdit?`<div class="field"><label>Kampagnenname</label><input id="ck-name" value="${esc(k.name)}"></div><div class="f-row"><div class="field"><label>Ziel</label><select id="ck-goal">${['Leads','Termine','Verkäufe','Reichweite'].map(g=>`<option ${k.goal===g?'selected':''}>${g}</option>`).join('')}</select></div><div class="field"><label>Plattform</label><select id="ck-pf">${['Meta','Google','Meta + Google','TikTok'].map(g=>`<option ${k.pf===g?'selected':''}>${g}</option>`).join('')}</select></div></div><div class="f-row"><div class="field"><label>Start</label><input id="ck-start" type="date" value="${k.start}"></div><div class="field"><label>Ende</label><input id="ck-end" type="date" value="${k.end}"></div></div><div class="field"><label>Mediabudget gesamt (€)</label><input id="ck-budget" type="number" min="50" step="50" value="${k.budget}"></div><div class="field"><label>Zielgruppe</label><input id="ck-aud" value="${esc(k.aud)}"></div>`
     :`<div class="kv" style="margin:8px 0 4px"><span>Zielgruppe</span><b>${esc(k.aud)}</b><span>Plattform</span><b>${k.pf}</b><span>Betreut von</span><b>${esc(teamName('smm'))} (Wemedia)</b></div>`;
   $('#dr-body').innerHTML=`<div class="steps ${role==='kunde'?'s4':'s5'}">${steps}</div>${k.approval?`<div class="okby">✓ Budget ${eur(k.approval.amount)} freigegeben von ${esc(k.approval.by)} am ${dDE(k.approval.at,{day:'numeric',month:'long',year:'numeric'})}</div>`:''}${budget}${form}
-    ${canEdit?kZusHtml(k):''}<div class="section-title">Werbemittel${(k.creative||[]).length?' · '+k.creative.length:''}</div>${canEdit?grAuftragHtml(k):''}${ncNeu(k).length&&role!=='kunde'?`<div class="alert" style="display:block;font-weight:400">${ncText(k)} auf die Freigabe durch ${esc(c.name)}.</div>`:''}${bmGalerie(k,canEdit&&k.status!=='beendet',ncNeu(k))}${canEdit&&k.status!=='beendet'?`<div class="cr-row"><label class="btn sm" style="cursor:pointer"><span id="cr-lab">${BM_LAB}</span><input type="file" id="cr-up" multiple accept="image/*,video/*" hidden></label>${['freigabe','freigegeben','aktiv'].includes(k.status)?'<span class="sub">Der Kunde sieht neue Dateien sofort.</span>':''}</div>`:(k.creative||[]).length?'':'<div style="color:var(--faint);font-size:13px;margin-bottom:14px">Noch keine Werbemittel.</div>'}
+    ${grFrageBox(k)}${canEdit?kZusHtml(k):''}<div class="section-title">Werbemittel${(k.creative||[]).length?' · '+k.creative.length:''}</div>${canEdit?grAuftragHtml(k):''}${ncNeu(k).length&&role!=='kunde'?`<div class="alert" style="display:block;font-weight:400">${ncText(k)} auf die Freigabe durch ${esc(c.name)}.</div>`:''}${bmGalerie(k,canEdit&&k.status!=='beendet',ncNeu(k))}${canEdit&&k.status!=='beendet'?`<div class="cr-row"><label class="btn sm" style="cursor:pointer"><span id="cr-lab">${BM_LAB}</span><input type="file" id="cr-up" multiple accept="image/*,video/*" hidden></label>${['freigabe','freigegeben','aktiv'].includes(k.status)?'<span class="sub">Der Kunde sieht neue Dateien sofort.</span>':''}</div>`:(k.creative||[]).length?'':'<div style="color:var(--faint);font-size:13px;margin-bottom:14px">Noch keine Werbemittel.</div>'}
     ${creHtml?`<div class="section-title">Aus dem Redaktionsplan</div><div class="row-list">${creHtml}</div>`:''}
     ${canEdit?skHtml(k):''}
     ${role==='kunde'&&k.status==='freigabe'?`<label class="chk"><input type="checkbox" id="ck-ok"><span>Ich gebe ${(k.creative||[]).length?'die Werbemittel und ':''}das Mediabudget von <b>${eur(k.budget)}</b> für „${esc(k.name)}“ (${dDE(k.start)} – ${dDE(k.end)}) frei. Die Ausgaben laufen über Wemedia und werden mir in Rechnung gestellt.</span></label>`:''}
@@ -2060,7 +2048,7 @@ function openCamp(id){const k=camp(id);if(!k)return;if(S.role==='grafik'){openAu
   bind('ca-start',()=>{k.status='aktiv';k.spend=0;k.res=0;save();close();rAll();toast('Kampagne gestartet – Performance-Agent übernimmt Reporting')});
   const readFormSpaeter=()=>readForm();
   bind('ca-del',()=>{if(!confirm(`Kampagne „${k.name}“ wirklich löschen?`+(['freigabe','aenderung','freigegeben','aktiv'].includes(k.status)?` ${c.name} sieht sie dann auch nicht mehr.`:'')+(k.status==='aktiv'?' Eine laufende Werbung in Meta stoppt dadurch nicht.':'')))return;S.camps=S.camps.filter(x=>x!==k);save();close();rAll();updateBell();toast('Kampagne gelöscht')});
-  kZusBind(k,readFormSpaeter);cmBinden(k,()=>{readForm();save();openCamp(k.id)});
+  kZusBind(k,readFormSpaeter);cmBinden(k,()=>{readForm();save();openCamp(k.id)});grFrageBind(k,()=>openCamp(k.id));
   bind('ca-stop',()=>{k.status='beendet';save();close();rAll();toast('Kampagne beendet')});
   bind('ca-portal',()=>{close();planClient=k.client;location.hash='portal'});
   bind('dr-send',()=>{const t=$('#dr-cmt').value.trim();if(!t)return;k.comments.push({who:role==='kunde'?'Kunde':nm().split(' ')[0],text:t,at:'Heute'});save();openCamp(k.id)});
@@ -2202,7 +2190,7 @@ function liveApply(t,p){const del=p.eventType==='DELETE',r=del?p.old:p.new;if(!r
   if(DB.pk[t]){const id=r[DB.pk[t]];if(del)delete DB.synced[sk(t,id)];else{const row=(rowsOf()[t]||{})[t==='invites'?id:id];if(row)DB.synced[sk(t,id)]=canon(row)}}liveRender();
   if(t==='brands'&&!del&&location.hash==='#onb'&&r.client_id==profClient){const f=(S.brands[r.client_id]||{}).onbForm;if(f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}}}
 function markSynced(t){const rows=rowsOf()[t]||{};for(const s of Object.keys(DB.synced))if(s.startsWith(t+':'))delete DB.synced[s];for(const k in rows)DB.synced[sk(t,k)]=canon(rows[k])}
-let liveRT=0;function liveRender(){clearTimeout(liveRT);liveRT=setTimeout(()=>{if(!S.role||$('#app').hidden)return;const a=document.activeElement;if(a&&a.closest&&a.closest('#app')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){DB.dirtyRender=true;return}updateBell();route()},250)}
+let liveRT=0;function liveRender(){clearTimeout(liveRT);liveRT=setTimeout(()=>{if(!S.role||$('#app').hidden)return;const a=document.activeElement;if(a&&a.closest&&a.closest('#app')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){DB.dirtyRender=true;return}const y=window.scrollY;updateBell();route();window.scrollTo({top:y})},250)}
 document.addEventListener('focusout',()=>{if(DB.dirtyRender){DB.dirtyRender=false;liveRender()}});
 
 // Dateien direkt in den Speicher hochladen
@@ -2326,7 +2314,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-28-16';
+const APP_V='2026-12-29-1';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});

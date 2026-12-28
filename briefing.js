@@ -31,7 +31,7 @@ function bfOffen(id,cid,zurueck){const p=id?post(id):null;if(id&&!p)return;bfZur
       $('#bf-see').value=p.br?p.br.see||'':S.briefs[p.id]?bfText(S.briefs[p.id]):p.idea||'';$('#bf-links').value=p.br&&p.br.links||'';$('#bf-pf').value=p.pf||'Instagram';if(!$('#bf-pf').value)$('#bf-pf').value='Instagram';bfM=(p.media||[]).slice()}}
   bfId=p?p.id:null;bfCid=p?p.client:cid;const c=cl(bfCid),g=teamName('grafik','die Grafik');
   $('#bf-kopf').textContent=p?'Briefing bearbeiten':'Neues Briefing';$('#bf-kunde').textContent=c.name;
-  $('#bf-next').hidden=!!p;$('#bf-an').textContent='An '+g+' übergeben';$('#bf-an').hidden=!!p&&!['konzept','themen'].includes(p.status);
+  $('#bf-next').hidden=!!p;$('#bf-an').textContent='An '+g+' übergeben';$('#bf-an').hidden=!!p&&!['konzept','themen'].includes(p.status)&&!(['intern','aenderung'].includes(p.status)&&!(p.creative||[]).length);
   $('#bf-save').classList.toggle('primary',$('#bf-an').hidden);
   $('#drawer').classList.remove('open');$('#m-brief').classList.add('open');$('#scrim').classList.add('open');$('#m-brief .box').scrollTop=0;bfZeig()}
 function bfText(h){const d=document.createElement('div');d.innerHTML=String(h).replace(/<h4>/g,'\n\n').replace(/<\/h4>/g,'\n').replace(/<li>/g,'\n• ').replace(/<br\s*\/?>/g,'\n');return d.textContent.replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
