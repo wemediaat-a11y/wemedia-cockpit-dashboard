@@ -9,6 +9,7 @@
 //   {action:"comment", id, text, by}      → nur Kommentar, Status bleibt
 //   {action:"camp_approve", id, budget, by}      → Mediabudget freigeben (budget = Betrag, den der Kunde gesehen hat)
 //   {action:"camp_correct"|"camp_comment", id, text, by}
+//   {action:"camp_creatives", id, seen, by}      → neue Werbemittel einer schon freigegebenen Kampagne freigeben
 //   {action:"camp_change", id, ok, budget, by}   → vorgeschlagene Budget-Anpassung freigeben oder ablehnen
 //
 // Der Kunde sieht nie Entwürfe, Briefings, interne Kommentare oder Preise.
@@ -32,6 +33,9 @@ type Zeile = { id: number | string; status: string; updated_at: string };
 const stempel = (p: Zeile[], k: Zeile[]) => sha256([p, k].map((l) => l.map((r) => `${r.id}:${r.status}:${r.updated_at}`).sort().join(",")).join("|"));
 // Der Kunde sieht nur Kommentare, die für ihn sind: seine eigenen und Antworten des Teams mit „An Kunde:“
 const fuerKunde = (l: unknown) => (Array.isArray(l) ? l : []).filter((k: Kommentar) => k.kunde || k.who === "Kunde" || /^an kunde:/i.test(k.text ?? "")).map((k: Kommentar) => ({ who: k.who, text: String(k.text ?? "").replace(/^an kunde:\s*/i, ""), at: k.at, ts: k.ts, kunde: !!k.kunde || k.who === "Kunde" }));
+const dateien = (d: J): string[] => (Array.isArray(d?.creative) ? d.creative : []).filter((p: unknown) => typeof p === "string");
+// Werbemittel, die nach der Freigabe dazugekommen sind (approval.cre = freigegebene Dateien)
+const neueCre = (d: J, status: string) => ["freigegeben", "aktiv"].includes(status) ? dateien(d).filter((p) => !(d.approval?.cre ?? []).includes(p)) : [];
 const text = (v: unknown, max = 4000) => String(v ?? "").trim().slice(0, max);
 
 Deno.serve(async (req) => {
@@ -64,7 +68,7 @@ Deno.serve(async (req) => {
         admin.from("campaigns").select("id,status,data,updated_at").eq("client_id", cid).in("status", K_SICHTBAR),
       ]);
       if (error || kf) return json({ error: (error ?? kf)!.message }, 500);
-      const paths = (rows ?? []).flatMap((r) => (Array.isArray(r.data?.creative) ? r.data.creative : []).filter((p: unknown) => typeof p === "string"));
+      const paths = [...(rows ?? []), ...(kamp ?? [])].flatMap((r) => (Array.isArray(r.data?.creative) ? r.data.creative : []).concat(Object.values(r.data?.vids ?? {})).filter((p: unknown) => typeof p === "string"));
       const urls: Record<string, string> = {};
       if (paths.length) {
         const { data: signed } = await admin.storage.from("brand-files").createSignedUrls(paths, 60 * 60 * 24);
@@ -72,6 +76,7 @@ Deno.serve(async (req) => {
       }
       const posts = (rows ?? []).map((r) => {
         const d = r.data ?? {};
+        const bilder = (Array.isArray(d.creative) ? d.creative : []).filter((p: string) => urls[p]);
         return {
           id: String(r.id),
           // ClickUp-Aufgabe, aus der der Beitrag stammt – damit eine Kunden-Website eigene Dateien (z. B. Reel-Videos) zuordnen kann
@@ -82,26 +87,29 @@ Deno.serve(async (req) => {
           caption: d.caption ?? "",
           date: d.date ?? null,
           time: d.time ?? null,
-          images: (Array.isArray(d.creative) ? d.creative : []).map((p: string) => urls[p]).filter(Boolean),
+          images: bilder.map((p: string) => urls[p]),
+          // gleiche Reihenfolge wie images: Ist der Eintrag gesetzt, ist das Bild nur das Titelbild dieses Videos
+          videos: bilder.map((p: string) => urls[d.vids?.[p]] ?? null),
           comments: fuerKunde(d.comments),
           approval: d.approval ?? null,
           updated_at: r.updated_at,
         };
       });
       const camps = (kamp ?? []).map((r) => {
-        const d = r.data ?? {};
+        const d = r.data ?? {}, neu = neueCre(d, r.status);
         return {
           id: String(r.id), status: r.status, name: d.name ?? "", goal: d.goal ?? "", pf: d.pf ?? "", start: d.start ?? null, end: d.end ?? null,
           budget: Number(d.budget) || 0, aud: d.aud ?? "", creatives: (Array.isArray(d.cre) ? d.cre : []).map(String),
+          media: dateien(d).filter((p) => urls[p]).map((p) => ({ image: urls[p], video: urls[d.vids?.[p]] ?? null, neu: neu.includes(p) })),
           change: d.change ? { from: Number(d.change.from) || 0, budget: Number(d.change.budget) || 0, reason: String(d.change.reason ?? "") } : null,
           approval: d.approval ? { by: d.approval.by, at: d.approval.at, amount: d.approval.amount ?? null } : null,
           comments: fuerKunde(d.comments), updated_at: r.updated_at,
         };
       });
-      return json({ client: { id: String(cid), name: c?.name ?? "" }, posts, camps, stand: await stempel(rows ?? [], kamp ?? []) });
+      return json({ client: { id: String(cid), name: c?.name ?? "", reportsFrom: c?.data?.metaAb || null }, posts, camps, stand: await stempel(rows ?? [], kamp ?? []) });
     }
 
-    if (["camp_approve", "camp_correct", "camp_comment", "camp_change"].includes(action)) {
+    if (["camp_approve", "camp_correct", "camp_comment", "camp_change", "camp_creatives"].includes(action)) {
       const id = Number(body.id), by = text(body.by, 80) || "Kunde", t = text(body.text);
       if (!id) return json({ error: "Kampagne fehlt" }, 400);
       if (["camp_correct", "camp_comment"].includes(action) && !t) return json({ error: "Bitte einen Text eingeben." }, 400);
@@ -112,18 +120,25 @@ Deno.serve(async (req) => {
       const sag = (x: string) => comments.push({ who: by, text: x, at: heute(), ts, kunde: true });
       const patch: J = { ...d }; let status = row.status as string;
       const veraltet = () => json({ error: "Das Budget wurde gerade geändert – bitte neu laden und nochmal prüfen." }, 409);
-      if (action === "camp_approve") {
+      // Der Kunde gibt genau das frei, was er gesehen hat
+      if (body.seen && ["camp_approve", "camp_creatives"].includes(action) && body.seen !== row.updated_at && status !== "freigegeben") return json({ error: "Die Kampagne wurde gerade geändert – bitte neu laden und nochmal prüfen." }, 409);
+      if (action === "camp_creatives") {
+        const neu = neueCre(d, status);
+        if (!neu.length) return json({ ok: true, status });
+        if (body.seen && body.seen !== row.updated_at) return json({ error: "Die Kampagne wurde gerade geändert – bitte neu laden und nochmal prüfen." }, 409);
+        patch.approval = { ...(d.approval ?? {}), cre: dateien(d) }; sag(`${neu.length === 1 ? "Neues Werbemittel" : `${neu.length} neue Werbemittel`} freigegeben ✓`);
+      } else if (action === "camp_approve") {
         if (status === "freigegeben") return json({ ok: true, status });
         if (status !== "freigabe") return json({ error: "Diese Kampagne wartet gerade nicht auf eine Freigabe." }, 409);
         const soll = Number(d.budget) || 0;
         if (!soll) return json({ error: "Für diese Kampagne ist noch kein Budget eingetragen." }, 409);
         if (Number(body.budget) !== soll) return veraltet();
-        status = "freigegeben"; patch.approval = { by, at: tag, amount: soll }; sag(`Mediabudget ${eur(soll)} freigegeben ✓`);
+        status = "freigegeben"; patch.approval = { by, at: tag, amount: soll, cre: dateien(d) }; sag(`${dateien(d).length ? "Werbemittel und " : ""}Mediabudget ${eur(soll)} freigegeben ✓`);
       } else if (action === "camp_change") {
         if (!d.change) return json({ error: "Diese Budget-Anpassung gibt es nicht mehr – bitte neu laden." }, 409);
         const neu = Number(d.change.budget) || 0;
         if (Number(body.budget) !== neu) return veraltet();
-        if (body.ok === true) { patch.budget = neu; patch.approval = { by, at: tag, amount: neu }; sag(`Budget-Anpassung auf ${eur(neu)} freigegeben ✓`); }
+        if (body.ok === true) { patch.budget = neu; patch.approval = { ...(d.approval ?? {}), by, at: tag, amount: neu }; sag(`Budget-Anpassung auf ${eur(neu)} freigegeben ✓`); }
         else sag(`Budget-Anpassung abgelehnt, ${eur(Number(d.budget) || 0)} bleibt.${t ? ` ${t}` : ""}`);
         patch.change = null;
       } else if (action === "camp_correct" && status === "freigabe") { status = "aenderung"; delete patch.approval; sag(`Änderung: ${t}`); }
