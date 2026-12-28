@@ -11,6 +11,7 @@
 //   {action:"camp_correct"|"camp_comment", id, text, by}
 //   {action:"camp_creatives", id, seen, by}      → neue Werbemittel einer schon freigegebenen Kampagne freigeben
 //   {action:"camp_change", id, ok, budget, by}   → vorgeschlagene Budget-Anpassung freigeben oder ablehnen
+//   {action:"reports"}                    → Meta-Tageswerte je Kampagne (für Kunden-Dashboards ohne eigene Meta-Anbindung)
 //
 // Der Kunde sieht nie Entwürfe, Briefings, interne Kommentare oder Preise.
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
@@ -83,6 +84,7 @@ Deno.serve(async (req) => {
           ref: d.clickup || null,
           status: r.status,
           type: d.type ?? "Feed",
+          pf: d.pf ?? "",
           title: d.title ?? "",
           caption: d.caption ?? "",
           date: d.date ?? null,
@@ -107,6 +109,26 @@ Deno.serve(async (req) => {
         };
       });
       return json({ client: { id: String(cid), name: c?.name ?? "", reportsFrom: c?.data?.metaAb || null }, posts, camps, stand: await stempel(rows ?? [], kamp ?? []) });
+    }
+
+    // Meta-Berichte für Kunden-Dashboards ohne eigene Meta-Anbindung: Tageswerte je Kampagne, höchstens 120 Tage, ab clients.data.metaAb
+    if (action === "reports") {
+      const seit = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10), rows: J[] = [];
+      for (let von = 0; von < 20000; von += 1000) {
+        const { data, error } = await admin.from("meta_summen_tage").select("kampagne_id,tag,name,status,ausgaben,impressionen,klicks,ergebnisse,ergebnis_art").eq("client_id", cid).gte("tag", seit).order("tag").order("kampagne_id").range(von, von + 999);
+        if (error) return json({ error: error.message }, 500);
+        rows.push(...(data ?? []));
+        if ((data ?? []).length < 1000) break;
+      }
+      const [{ data: konten }, { data: c }] = await Promise.all([
+        admin.from("meta_konten").select("stand").eq("client_id", cid).eq("art", "werbekonto"),
+        admin.from("clients").select("data").eq("id", cid).maybeSingle(),
+      ]);
+      const n = (v: unknown) => Number(v) || 0;
+      return json({
+        connected: !!konten?.length, from: c?.data?.metaAb || null, stand: (konten ?? []).map((k) => k.stand).filter(Boolean).sort().pop() ?? null,
+        rows: rows.map((r) => ({ id: String(r.kampagne_id), day: r.tag, name: r.name ?? "", status: r.status ?? "", spend: n(r.ausgaben), impressions: n(r.impressionen), clicks: n(r.klicks), results: n(r.ergebnisse), kind: r.ergebnis_art ?? "" })),
+      });
     }
 
     if (["camp_approve", "camp_correct", "camp_comment", "camp_change", "camp_creatives"].includes(action)) {
