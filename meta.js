@@ -36,3 +36,13 @@ async function mtKachel(c){if(S.role==='kunde')return;let m=mtKach[c.id];
   if(!m||Date.now()-m.t>3e5)try{let L;if(LIVE){const a=await sb.rpc('meta_summen',{tage:30,kunde:c.id});if(a.error)return;L=a.data||[]}else L=((S.metaDemo||{}).summen||[]).filter(x=>x.client_id===c.id);m=mtKach[c.id]={t:Date.now(),L}}catch(e){return}
   const k=document.querySelectorAll('#kp-kpis>.card')[2];if(!k||!m.L.length||profClient!==c.id)return;
   k.querySelector('.v').textContent=m.L.filter(x=>x.status==='ACTIVE').length;k.querySelector('.d').textContent=mtE(mtSum(m.L).a)+' ausgegeben in 30 Tagen (Meta)'}
+// Kunden-Dashboards (galaxy-fitness.at, car-rep.at): verbunden? zuletzt abgerufen? Der Kunde selbst sieht das nicht.
+let PT=null,ptAm=0;
+const ptWann=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);if(m<2)return 'gerade eben';if(m<60)return 'vor '+m+' Min.';const d=new Date(t),o={timeZone:'Europe/Vienna'},z=d.toLocaleTimeString('de-AT',{...o,hour:'2-digit',minute:'2-digit'});return d.toLocaleDateString('de-AT',o)===new Date().toLocaleDateString('de-AT',o)?'heute um '+z:d.toLocaleDateString('de-AT',{...o,day:'2-digit',month:'2-digit'})+' um '+z};
+async function ptLaden(){if(!LIVE){PT=S.portalDemo||[];return}if(PT&&Date.now()-ptAm<25e3)return;const r=await sb.rpc('portal_stand');if(!r.error){PT=r.data||[];ptAm=Date.now()}}
+const ptVon=c=>(PT||[]).find(x=>x.client_id==c.id);
+const ptHinweis=c=>ptVon(c)?'Kommentar … (mit „An Kunde:“ davor sieht ihn auch der Kunde)':'Kommentar …';
+async function ptZeile(c){if(S.role==='kunde')return;const box=$('#kp-sub');box.parentElement.querySelector('.pt-l')?.remove();try{await ptLaden()}catch(e){return}
+  if(profClient!==c.id)return;const p=ptVon(c);box.parentElement.querySelector('.pt-l')?.remove();if(!p)return;
+  const e=document.createElement('p');e.className='pt-l';e.innerHTML=`<span class="pill good">Kunden-Dashboard verbunden</span> <span>${p.last_used?'zuletzt abgerufen '+ptWann(p.last_used):'noch nie abgerufen'}</span>`;box.after(e)}
+setInterval(()=>{if(!document.hidden&&location.hash==='#kunde'&&S.role&&PT){const c=cl(profClient);if(c&&ptVon(c))ptZeile(c)}},30000);

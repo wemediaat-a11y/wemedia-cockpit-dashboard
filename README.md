@@ -40,6 +40,7 @@ Standard-Ansicht im Kundenprofil (Tab „Redaktionsplan“, jetzt der erste Tab)
 ## Kunden-Dashboards und ClickUp-Übernahme
 
 - `kunden-portal`: Kunden-Dashboards (car-rep.at, Galaxy Fitness) holen ihre Beiträge aus dem Cockpit und schicken Freigabe, Korrektur und Kommentar zurück. Je Kunde ein Schlüssel (`portal_keys`, nur der Hash) und beim Kunden zwei Einstellungen: `WEMEDIA_PORTAL_URL`, `WEMEDIA_PORTAL_KEY`.
+  Seit 28.12.2026 auch Kampagnen (Budget freigeben, Änderung, Kommentar, Anpassung) und `stand`: ein Stempel, den das Galaxy-Dashboard alle 20 Sekunden vergleicht. Antworten an den Kunden im Cockpit mit „An Kunde:“ beginnen. Das Kundenprofil zeigt „Kunden-Dashboard verbunden · zuletzt abgerufen …“ (`portal_stand`).
 - `clickup-import`: einmaliger Umzug der Redaktionspläne aus ClickUp (24.12.2026, 761 Beiträge). Ohne gültiges Ticket (`agent_tickets`, purpose `clickup-import`) macht die Funktion nichts.
 
 ## Internes zum Kunden
