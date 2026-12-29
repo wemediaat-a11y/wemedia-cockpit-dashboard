@@ -16,7 +16,9 @@
 // Der Kunde sieht nie Entwürfe, Briefings, interne Kommentare oder Preise.
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 
-const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+// Browser-Zugriff nur für die eigene Freigabe-Seite (dashboard.wemedia.at/kunde); Kunden-Websites rufen serverseitig auf
+const CORS = { "Access-Control-Allow-Origin": "https://dashboard.wemedia.at", "Access-Control-Allow-Headers": "content-type, x-portal-key", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 const SICHTBAR = ["freigabe", "aenderung", "freigegeben", "geplant", "live"];
 const K_SICHTBAR = ["freigabe", "aenderung", "freigegeben", "aktiv", "beendet"];
@@ -40,6 +42,7 @@ const neueCre = (d: J, status: string) => ["freigegeben", "aktiv"].includes(stat
 const text = (v: unknown, max = 4000) => String(v ?? "").trim().slice(0, max);
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json({ error: "Nur POST" }, 405);
   try {
     const key = req.headers.get("x-portal-key") ?? "";

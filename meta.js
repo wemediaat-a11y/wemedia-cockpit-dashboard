@@ -46,5 +46,5 @@ const ptVon=c=>(PT||[]).find(x=>x.client_id==c.id);
 const ptHinweis=c=>ptVon(c)?'Kommentar … (mit „An Kunde:“ davor sieht ihn auch der Kunde)':'Kommentar …';
 async function ptZeile(c){if(S.role==='kunde')return;const box=$('#kp-sub');box.parentElement.querySelector('.pt-l')?.remove();try{await ptLaden()}catch(e){return}
   if(profClient!==c.id)return;const p=ptVon(c);box.parentElement.querySelector('.pt-l')?.remove();if(!p)return;
-  const e=document.createElement('p');e.className='pt-l';e.innerHTML=`<span class="pill good">Kunden-Dashboard verbunden</span> <span>${p.last_used?'zuletzt abgerufen '+ptWann(p.last_used):'noch nie abgerufen'}</span>`;box.after(e)}
+  const e=document.createElement('p');e.className='pt-l';e.innerHTML=`<span class="pill good">${p.label==='Freigabe-Link'?'Freigabe-Link aktiv':'Kunden-Dashboard verbunden'}</span> <span>${p.last_used?'zuletzt abgerufen '+ptWann(p.last_used):'noch nie abgerufen'}</span>`;box.after(e)}
 setInterval(()=>{if(!document.hidden&&location.hash.startsWith('#kunde')&&S.role&&PT){const c=cl(profClient);if(c&&ptVon(c))ptZeile(c)}},30000);

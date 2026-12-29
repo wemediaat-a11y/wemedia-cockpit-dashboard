@@ -27,10 +27,12 @@ function readCookie(req) {
 const safeNext = (n) => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') ? n : '/');
 const redirect = (to, setCookie) => new Response(null, { status: 303, headers: { Location: to, 'Cache-Control': 'no-store', ...(setCookie ? { 'Set-Cookie': setCookie } : {}) } });
 
-// Öffentlich für Kunden: Terminbuchung (CRM, ?book=1) und Onboarding-Fragebogen (Cockpit, ?onboarding=…)
+// Öffentlich für Kunden: Terminbuchung (CRM, ?book=1), Freigabe-Seite (/kunde) und Onboarding-Fragebogen (Cockpit, ?onboarding=…)
 function isPublic(url) {
   if (APP === 'crm' && url.searchParams.get('book') === '1') return true;
   if (APP === 'cockpit' && url.searchParams.has('onboarding')) return true;
+  // Freigabe-Seite für Kunden: enthält selbst keine Daten, die kommen erst mit dem Schlüssel aus dem Link
+  if (APP === 'cockpit' && (url.pathname === '/kunde' || url.pathname === '/kunde.html')) return true;
   return false;
 }
 
