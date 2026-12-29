@@ -4,7 +4,7 @@
 // Die Bewegung wird je Bild aus der Zeit berechnet und läuft nur, solange die Grafik sichtbar ist.
 // Einbau: <div class="iso" data-iso="admin"></div> und isoMount().
 (function () {
-  const LIME = '#cefb56', INK = '#141416', LAV = '#dcd8f6', PAPER = '#f4f3eb';
+  const LIME = '#cefb56', INK = '#141416', LAV = '#e4e4e4', PAPER = '#f4f3eb';
   const C30 = Math.cos(Math.PI / 6);
   const O = { x: 200, y: 146 };
   const P = (x, y, z) => [O.x + (x - y) * C30, O.y + (x + y) * 0.5 - z];
@@ -45,14 +45,14 @@
   // Glas-Arten: Symbolfarbe, Lichtkante vorne, Umriss der Oberseite, Stärke des Glanzes
   const ART = {
     lime: { sy: INK, rim: 'rgba(255,255,255,.9)', edge: 'rgba(255,255,255,.45)', gl: 0.85, vl: 0.45 },
-    lav: { sy: '#3d3570', rim: 'rgba(255,255,255,.95)', edge: 'rgba(255,255,255,.5)', gl: 0.75, vl: 0.45 },
+    lav: { sy: '#141416', rim: 'rgba(255,255,255,.95)', edge: 'rgba(255,255,255,.5)', gl: 0.75, vl: 0.45 },
     glas: { sy: LIME, rim: 'rgba(255,255,255,.62)', edge: 'rgba(255,255,255,.22)', gl: 0.5, vl: 0.3 },
     hell: { sy: INK, rim: '#fff', edge: 'rgba(255,255,255,.6)', gl: 0.4, vl: 0.5 }
   };
   // Farbverläufe je Glas-Art: Oberseite, linke Seite (dunkel → Kante), rechte Seite (Kante → hell)
   const TONE = {
     lime: { t: ['#f7ffc8', '#c2f038'], l: ['rgba(104,148,8,.94)', 'rgba(120,168,14,.94)', 'rgba(156,208,34,.95)'], r: ['rgba(156,208,34,.95)', 'rgba(184,232,60,.95)', 'rgba(196,240,74,.96)'] },
-    lav: { t: ['#fbf9ff', '#cbc4f1'], l: ['rgba(100,93,158,.92)', 'rgba(114,106,174,.92)', 'rgba(146,138,205,.93)'], r: ['rgba(146,138,205,.93)', 'rgba(172,164,226,.93)', 'rgba(184,177,234,.94)'] },
+    lav: { t: ['#ffffff', '#dcdcdc'], l: ['rgba(120,120,120,.92)', 'rgba(135,135,135,.92)', 'rgba(165,165,165,.93)'], r: ['rgba(165,165,165,.93)', 'rgba(190,190,190,.93)', 'rgba(204,204,204,.94)'] },
     glas: { t: ['rgba(238,241,255,.36)', 'rgba(150,154,182,.13)'], l: ['rgba(9,9,13,.6)', 'rgba(22,22,28,.54)', 'rgba(86,88,104,.44)'], r: ['rgba(86,88,104,.44)', 'rgba(140,143,164,.34)', 'rgba(168,171,194,.3)'] },
     hell: { t: ['#ffffff', 'rgba(230,230,240,.88)'], l: ['rgba(96,96,110,.76)', 'rgba(112,112,126,.76)', 'rgba(160,160,174,.8)'], r: ['rgba(160,160,174,.8)', 'rgba(200,200,212,.82)', 'rgba(214,214,226,.84)'] }
   };
@@ -218,7 +218,7 @@
       const k = SC[el.dataset.iso] ? el.dataset.iso : 'admin', u = 'iso' + ++seq, bg = el.dataset.isoBg !== '0', cap = el.dataset.isoCap !== '0';
       el.dataset.isoOn = '1';
       el.innerHTML = `<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${LINE[k]}"><defs>
-<radialGradient id="bg-${u}" cx="50%" cy="30%" r="80%"><stop offset="0%" stop-color="#3a3c45"/><stop offset="48%" stop-color="#1e1e23"/><stop offset="100%" stop-color="#0f0f11"/></radialGradient>
+<radialGradient id="bg-${u}" cx="50%" cy="30%" r="80%"><stop offset="0%" stop-color="#3c3c3c"/><stop offset="48%" stop-color="#1f1f1f"/><stop offset="100%" stop-color="#0f0f11"/></radialGradient>
 <radialGradient id="fl-${u}" cx="50%" cy="60%" r="50%"><stop offset="0%" stop-color="#fff" stop-opacity="1"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>
 <mask id="mk-${u}"><rect width="400" height="250" fill="url(#fl-${u})"/></mask>
 <radialGradient id="lt-${u}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${LIME}" stop-opacity=".34"/><stop offset="100%" stop-color="${LIME}" stop-opacity="0"/></radialGradient>
@@ -227,8 +227,8 @@ ${toneDefs(u)}
 <linearGradient id="wv-${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".3" stop-color="#fff" stop-opacity=".04"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
 <linearGradient id="vl-${u}" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="230"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>
 <radialGradient id="bk-${u}" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f6ffd2"/><stop offset="45%" stop-color="${LIME}"/><stop offset="100%" stop-color="#6f9a08"/></radialGradient>
-<radialGradient id="bl-${u}" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff"/><stop offset="45%" stop-color="${LAV}"/><stop offset="100%" stop-color="#6c64a6"/></radialGradient>
-<radialGradient id="bw-${u}" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#e9e8e2"/><stop offset="100%" stop-color="#77767c"/></radialGradient>
+<radialGradient id="bl-${u}" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff"/><stop offset="45%" stop-color="${LAV}"/><stop offset="100%" stop-color="#8c8c8c"/></radialGradient>
+<radialGradient id="bw-${u}" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#e9e8e2"/><stop offset="100%" stop-color="#777777"/></radialGradient>
 <filter id="sf-${u}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>
 ${bg ? `<rect width="400" height="250" fill="url(#bg-${u})"/>` : ''}<g class="d"></g>${cap ? `<text x="200" y="238" text-anchor="middle" fill="rgba(244,243,235,.5)" style="font:500 8.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.32em;text-transform:uppercase">${LINE[k]}</text>` : ''}</svg>`;
       const it = { el, k, u, d: el.querySelector('.d'), vis: !io, grid: grid(), ph: seq * 1.7 };

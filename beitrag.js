@@ -12,7 +12,7 @@ function bmPoster(f){return new Promise(res=>{const v=document.createElement('vi
   v.onloadeddata=()=>{if(!v.videoWidth)return ende(null);v.currentTime=Math.min(1,(v.duration||1)/3)};
   v.onseeked=()=>{const k=Math.min(1,1080/v.videoWidth),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
     try{c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(ende,'image/jpeg',.86)}catch(e){ende(null)}};v.src=u})}
-function bmErsatz(){return new Promise(res=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');x.fillStyle='#1c1c20';x.fillRect(0,0,1080,1920);x.fillStyle='#cefb56';x.beginPath();x.moveTo(450,820);x.lineTo(450,1100);x.lineTo(690,960);x.fill();x.fillStyle='#fff';x.font='600 54px sans-serif';x.textAlign='center';x.fillText('Video',540,1230);c.toBlob(res,'image/jpeg',.86)})}
+function bmErsatz(){return new Promise(res=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');x.fillStyle='#1c1c1c';x.fillRect(0,0,1080,1920);x.fillStyle='#cefb56';x.beginPath();x.moveTo(450,820);x.lineTo(450,1100);x.lineTo(690,960);x.fill();x.fillStyle='#fff';x.font='600 54px sans-serif';x.textAlign='center';x.fillText('Video',540,1230);c.toBlob(res,'image/jpeg',.86)})}
 // Dateien prüfen und vorbereiten → [{f, vid, poster, url}]
 async function bmVorbereiten(files){const out=[];
   for(const f of files){const vid=isVid(f);
