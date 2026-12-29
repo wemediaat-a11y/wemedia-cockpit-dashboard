@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=47">
+<link rel="stylesheet" href="projekte.css?v=48">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -729,21 +729,21 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Weiter zur Vorschau</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=47"></script>
-<script src="protokoll.js?v=47"></script>
-<script src="wissen.js?v=47"></script>
-<script src="skript.js?v=47"></script>
-<script src="meta.js?v=47"></script>
-<script src="beitrag.js?v=47"></script>
-<script src="briefing.js?v=47"></script>
-<script src="performance.js?v=47"></script>
-<script src="grafik.js?v=47"></script>
-<script src="heute.js?v=47"></script>
-<script src="bericht.js?v=47"></script>
-<script src="angebot.js?v=47"></script>
-<script src="prozess.js?v=47"></script>
-<script src="bereiche.js?v=47"></script>
-<script src="projekte.js?v=47"></script>
+<script src="iso.js?v=48"></script>
+<script src="protokoll.js?v=48"></script>
+<script src="wissen.js?v=48"></script>
+<script src="skript.js?v=48"></script>
+<script src="meta.js?v=48"></script>
+<script src="beitrag.js?v=48"></script>
+<script src="briefing.js?v=48"></script>
+<script src="performance.js?v=48"></script>
+<script src="grafik.js?v=48"></script>
+<script src="heute.js?v=48"></script>
+<script src="bericht.js?v=48"></script>
+<script src="angebot.js?v=48"></script>
+<script src="prozess.js?v=48"></script>
+<script src="bereiche.js?v=48"></script>
+<script src="projekte.js?v=48"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -888,7 +888,8 @@ $('#nav').addEventListener('click',e=>{const t=e.target.closest('[data-toggle]')
   if(v==='crm'){crmSub=sub||'dashboard';if(location.hash==='#crm'){crmNav();syncNav()}else location.hash='crm';return}
   if(v==='social'&&sub){soTab=sub;if(location.hash==='#social'){rSocial();syncNav()}else location.hash='social';return}
   location.hash=v});
-let crmSub='dashboard';function crmNav(){const f=$('#crm-frame');if(f&&f.contentWindow)f.contentWindow.postMessage({type:'wemedia.nav',hash:crmSub},'*')}
+// crmSub = wohin das Cockpit will, crmOrt = wo das CRM gerade ist (meldet es selbst)
+let crmSub='dashboard',crmOrt='';function crmNav(){const f=$('#crm-frame');if(f&&f.contentWindow)f.contentWindow.postMessage({type:'wemedia.nav',hash:crmSub},'*')}
 function syncNav(){const h=(location.hash||'#home').slice(1).split('/')[0].replace(/[^a-z]/g,'');$$('#nav button.nv').forEach(b=>{const [v,sub]=b.dataset.v.split(':');let on=false;if(v===h&&!sub)on=true;if(v==='crm'&&h==='crm'&&sub===crmSub)on=true;if(v==='social'&&(h==='social'||h==='kunde')&&sub===(h==='kunde'?'kunden':soTab))on=true;if(v==='onboarding'&&h==='onb')on=true;b.classList.toggle('active',on)});
   $$('#nav .grp').forEach(g=>{const id=g.dataset.grp;const cur=h==='kunde'||h==='onb'||['social','onboarding','portal'].includes(h)?'social':h;const open=(S.navOpen||{})[id]||cur===id;g.classList.toggle('open',open)});const nm=$('#nav-mine');if(nm)nm.textContent=myInbox().length||''}$('#notif-btn').onclick=()=>glAuf();
 
@@ -1902,7 +1903,7 @@ async function crmKontaktListe(){let I={};if(LIVE){const {data,error}=await sb.f
   const M=new Map();for(const c of allClients()){if(/^wemedia$/i.test(c.name))continue;const K=(I[c.id]||[]).slice(),f=c.firma||{};if(c.contact&&!K.some(k=>String(k.name||'').trim().toLowerCase()===c.contact.trim().toLowerCase()))K.unshift({name:c.contact,rolle:'',mail:'',tel:''});
     for(const k of K){const key=(k.mail||k.name+'|'+c.id).toLowerCase(),a=M.get(key);if(a){if(!a.F.includes(c.name))a.F.push(c.name);if(k.rolle&&!a.R.includes(k.rolle))a.R.push(k.rolle);if(!a.phone)a.phone=k.tel||'';continue}M.set(key,{name:k.name,email:k.mail||'',phone:k.tel||'',R:k.rolle?[k.rolle]:[],F:[c.name],branche:c.branche||'',client:c.id})}}
   return [...M.values()].map(({R,F,...k})=>({...k,rolle:R.join(' · '),company:F.join(', ')}))}
-async function crmKontakte(){try{const liste=await crmKontaktListe(),f=$('#crm-frame');if(f&&f.contentWindow)f.contentWindow.postMessage({type:'wemedia.kontakte',liste},CRM_URL)}catch(e){console.warn('CRM-Kontakte',e)}}
+let crmKkAlt='';async function crmKontakte(neu){try{const liste=await crmKontaktListe(),f=$('#crm-frame'),j=JSON.stringify(liste);if(!neu&&j===crmKkAlt)return;if(f&&f.contentWindow){f.contentWindow.postMessage({type:'wemedia.kontakte',liste},CRM_URL);crmKkAlt=j}}catch(e){console.warn('CRM-Kontakte',e)}}
 window.addEventListener('message',e=>{const f=$('#crm-frame');if(e.origin!==CRM_URL||!f||e.source!==f.contentWindow||!e.data||e.data.type!=='wemedia.kunde'||!S.role||!cl(+e.data.client)||!S.access[S.role].includes('social'))return;profClient=planClient=+e.data.client;kpTab='profil';location.hash='kunde'});
 // CRM-Daten liegen zentral in crm_daten. Das CRM-Fenster hat keinen eigenen Zugang, deshalb liest und schreibt das Cockpit für es.
 const crmAn=(m)=>{const f=$('#crm-frame');if(f&&f.contentWindow)f.contentWindow.postMessage(m,CRM_URL)};let crmChan=null;
@@ -1917,12 +1918,13 @@ async function crmSichern(rows){const R=(rows||[]).filter(x=>x&&typeof x.art==='
   for(const x of weg){const {error}=await sb.from('crm_daten').update({geloescht:true}).eq('art',x.art).eq('id',x.id);if(error)throw error} // Inhalt bleibt als Sicherung stehen
   crmAn({type:'wemedia.crm.ok',keys})}
 window.addEventListener('message',async e=>{const f=$('#crm-frame'),m=e.data;if(e.origin!==CRM_URL||!f||e.source!==f.contentWindow||!m||!S||!S.role||!S.access[S.role].includes('crm'))return;
+  if(m.type==='wemedia.crm.ort'&&/^[a-z]{3,20}$/.test(m.hash)){crmSub=crmOrt=m.hash;if(location.hash==='#crm')syncNav();return}
   try{if(m.type==='wemedia.crm.bereit')await crmLaden();if(m.type==='wemedia.crm.sichern')await crmSichern(m.rows)}catch(x){console.warn('CRM',x);if(m.type==='wemedia.crm.sichern')crmAn({type:'wemedia.crm.nein'});else toast('CRM-Daten konnten nicht geladen werden: '+(x.message||x),7000)}});
-async function crmAuf(f){f.dataset.auf='1';const ziel='/?embed=1'+(S.crmReset?'&reset='+S.crmReset:'')+(S.role==='admin'?'&nav=side':'')+'#'+crmSub;f.onload=()=>{crmNav();crmKontakte()};
+async function crmAuf(f){f.dataset.auf='1';const ziel='/?embed=1'+(S.crmReset?'&reset='+S.crmReset:'')+(S.role==='admin'?'&nav=side':'')+'#'+crmSub;f.onload=()=>{crmNav();crmKontakte(true)};
   if(!LIVE){f.src=CRM_URL+ziel;return}const {data:{session}}=await sb.auth.getSession();if(!session)return zurAnmeldung();
   // Das CRM hat keine eigene Anmeldung: Die Sitzung geht im Formular mit, nie in der Adresse
   const F=document.createElement('form');F.method='post';F.action=CRM_URL+'/__login';F.target='crm-frame';F.hidden=true;for(const [k,v] of [['token',session.access_token],['next',ziel]]){const x=document.createElement('input');x.type='hidden';x.name=k;x.value=v;F.append(x)}document.body.append(F);F.submit();setTimeout(()=>F.remove(),3000)}
-function rCrm(){const f=$('#crm-frame');if(f&&!f.dataset.auf){crmAuf(f)}else{crmNav();crmKontakte()}return;$('#crm-kpis').innerHTML=[['Offene Pipeline','€ 338,5k','15 Deals · € 175k gewichtet'],['Gewonnen Q4','€ 65,2k','26 % vom Ziel'],['Calls analysiert','5','Setter Ø 81 · Closer Ø 73'],['Übergabe offen','1','an Social Media Manager']].map(x=>`<div class="card kpi"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('')}
+function rCrm(){const f=$('#crm-frame');if(f&&!f.dataset.auf){crmAuf(f)}else{if(crmSub!==crmOrt)crmNav();crmKontakte()}return;$('#crm-kpis').innerHTML=[['Offene Pipeline','€ 338,5k','15 Deals · € 175k gewichtet'],['Gewonnen Q4','€ 65,2k','26 % vom Ziel'],['Calls analysiert','5','Setter Ø 81 · Closer Ø 73'],['Übergabe offen','1','an Social Media Manager']].map(x=>`<div class="card kpi"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('')}
 // ---------- team ----------
 let teamLogins=null;
 const PW_W=['Achse','Fokus','Ziegel','Kurve','Linse','Anker','Brise','Kompass','Welle','Funke','Pixel','Kontur','Raster','Motiv','Farbe','Kante','Bogen','Signal','Faden','Prisma'];
@@ -2315,7 +2317,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-29-5';
+const APP_V='2026-12-29-6';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
