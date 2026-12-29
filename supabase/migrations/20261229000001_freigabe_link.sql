@@ -1,4 +1,4 @@
--- NOCH NICHT AUSGEFÜHRT, wartet auf Go.
+-- Ausgeführt am 29.12.2026 nach Freigabe durch Camillo.
 -- Freigabe-Link für Kunden ohne eigenes Dashboard: erzeugt einen Schlüssel für die Seite /kunde.
 -- In portal_keys liegt nur der Hash; der Link selbst steht in client_intern (nur Team), damit man ihn wieder kopieren kann.
 create or replace function public.freigabe_link(p_client bigint) returns text
