@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=46">
+<link rel="stylesheet" href="projekte.css?v=47">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -649,7 +649,7 @@ td.r,th.r{text-align:right}
   </section>
 
   <!-- CRM / PERFORMANCE / FINANZEN placeholders -->
-  <section class="view" id="v-crm" style="max-width:none"><iframe id="crm-frame" title="CRM" src="about:blank" style="width:100%;height:calc(100vh - 90px);border:0;border-radius:22px;background:var(--card)"></iframe></section>
+  <section class="view" id="v-crm" style="max-width:none"><iframe id="crm-frame" name="crm-frame" title="CRM" src="about:blank" style="width:100%;height:calc(100vh - 90px);border:0;border-radius:22px;background:var(--card)"></iframe></section>
   <section class="view" id="v-performance">
     <div id="pf-start"><div class="page-head"><div><div class="eyebrow">Modul · Performance</div><h1>Kampagnen & Reports</h1><p>Kunde anklicken → was zu tun ist, Kampagnen, Reports und die Zahlen aus Meta.</p></div><div class="actions"><button class="btn primary" data-open="camp"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neue Kampagne</button></div></div>
       <div class="toolbar"><div class="tabs" id="pf-tabs"><button data-t="kunden" class="active">Kunden</button><button data-t="alle">Alle Kampagnen</button></div></div>
@@ -729,21 +729,21 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Weiter zur Vorschau</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=46"></script>
-<script src="protokoll.js?v=46"></script>
-<script src="wissen.js?v=46"></script>
-<script src="skript.js?v=46"></script>
-<script src="meta.js?v=46"></script>
-<script src="beitrag.js?v=46"></script>
-<script src="briefing.js?v=46"></script>
-<script src="performance.js?v=46"></script>
-<script src="grafik.js?v=46"></script>
-<script src="heute.js?v=46"></script>
-<script src="bericht.js?v=46"></script>
-<script src="angebot.js?v=46"></script>
-<script src="prozess.js?v=46"></script>
-<script src="bereiche.js?v=46"></script>
-<script src="projekte.js?v=46"></script>
+<script src="iso.js?v=47"></script>
+<script src="protokoll.js?v=47"></script>
+<script src="wissen.js?v=47"></script>
+<script src="skript.js?v=47"></script>
+<script src="meta.js?v=47"></script>
+<script src="beitrag.js?v=47"></script>
+<script src="briefing.js?v=47"></script>
+<script src="performance.js?v=47"></script>
+<script src="grafik.js?v=47"></script>
+<script src="heute.js?v=47"></script>
+<script src="bericht.js?v=47"></script>
+<script src="angebot.js?v=47"></script>
+<script src="prozess.js?v=47"></script>
+<script src="bereiche.js?v=47"></script>
+<script src="projekte.js?v=47"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -877,7 +877,7 @@ function renderNav(){const A=S.access[S.role];const M=id=>MODULES.find(m=>m.id==
   h+=NAV_GROUPS.map(g=>{const open=S.navOpen[g.id]||curGroup===g.id;const n=g.count();return `<div class="grp ${open?'open':''}" data-grp="${g.id}"><button class="grp-h" data-toggle="${g.id}"><span class="ic">${M(g.id).icon}</span><span class="lbl"><b>${g.name}</b><span>${g.role}</span></span>${n?`<span class="cnt">${n}</span>`:''}<svg class="i chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="grp-items">${g.items.map(([v,n])=>`<button class="nv sub" data-v="${v}"><span class="lbl"><b>${n}</b></span></button>`).join('')}</div></div>`}).join('');
   $('#nav').innerHTML=h}
 const myInbox=()=>[...openTasks().filter(t=>t.kind==='offer').map(t=>({kind:'offer',t})),...onbOpen().filter(c=>!(S.brands[c.id]&&S.brands[c.id].onb.brand)).map(c=>({kind:'onb',c})),...openSugg(x=>x.kind==='budget').map(sg=>({kind:'sugg',sg}))];
-$('#logout').onclick=()=>{if(LIVE){if(S.me&&S.me.role==='admin'){$('#app').hidden=true;$('#login').hidden=false;rPreviewLive()}else sb.auth.signOut().then(()=>location.reload());return}S.role=null;save();$('#app').hidden=true;$('#login').hidden=false;rLogin()};
+$('#logout').onclick=()=>{if(LIVE){if(S.me&&S.me.role==='admin'){$('#app').hidden=true;$('#login').hidden=false;rPreviewLive()}else zurAnmeldung(true);return}S.role=null;save();$('#app').hidden=true;$('#login').hidden=false;rLogin()};
 let profClient=1,kpTab='plan';
 function route(){if(tiefLink())return;{const m=/^#kunde\/(\d+)(?:\/(plan|camps|meet|wissen|profil))?/.exec(location.hash);if(m&&cl(+m[1])){profClient=planClient=+m[1];if(m[2])kpTab=m[2]}}let h=(location.hash||'#home').slice(1).split('/')[0].replace(/[^a-z]/g,'');if(!S.role){return}if((h==='kunde'||h==='onb')&&S.access[S.role].includes('social')){if(!cl(profClient)&&!allClients().length)h='social'}else if(!S.access[S.role].includes(h))h=S.access[S.role][0];
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='v-'+h));syncNav();$('#crumb').textContent=h==='onb'?'Onboarding / '+((cl(profClient)||allClients()[0]||{}).name||'Kunde'):h==='kunde'?'Social Media / '+((cl(profClient)||allClients()[0]||{}).name||'Kunde'):(h==='performance'&&pfOffen()?'Performance / '+pfOffen().name:h==='grafik'&&grOffen()?'Grafik / '+grOffen().name:(MODULES.find(x=>x.id===h)||{}).name);$('#top-cta').hidden=!(S.access[S.role].includes('social')&&['home','social','grafik','kunde'].includes(h));
@@ -1918,7 +1918,11 @@ async function crmSichern(rows){const R=(rows||[]).filter(x=>x&&typeof x.art==='
   crmAn({type:'wemedia.crm.ok',keys})}
 window.addEventListener('message',async e=>{const f=$('#crm-frame'),m=e.data;if(e.origin!==CRM_URL||!f||e.source!==f.contentWindow||!m||!S||!S.role||!S.access[S.role].includes('crm'))return;
   try{if(m.type==='wemedia.crm.bereit')await crmLaden();if(m.type==='wemedia.crm.sichern')await crmSichern(m.rows)}catch(x){console.warn('CRM',x);if(m.type==='wemedia.crm.sichern')crmAn({type:'wemedia.crm.nein'});else toast('CRM-Daten konnten nicht geladen werden: '+(x.message||x),7000)}});
-function rCrm(){const f=$('#crm-frame');if(f&&f.src==='about:blank'){f.src='https://wemedia-crm.vercel.app/?embed=1'+(S.crmReset?'&reset='+S.crmReset:'')+((document.cookie.match(/(?:^|;\s*)wm_auth=([0-9a-f]{64})/)||[])[1]?'&wmauth='+document.cookie.match(/(?:^|;\s*)wm_auth=([0-9a-f]{64})/)[1]:'')+(S.role==='admin'?'&nav=side':'')+'#'+crmSub;f.onload=()=>{crmNav();crmKontakte()}}else{crmNav();crmKontakte()}return;$('#crm-kpis').innerHTML=[['Offene Pipeline','€ 338,5k','15 Deals · € 175k gewichtet'],['Gewonnen Q4','€ 65,2k','26 % vom Ziel'],['Calls analysiert','5','Setter Ø 81 · Closer Ø 73'],['Übergabe offen','1','an Social Media Manager']].map(x=>`<div class="card kpi"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('')}
+async function crmAuf(f){f.dataset.auf='1';const ziel='/?embed=1'+(S.crmReset?'&reset='+S.crmReset:'')+(S.role==='admin'?'&nav=side':'')+'#'+crmSub;f.onload=()=>{crmNav();crmKontakte()};
+  if(!LIVE){f.src=CRM_URL+ziel;return}const {data:{session}}=await sb.auth.getSession();if(!session)return zurAnmeldung();
+  // Das CRM hat keine eigene Anmeldung: Die Sitzung geht im Formular mit, nie in der Adresse
+  const F=document.createElement('form');F.method='post';F.action=CRM_URL+'/__login';F.target='crm-frame';F.hidden=true;for(const [k,v] of [['token',session.access_token],['next',ziel]]){const x=document.createElement('input');x.type='hidden';x.name=k;x.value=v;F.append(x)}document.body.append(F);F.submit();setTimeout(()=>F.remove(),3000)}
+function rCrm(){const f=$('#crm-frame');if(f&&!f.dataset.auf){crmAuf(f)}else{crmNav();crmKontakte()}return;$('#crm-kpis').innerHTML=[['Offene Pipeline','€ 338,5k','15 Deals · € 175k gewichtet'],['Gewonnen Q4','€ 65,2k','26 % vom Ziel'],['Calls analysiert','5','Setter Ø 81 · Closer Ø 73'],['Übergabe offen','1','an Social Media Manager']].map(x=>`<div class="card kpi"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('')}
 // ---------- team ----------
 let teamLogins=null;
 const PW_W=['Achse','Fokus','Ziegel','Kurve','Linse','Anker','Brise','Kompass','Welle','Funke','Pixel','Kontur','Raster','Motiv','Farbe','Kante','Bogen','Signal','Faden','Prisma'];
@@ -2245,31 +2249,15 @@ async function openOnbFormLive(token){$('#login').hidden=true;$('#app').hidden=t
     if(error||!ok){$('#of-submit').disabled=false;$('#of-submit').textContent='Absenden – Markenprofil anlegen';toast('Senden fehlgeschlagen'+(error?': '+error.message:' – Link abgelaufen?'),6000);return}
     $('#of-form').hidden=true;$('#of-done').hidden=false;window.scrollTo({top:0})}}
 
-// Login-Link und Einladung per E-Mail (Edge Function login-link); der Link öffnet #anmelden/<art>/<code>
+// Einladung per E-Mail (Edge Function login-link); der Link öffnet #anmelden/<art>/<code>, dort legt man sein Passwort fest
 async function loginMail(body){const {data,error}=await sb.functions.invoke('login-link',{body});if(error){let m='Das hat nicht geklappt. Bitte nochmal versuchen.';try{const j=await error.context.json();m=j.error||m}catch(_){}throw new Error(m)}return data}
-function rLinkLogin(art,code){rLoginLive('loading');$('#lg-demo').textContent='Du bleibst danach auf diesem Gerät angemeldet.';
-  $('#roles').innerHTML=`<div class="live-login"><h2>Willkommen</h2><p>Dein Link ist bereit. Ein Klick, und du bist im Cockpit.</p><button class="btn primary" id="ll-go">Jetzt anmelden</button></div>`;
-  $('#ll-go').onclick=async()=>{const b=$('#ll-go');b.disabled=true;b.textContent='Anmelden …';const {error}=await sb.auth.verifyOtp({token_hash:code,type:art});history.replaceState(null,'',location.pathname);
-    if(error){rLoginLive('link');toast('Der Link ist abgelaufen oder schon benutzt. Bitte hier einen neuen anfordern.',8000);return}liveBoot()}}
-// Login per Magic Link
-function rLoginLive(state){if(!state)state='link';if(!DB.mail)try{DB.mail=localStorage.getItem('wm-mail')||''}catch(e){}const box=$('#roles');const mb=$('.modebar');if(mb)mb.hidden=true;lgSide(true);$('#lg-demo').textContent='Login-Link kommt per E-Mail.';
-  $('#lg-lead').textContent='CRM, Social Media, Grafik, Performance und Kundenportal – Agents arbeiten vor, Menschen geben frei.';
-  if(state==='sent'){box.innerHTML=`<div class="live-login"><h2>Mail ist unterwegs ✓</h2><p>Öffne den Link in der E-Mail an <b>${esc(DB.mail||'')}</b>. Kommt nichts an, ist diese Adresse nicht hinterlegt oder die Mail liegt im Spam.</p><button class="btn" id="ll-back">Andere E-Mail</button></div>`;$('#ll-back').onclick=()=>rLoginLive();return}
-  if(state==='noaccess'){box.innerHTML=`<div class="live-login"><h2>Noch kein Zugang</h2><p>Für <b>${esc(DB.mail||'diese E-Mail')}</b> gibt es keine Einladung. Bitte bei Camillo melden.</p><button class="btn" id="ll-out">Abmelden</button></div>`;$('#ll-out').onclick=async()=>{await sb.auth.signOut();rLoginLive()};return}
-  if(state==='loading'){box.innerHTML=`<div class="live-login"><h2>Lädt …</h2><p>Daten werden geladen.</p></div>`;return}
-  if(state!=='link'){$('#lg-demo').textContent='Zugangsdaten bekommst du von Camillo.';
-    box.innerHTML=`<form class="live-login" id="ll-pw"><h2>Anmelden</h2><p>Mit deinem persönlichen Passwort, nicht mit dem Team-Passwort.</p><input type="email" id="ll-mail" placeholder="name@wemedia.at" autocomplete="username" required value="${esc(DB.mail||'')}"><input type="password" id="ll-pass" placeholder="Passwort" autocomplete="current-password" required><button class="btn primary" type="submit">Anmelden</button><button class="btn ghost sm" type="button" id="ll-link">Stattdessen Login-Link per E-Mail</button></form>`;
-    $('#ll-link').onclick=()=>{DB.mail=$('#ll-mail').value.trim();rLoginLive('link')};
-    $('#ll-pw').onsubmit=async e=>{e.preventDefault();const m=$('#ll-mail').value.trim(),pw=$('#ll-pass').value;DB.mail=m;const btn=$('#ll-pw button[type=submit]');btn.disabled=true;btn.textContent='Anmelden …';
-      const {error}=await sb.auth.signInWithPassword({email:m,password:pw});if(error){btn.disabled=false;btn.textContent='Anmelden';toast(/invalid/i.test(error.message)?'E-Mail oder Passwort stimmt nicht':'Fehler: '+error.message,5000);return}liveBoot()};return}
-  box.innerHTML=`<form class="live-login" id="ll-form"><h2>Login-Link</h2><p>Ohne Passwort: Du bekommst einen Link per E-Mail. Danach bleibst du auf diesem Gerät angemeldet.</p><input type="email" id="ll-mail" placeholder="name@wemedia.at" autocomplete="email" required value="${esc(DB.mail||'')}"><button class="btn primary" type="submit">Login-Link senden</button><button class="btn ghost sm" type="button" id="ll-back2">Mit Passwort anmelden</button></form>`;
-  $('#ll-back2').onclick=()=>rLoginLive('pw');
-  $('#ll-form').onsubmit=async e=>{e.preventDefault();const m=$('#ll-mail').value.trim();if(!/@/.test(m))return;DB.mail=m;if(/@team\.wemedia\.test$/i.test(m)){rLoginLive('pw');toast('Dieses Konto hat kein Postfach – bitte mit Passwort anmelden',5000);return}const btn=$('#ll-form button[type=submit]');btn.disabled=true;btn.textContent='Wird gesendet …';
-    let error=null;try{await loginMail({email:m})}catch(e){error=e}
-    if(error){btn.disabled=false;btn.textContent='Login-Link senden';toast(error.message,6000);return}
-    rLoginLive('sent')}}
+// Anmelden geht nur über die eine Maske vor dem Cockpit (middleware.js). Ohne Sitzung dorthin, der Ort im Cockpit bleibt in der Adresse.
+async function zurAnmeldung(raus){try{if(raus)await sb.auth.signOut({scope:'local'})}catch(e){}try{await fetch('/__logout',{cache:'no-store'})}catch(e){}location.reload()}
+function rLoginLive(state){const box=$('#roles');const mb=$('.modebar');if(mb)mb.hidden=true;lgSide(true);$('#lg-demo').textContent='';$('#lg-lead').textContent='CRM, Social Media, Grafik, Performance und Kundenansicht an einem Ort.';
+  if(state==='noaccess'){box.innerHTML=`<div class="live-login"><h2>Noch kein Zugang</h2><p>Für <b>${esc(DB.mail||'diese E-Mail')}</b> gibt es keine Einladung. Bitte bei Camillo melden.</p><button class="btn" id="ll-out">Abmelden</button></div>`;$('#ll-out').onclick=()=>zurAnmeldung(true);return}
+  box.innerHTML=`<div class="live-login"><h2>Lädt …</h2><p>Daten werden geladen.</p></div>`}
 // Admin: Ansicht als andere Rolle (Vorschau) + Abmelden
-function rPreviewLive(){rLogin();const ml=$('#mode-lbl');const mb=$('.modebar');if(mb){mb.hidden=false;mb.innerHTML=`<span>Live · angemeldet als ${esc(S.me.email)} · Vorschau: Rolle wählen</span><button class="btn sm" id="ll-signout">Abmelden</button>`;$('#ll-signout').onclick=async()=>{await sb.auth.signOut();location.reload()}}
+function rPreviewLive(){rLogin();const ml=$('#mode-lbl');const mb=$('.modebar');if(mb){mb.hidden=false;mb.innerHTML=`<span>Live · angemeldet als ${esc(S.me.email)} · Vorschau: Rolle wählen</span><button class="btn sm" id="ll-signout">Abmelden</button>`;$('#ll-signout').onclick=()=>zurAnmeldung(true)}
   $$('#login [data-role]').forEach(x=>x.onclick=e=>{e.stopPropagation();S.role=x.dataset.role;uiSave();enter()})}
 
 
@@ -2307,9 +2295,11 @@ async function liveBoot(){
   rLoginLive('loading');
   const {data:{session}}=await sb.auth.getSession();
   if(new URLSearchParams(location.search).has('code'))history.replaceState(null,'',location.pathname+location.hash);
-  const lk=location.hash.match(/^#anmelden\/(magiclink|signup|invite)\/([\w-]+)$/);
-  if(!session)return lk?rLinkLogin(lk[1],lk[2]):rLoginLive();
-  if(lk)history.replaceState(null,'',location.pathname);
+  // Link aus einer E-Mail, während jemand angemeldet ist: Die Maske löst ihn ein und fragt das Passwort ab
+  if(!session||/^#anmelden\/\w+\/[\w-]+$/.test(location.hash))return zurAnmeldung();
+  try{sessionStorage.removeItem('wm-n')}catch(e){}
+  // Zugang verlängern, solange jemand das Cockpit benutzt
+  fetch('/__login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:session.access_token})}).catch(()=>{});
   DB.mail=session.user.email;try{localStorage.setItem('wm-mail',DB.mail)}catch(e){}
   const {data:prof}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
   if(!prof)return rLoginLive('noaccess');
@@ -2325,7 +2315,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-29-4';
+const APP_V='2026-12-29-5';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});

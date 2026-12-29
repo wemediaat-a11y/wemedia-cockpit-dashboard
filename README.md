@@ -3,12 +3,13 @@
 Modulares Agentur-Dashboard (Prototyp, statisch). Deploy auf Vercel: Framework „Other“, kein Build.
 
 
-## Passwortschutz
-Die ganze Seite ist über `middleware.js` (Vercel Routing Middleware) mit einem Team-Passwort geschützt – gleiches Passwort für Cockpit und CRM. Im Code liegt nur ein Hash.
-Öffentlich bleiben nur: Terminbuchung im CRM (`?book=1`) und der Kunden-Fragebogen im Cockpit (`?onboarding=…`).
-Abmelden: `/__logout`.
-Passwort ändern: `node -e "const c=require(\"crypto\");const t=c.pbkdf2Sync(process.argv[1],\"wemedia-cockpit-v1\",100000,32,\"sha256\").toString(\"hex\");console.log(c.createHash(\"sha256\").update(t).digest(\"hex\"))" "NEUES-PASSWORT"` und den Wert bei `TOKEN_HASH` in **beiden** Repos eintragen.
-
+## Anmeldung
+Eine einzige Maske für alle (`middleware.js`): E-Mail und persönliches Passwort (Supabase). Danach landet jeder in seinem Bereich. Kein gemeinsames Team-Passwort mehr.
+- Die Maske meldet bei Supabase an und schickt die Sitzung an `/__login`. Dort wird die Unterschrift geprüft und ob es ein Team-Profil gibt, dann öffnet ein HttpOnly-Cookie die Seite für 30 Tage. Daten gibt es nur mit gültiger Sitzung (RLS).
+- „Passwort vergessen oder noch keines?“ und die Einladung schicken einen Link (`login-link`), der zu „Dein Passwort“ führt.
+- Das CRM hat keine eigene Anmeldung: Das Cockpit reicht die Sitzung per Formular weiter, `darf_crm()` entscheidet.
+- Öffentlich bleiben: Terminbuchung im CRM (`?book=1`), Kunden-Fragebogen (`?onboarding=…`) und Freigabe-Seite (`/kunde`).
+- Abmelden: `/__logout`.
 
 ## Projekte & To-dos (internes Projektmanagement)
 Eigener Bereich im Cockpit (`projekte.js`, `projekte.css`): Aufgaben im Team zuschieben, Arbeitsschritte je Person, Kommentare, lückenloser Verlauf, Board, Projekte, Tagesreport (werktags 16:30) und WE-Update (Mittwoch 10:30).

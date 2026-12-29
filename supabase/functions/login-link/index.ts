@@ -1,4 +1,4 @@
-// WEMEDIA login-link: Login-Link und Einladung per E-Mail über Resend (die eingebauten Supabase-Mails gehen nur an Projektmitglieder).
+// WEMEDIA login-link: Link zum Festlegen des Passworts und Einladung per E-Mail über Resend (die eingebauten Supabase-Mails gehen nur an Projektmitglieder).
 //   {email}                    → öffentlich: schickt einen Login-Link, wenn die Adresse in profiles, invites oder team_mail steht. Antwort ist immer gleich.
 //   {email, einladung:true}    → Einladung mit Anleitung; nur für Admins (Login) oder mit „ticket“ aus agent_tickets (purpose 'einladung').
 //   {email, einladung:true, vorschau:true} → verschickt nichts, gibt genau diese E-Mail zurück {an, von, betreff, html, zuletzt}.
@@ -20,14 +20,14 @@ const AUFGABE: Record<string, string> = {
 };
 // Eine Stelle für Versand und Vorschau, damit beides immer gleich aussieht
 function brief(einladung: boolean, name: string, rolle: string, link: string) {
-  const vor = String(name || "").split(" ")[0], ktext = einladung ? "Einladung annehmen" : "Jetzt anmelden";
-  const text1 = einladung ? `du bist zum WEMEDIA Cockpit eingeladen. ${AUFGABE[rolle] ?? "Dort planen wir Beiträge und Kampagnen für unsere Kunden."}` : "hier ist dein Login-Link für das WEMEDIA Cockpit.";
+  const vor = String(name || "").split(" ")[0], ktext = "Passwort festlegen";
+  const text1 = einladung ? `du bist zum WEMEDIA Cockpit eingeladen. ${AUFGABE[rolle] ?? "Dort planen wir Beiträge und Kampagnen für unsere Kunden."}` : "mit diesem Link legst du dein Passwort für das WEMEDIA Cockpit fest und bist gleich angemeldet.";
   const danach = [
-    "Fragt die Seite zuerst nach dem Team-Passwort, bekommst du es von Camillo.",
-    `Der Link gilt eine Stunde und nur einmal. Ist er abgelaufen, öffne ${SEITE.replace(/^https:\/\/|\/$/g, "")}, gib diese E-Mail-Adresse ein und du bekommst einen neuen.`,
+    `Ab dann meldest du dich immer auf ${SEITE.replace(/^https:\/\/|\/$/g, "")} mit deiner E-Mail-Adresse und deinem Passwort an.`,
+    "Der Link gilt eine Stunde und nur einmal. Ist er abgelaufen, klick auf der Anmeldeseite auf „Passwort vergessen oder noch keines?“.",
   ];
   return {
-    betreff: einladung ? "Einladung zum WEMEDIA Cockpit" : "Dein Login-Link für das WEMEDIA Cockpit",
+    betreff: einladung ? "Einladung zum WEMEDIA Cockpit" : "Dein Passwort für das WEMEDIA Cockpit",
     text: `Hallo ${vor},\n\n${text1}\n\n${ktext}: ${link}\n\n${danach.join("\n\n")}\n\nWEMEDIA Cockpit`,
     html: rahmen(`<p style="margin:0 0 14px;font-size:24px;line-height:1.25;font-weight:bold;color:${M.text}">Hallo ${esc(vor)},</p><p style="margin:0 0 24px">${esc(text1)}</p>` + knopf(ktext, esc(link))
       + `<div style="border-top:1px solid ${M.linie};margin:28px 0 0;padding-top:18px">${danach.map((x, i) => `<p style="margin:${i ? 10 : 0}px 0 0;font-size:13px;line-height:1.55;color:${M.grau}">${esc(x)}</p>`).join("")}</div>`),
@@ -59,13 +59,13 @@ Deno.serve(async (req) => {
     }
 
     // Zu welchem Login gehört die Adresse? team_mail = echte Postfächer zu Logins mit Platzhalter-Adresse
-    let login = "", name = "", rolle = "", an = email;
+    let login = "", name = "", rolle = "", an = email, p0 = "";
     const { data: p } = await sb.from("profiles").select("id,email,name,role").eq("email", email).maybeSingle();
-    if (p) { login = p.email; name = p.name; rolle = p.role; }
+    if (p) { login = p.email; name = p.name; rolle = p.role; p0 = p.id; }
     if (!login) {
-      const { data: m } = await sb.from("team_mail").select("profiles(email,name,role)").eq("mail", email).eq("aktiv", true).maybeSingle();
+      const { data: m } = await sb.from("team_mail").select("profiles(id,email,name,role)").eq("mail", email).eq("aktiv", true).maybeSingle();
       // deno-lint-ignore no-explicit-any
-      const q = (m as any)?.profiles; if (q) { login = q.email; name = q.name; rolle = q.role; }
+      const q = (m as any)?.profiles; if (q) { login = q.email; name = q.name; rolle = q.role; p0 = q.id; }
     }
     if (!login) {
       const { data: i } = await sb.from("invites").select("email,name,role").eq("email", email).maybeSingle();
@@ -89,6 +89,16 @@ Deno.serve(async (req) => {
 
     const key = Deno.env.get("RESEND_API_KEY");
     if (!key) return json({ error: "Mailversand ist noch nicht eingerichtet" }, 503);
+    // Login mit Platzhalter-Adresse (.test): ab jetzt gilt das echte Postfach, damit die Anmeldung mit dieser E-Mail klappt
+    if (/\.test$/.test(login) && p0) {
+      const { error: e1 } = await sb.auth.admin.updateUserById(p0, { email: an, email_confirm: true });
+      if (e1) throw e1;
+      const { error: e2 } = await sb.from("profiles").update({ email: an }).eq("id", p0);
+      if (e2) throw e2;
+      await sb.from("invites").update({ email: an }).eq("email", login);
+      await sb.from("events").insert({ type: "team.email", payload: { from: login, to: an, by: "login-link" } });
+      login = an;
+    }
     const { data: g, error } = await sb.auth.admin.generateLink({ type: "magiclink", email: login });
     if (error) throw error;
     const link = `${SEITE}#anmelden/${g.properties.verification_type}/${g.properties.hashed_token}`;
