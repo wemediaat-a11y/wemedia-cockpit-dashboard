@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=48">
+<link rel="stylesheet" href="projekte.css?v=49">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -729,21 +729,21 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Weiter zur Vorschau</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=48"></script>
-<script src="protokoll.js?v=48"></script>
-<script src="wissen.js?v=48"></script>
-<script src="skript.js?v=48"></script>
-<script src="meta.js?v=48"></script>
-<script src="beitrag.js?v=48"></script>
-<script src="briefing.js?v=48"></script>
-<script src="performance.js?v=48"></script>
-<script src="grafik.js?v=48"></script>
-<script src="heute.js?v=48"></script>
-<script src="bericht.js?v=48"></script>
-<script src="angebot.js?v=48"></script>
-<script src="prozess.js?v=48"></script>
-<script src="bereiche.js?v=48"></script>
-<script src="projekte.js?v=48"></script>
+<script src="iso.js?v=49"></script>
+<script src="protokoll.js?v=49"></script>
+<script src="wissen.js?v=49"></script>
+<script src="skript.js?v=49"></script>
+<script src="meta.js?v=49"></script>
+<script src="beitrag.js?v=49"></script>
+<script src="briefing.js?v=49"></script>
+<script src="performance.js?v=49"></script>
+<script src="grafik.js?v=49"></script>
+<script src="heute.js?v=49"></script>
+<script src="bericht.js?v=49"></script>
+<script src="angebot.js?v=49"></script>
+<script src="prozess.js?v=49"></script>
+<script src="bereiche.js?v=49"></script>
+<script src="projekte.js?v=49"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -1403,12 +1403,12 @@ const onbLegacy=()=>allClients().filter(c=>!c.fromDeal&&!obDone(c));
 const socialClients=()=>allClients().filter(c=>!c.fromDeal||obDone(c));
 const cliTile=c=>{const lg=cliLogo(c);return `<span class="co glas ${lg?(lg.voll?'logo voll':'logo'):''}">${lg?`<img src="${esc(lg.src)}" alt="" loading="lazy">`:esc(String(c.name||'?').replace(/^(Das|Der|Die)\s+/i,'')[0].toUpperCase())}</span>`};
 function rOnbList(){const root=$('#onbl-root');if(!root)return;const byN=(a,b)=>String(a.name).localeCompare(String(b.name),'de');
-  const st=c=>{const b=S.brands[c.id],o=b&&b.ob;const done=o?OBS.filter(s=>o.st&&o.st[s.id]==='done').length:0;return {started:!!o,done,pct:Math.round(done/OBS.length*100),cur:OBS[Math.min((o&&o.step)||0,OBS.length-1)],at:o&&o.doneAt}};
+  const st=c=>{const b=S.brands[c.id],o=b&&b.ob;const done=o?OBS.filter(s=>o.st&&o.st[s.id]==='done').length:0;return {started:done>0,done,pct:Math.round(done/OBS.length*100),cur:OBS[Math.min((o&&o.step)||0,OBS.length-1)],at:o&&o.doneAt}};
   const who=id=>{const u=(S.users||[]).find(x=>x.id===id);return u?u.name:''};
   const neu=onbNew().sort(byN),alt=onbLegacy().sort(byN),fertig=allClients().filter(obDone).sort(byN),laufend=neu.filter(c=>st(c).started).length;
   if(!root.dataset.on){root.dataset.on='1';root.innerHTML=`<div class="hero pm-hero"><div><div class="pills"><span>Modul · Onboarding</span><span id="onbl-date"></span></div><h1>Onboarding</h1><p>Neue Kunden kommen vom Vertrieb hier an. Du führst sie Schritt für Schritt durch – <b>sobald das Onboarding abgeschlossen ist, steht der Kunde automatisch in Social Media</b>.</p></div><div class="iso" data-iso="kunde" data-iso-bg="0" data-iso-cap="0"></div></div><div class="grid g-4" id="onbl-kpis" style="margin-bottom:var(--gap)"></div><div id="onbl-body"></div>`;if(window.isoMount)isoMount(root)}
   $('#onbl-date').textContent=new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
-  $('#onbl-kpis').innerHTML=[['Neu vom Vertrieb',neu.length,neu.length?'warten auf ihr Onboarding':'gerade niemand in der Warteschlange',neu.length>0],['Davon begonnen',laufend,neu.length-laufend?`${neu.length-laufend} noch nicht gestartet`:'alles in Arbeit',false],['Bestandskunden',alt.length,'Markenprofil nachtragen',false],['Abgeschlossen',fertig.length,'stehen in Social Media',false]].map(x=>`<div class="card kpi ${x[3]?'hot':''}"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('');
+  $('#onbl-kpis').innerHTML=[['Neu vom Vertrieb',neu.length,neu.length?'warten auf ihr Onboarding':'gerade niemand in der Warteschlange',neu.length>0],['Davon begonnen',laufend,neu.length-laufend?`${neu.length-laufend} noch nicht gestartet`:neu.length?'alles in Arbeit':'nichts offen',false],['Bestandskunden',alt.length,'Markenprofil nachtragen',false],['Abgeschlossen',fertig.length,'stehen in Social Media',false]].map(x=>`<div class="card kpi ${x[3]?'hot':''}"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('');
   const card=(c,legacy)=>{const s=st(c),d=c.fromDeal||{},von=who(d.owner);return `<div class="card cl obl-card" data-go="onb:${c.id}"><div class="hd">${cliTile(c)}<div><b>${esc(c.name)}</b><span>${[c.branche,legacy?'Bestandskunde':d.wonAt?'übergeben am '+dDE(d.wonAt)+(von?' von '+esc(von):''):'vom Vertrieb übergeben'].filter(Boolean).map((x,i)=>i?x:esc(x)).join(' · ')}</span></div>${betrPill(c).replace('class="pill betr"','class="pill betr" style="margin-left:auto"')}${pkgOf(c)?`<span class="pill" style="margin-left:${betrPill(c)?'6px':'auto'};background:var(--lav);color:var(--lav-ink)">${esc(pkgOf(c).short)}</span>`:''}</div>
     <div class="ob-step"><span>${s.started?`Schritt ${Math.min(s.done+1,OBS.length)} von ${OBS.length}`:'Noch nicht begonnen'}</span><b>${s.started?esc(s.cur.t):esc(OBS[0].t)}</b></div><div class="bar"><i class="${s.pct<50?'lo':s.pct<80?'mid':''}" style="width:${s.pct}%"></i></div>
     <div class="plan"><span>${s.done} von ${OBS.length} Schritten erledigt</span><span class="go">${s.started?'Fortsetzen':legacy?'Nachtragen':'Onboarding starten'} →</span></div></div>`};
@@ -1643,7 +1643,7 @@ const OBS=[
   how:['Übersicht durchgehen – offene Punkte sind gelb markiert und anklickbar.','„Onboarding abschließen“ klicken – fertig. Bei neuen Kunden bekommst du danach die Aufgabe für den ersten Redaktionsplan.']}
 ];
 function obData(c,b){b.ob=b.ob||{step:0,st:{},d:{}};const d=b.ob.d;if(!d.acc)d.acc={};if(d.email==null)d.email=(c.firma&&c.firma.email)||((S.users.find(u=>u.client===c.id)||{}).email)||'';if(d.approverName==null)d.approverName=c.contact||'';if(d.approverEmail==null)d.approverEmail=d.email;if(d.vertrag==null)d.vertrag=!!b.onb.vertrag;if(d.phone==null)d.phone=(c.firma&&c.firma.phone)||'';if(!d.tonesInit){d.tonesInit=true;d.tones=[];d.anrede=/Sie-Form/.test(b.tone)?'Sie':'Du';d.toneNote=(b.tone||'').replace(/\s*(Du|Sie)-Form\.?/g,'').trim()}return d}
-function obState(c){const b=brand(c.id),o=b.ob||{st:{},step:0};const done=OBS.filter(s=>o.st&&o.st[s.id]==='done').length;return {done,cur:Math.min(o.step||0,OBS.length-1),started:!!b.ob,doneAt:o.doneAt||null,pct:Math.round(done/OBS.length*100)}}
+function obState(c){const b=brand(c.id),o=b.ob||{st:{},step:0};const done=OBS.filter(s=>o.st&&o.st[s.id]==='done').length;return {done,cur:Math.min(o.step||0,OBS.length-1),started:done>0,doneAt:o.doneAt||null,pct:Math.round(done/OBS.length*100)}}
 const agency=()=>{S.agency=S.agency||{metaId:'',tiktokId:'',mcc:'',email:'social@wemedia.at'};return S.agency};
 function accItems(c){const pf=c.pf||[],A=agency(),meta=pf.includes('IG')||pf.includes('FB');const L=[];
   if(meta)L.push({id:'meta',t:'Meta Business Suite',s:'Facebook-Seite, Instagram-Konto & Werbekonto',steps:['business.facebook.com öffnen und mit dem Konto anmelden, das die Seite verwaltet.','Einstellungen → Benutzer → Partner → „Partner hinzufügen“ → „Partner Zugriff auf deine Assets gewähren“.',`Business-ID von WEMEDIA eintragen: ${A.metaId||'(ID siehe unten eintragen)'}`,'Facebook-Seite, Instagram-Konto und Werbekonto auswählen und „Volle Kontrolle“ geben.','Wir prüfen danach in unserer Business Suite unter „Partner-Assets“, ob alles angekommen ist.']});
@@ -2317,7 +2317,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-29-6';
+const APP_V='2026-12-29-7';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
