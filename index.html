@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=45">
+<link rel="stylesheet" href="projekte.css?v=46">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -716,6 +716,7 @@ td.r,th.r{text-align:right}
   <div class="field"><label>Warum angepasst? (lernt der Agent)</label><input id="ms-note" placeholder="z. B. Du-Form statt Sie, kürzer, kein Rabatt-Wording"></div>
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn warn" id="ms-reject">Verwerfen</button><button class="btn primary" id="ms-accept">Angepasst übernehmen</button></div></div></div>
 <div class="modal" id="m-rep"><div class="box"><div class="bv-k"><div><h2 id="rp-t"></h2><p class="sub" id="rp-k" style="margin:2px 0 0"></p></div></div><div class="rp"><div><div class="field"><label for="rp-t1">Das Wichtigste</label><textarea id="rp-t1" maxlength="1500"></textarea></div><div class="field"><label for="rp-t2">So geht es weiter</label><textarea id="rp-t2" maxlength="1000"></textarea></div><p class="sub">Die Texte sind ein Vorschlag aus den Zahlen. Bitte kurz anpassen, der Report geht erst raus, wenn du ihn selbst verschickst.</p><label class="rp-ok"><input type="checkbox" id="rp-ok" checked> Report danach als erledigt abhaken</label><p class="err" id="rp-err" role="alert"></p></div><div id="rp-pdf"></div></div><div class="mf"><button class="btn ghost" data-close type="button">Schließen</button><button class="btn primary" id="rp-los" type="button">PDF herunterladen</button></div></div></div>
+<div class="modal" id="m-ang"><div class="box"><div class="bv-k"><div><h2 id="an-t"></h2><p class="sub" id="an-k" style="margin:2px 0 0"></p></div></div><div class="rp"><div><p class="an-sd" id="an-sd" aria-live="polite"></p><div class="field"><label for="an-an">An</label><input id="an-an" type="email" autocomplete="off"></div><div class="field"><label for="an-be">Betreff</label><input id="an-be" maxlength="200"></div><div class="field"><label for="an-tx">Text der E-Mail</label><textarea id="an-tx" maxlength="6000"></textarea></div><p class="sub">Das PDF hängt automatisch an. Du bekommst eine Kopie, und Antworten kommen direkt zu dir.</p><p class="err" id="an-err" role="alert"></p></div><div id="an-pdf"></div></div><div class="mf"><a class="btn ghost" id="an-dl" hidden>PDF herunterladen</a><button class="btn ghost" data-close type="button">Schließen</button><button class="btn" id="an-test" type="button">Test an mich</button><button class="btn primary" id="an-los" type="button">An Kunden verschicken</button></div></div></div>
 <div class="modal" id="m-wp"><div class="box"><div class="bv-k"><h2>Wissen prüfen</h2><select class="sel" id="wp-k" aria-label="Kunde"></select></div><div class="wp-l"><i id="wp-bar"></i></div><div id="wp-b" aria-live="polite"></div><div class="wp-f" id="wp-f"><button type="button" class="btn" data-wpt="nein">Stimmt nicht</button><button type="button" class="btn" data-wpt="edit">Ändern</button><button type="button" class="btn ghost" data-wpt="weiter">Überspringen</button><button type="button" class="btn primary" data-wpt="ok">Stimmt</button></div><div class="wp-u"><button type="button" class="link" data-wpt="zurueck">Letzten Schritt zurück</button><span id="wp-s"></span><button type="button" class="link" data-close>Später weiter</button></div></div></div>
 <div class="modal" id="m-bild"><div class="box"><div class="bv-k"><h2 id="bv-t"></h2><div class="tabs" id="bv-v" hidden></div></div><div class="bv"><div id="bv-l"></div><div id="bv-r"></div></div><div class="mf" id="bv-f"></div></div></div>
 <div class="modal" id="m-abg"><div class="box"><h2 id="ab-t"></h2><ul class="ab-l" id="ab-l"></ul><div class="mf" id="ab-f"></div></div></div>
@@ -728,20 +729,21 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Weiter zur Vorschau</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=45"></script>
-<script src="protokoll.js?v=45"></script>
-<script src="wissen.js?v=45"></script>
-<script src="skript.js?v=45"></script>
-<script src="meta.js?v=45"></script>
-<script src="beitrag.js?v=45"></script>
-<script src="briefing.js?v=45"></script>
-<script src="performance.js?v=45"></script>
-<script src="grafik.js?v=45"></script>
-<script src="heute.js?v=45"></script>
-<script src="bericht.js?v=45"></script>
-<script src="prozess.js?v=45"></script>
-<script src="bereiche.js?v=45"></script>
-<script src="projekte.js?v=45"></script>
+<script src="iso.js?v=46"></script>
+<script src="protokoll.js?v=46"></script>
+<script src="wissen.js?v=46"></script>
+<script src="skript.js?v=46"></script>
+<script src="meta.js?v=46"></script>
+<script src="beitrag.js?v=46"></script>
+<script src="briefing.js?v=46"></script>
+<script src="performance.js?v=46"></script>
+<script src="grafik.js?v=46"></script>
+<script src="heute.js?v=46"></script>
+<script src="bericht.js?v=46"></script>
+<script src="angebot.js?v=46"></script>
+<script src="prozess.js?v=46"></script>
+<script src="bereiche.js?v=46"></script>
+<script src="projekte.js?v=46"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -761,7 +763,7 @@ const MODULES=[
 ];
 const ROLES={
   admin:{name:'Super-Admin',mods:['home','freigaben','projekte','crm','onboarding','social','grafik','performance','portal','team'],desc:'Geschäftsführung – sieht alles, verwaltet Team & Rechte'},
-  sales:{name:'Setter / Closer',mods:['home','projekte','crm'],desc:'Nur CRM: Leads, Calls, KI-Sales-Agent'},
+  sales:{name:'Setter / Closer',mods:['home','projekte','crm'],desc:'Nur CRM: Leads, Termine, Angebote'},
   smm:{name:'Social Media Manager:in',mods:['home','projekte','onboarding','social','grafik','performance','portal'],desc:'Kunden, Redaktionspläne, Freigaben, Kampagnen'},
   grafik:{name:'Grafiker:in',mods:['home','projekte','grafik'],desc:'Aufgaben, Marken & Korrekturen'},
   performance:{name:'Performance Marketing',mods:['home','projekte','performance','portal'],desc:'Kampagnen, Ads & Reporting'},
@@ -862,7 +864,7 @@ function startZiel(){const h=startAlt?'':START_HASH.slice(1);startAlt=true;const
 function enter(){$('#login').hidden=true;$('#app').hidden=false;updateBell();const m=me();$('#who').innerHTML=`<span class="avatar sm">${m.user.role==='kunde'?m.user.id:teamBild(m.user.name,m.user.id)}</span><div><b>${esc(m.user.name)}</b><span>${m.name}</span></div>`;$('#rolepill').textContent=m.name;$('#side-av').innerHTML=m.user.role==='kunde'?esc(m.user.id):teamBild(m.user.name,esc(m.user.id));$('#side-name').textContent=m.user.name.split(' ')[0];$('#top-cta').hidden=!S.access[S.role].includes('social');
     renderNav();location.hash=startZiel();route();pmBoot();pzStart()}
 const NAV_GROUPS=[
-  {id:'crm',name:'CRM',role:'Setter / Closer',items:[['crm:dashboard','Dashboard'],['crm:pipeline','Pipeline'],['crm:contacts','Kontakte'],['crm:activities','Aktivitäten'],['crm:emails','E-Mails'],['crm:calendar','Kalender'],['crm:reports','Reports'],['crm:agent','KI-Agent']],count:()=>openTasks().filter(t=>t.kind==='offer').length},
+  {id:'crm',name:'CRM',role:'Setter / Closer',items:[['crm:dashboard','Dashboard'],['crm:pipeline','Pipeline'],['crm:contacts','Kontakte'],['crm:activities','Aktivitäten'],['crm:emails','E-Mails'],['crm:calendar','Kalender'],['crm:reports','Reports']],count:()=>openTasks().filter(t=>t.kind==='offer').length},
   {id:'social',name:'Social Media',role:'Social Media Manager:in',items:[['onboarding','Onboarding'],['social:kunden','Kunden'],['social:freigaben','Kundenfreigaben'],['social:kalender','Kalender'],['social:pipeline','Produktion'],['portal','Kundenansicht']],count:()=>openCount()+openSugg().length+onbOpen().length},
   {id:'grafik',name:'Grafik & Content',role:'Grafiker:in',items:[['grafik','Aufgaben & Kunden']],count:()=>grAuf().filter(a=>a.st!=='fertig').length},
   {id:'performance',name:'Performance',role:'Werbung & Reports',items:[['performance','Kampagnen & Reports']],count:()=>allClients().reduce((n,c)=>n+pfTodo(c,pfD).filter(t=>t.wer==='wir').length,0)}];
@@ -1374,19 +1376,19 @@ function rPortal(){const c=cl(myClient()||planClient)||allClients()[0],cid=c?c.i
 // ---------- CRM → Kunde (Onboarding-Automatik) ----------
 window.addEventListener('message',e=>{const m=e.data;if(!m||typeof m.type!=='string'||![CRM_URL,location.origin].includes(e.origin))return;if(m.type==='wemedia.crm.stats'){S.crmStats=m.stats;save();if((location.hash.replace('#','')||'home')==='home'&&S.role)rHome();return}if(!m.type.startsWith('wemedia.deal.'))return;
   if(m.type==='wemedia.deal.proposal'){S.tasks=S.tasks||[];if(!S.tasks.find(t=>t.kind==='offer'&&t.dealId===m.deal.id&&!t.done))S.tasks.unshift({id:Date.now(),kind:'offer',dealId:m.deal.id,title:`Angebot offen · ${m.deal.company} – Closer wählt Paket`,sub:`CRM · „${m.deal.title}“ · ${eur(m.deal.value)}${m.deal.need?` · Budget ${eur(m.deal.need.budget)}/Monat · ${m.deal.need.goal}`:''}`,for:'admin',done:false,at:TODAY});save();if(S.role==='admin'){toast(`✦ ${m.deal.company} ist auf „Angebot“ – der Closer wählt das Paket, du wirst informiert, sobald das Angebot raus ist`,7000)}updateBell();return}
-  if(m.type==='wemedia.deal.offer'){S.tasks=(S.tasks||[]).map(t=>t.kind==='offer'&&t.dealId===m.deal.id?{...t,done:true,doneAt:TODAY,doneText:`✓ Angebot angelegt und an Kunden verschickt · ${m.deal.company}${m.deal.pkgName?' · '+m.deal.pkgName:''} · ${eur(m.deal.total)}`}:t);save();updateBell();if(S.role==='admin')toast(`✓ Angebot angelegt und an Kunden verschickt · ${m.deal.company}`,5000);return}
+  if(m.type==='wemedia.deal.offer'){S.tasks=(S.tasks||[]).map(t=>t.kind==='offer'&&t.dealId===m.deal.id?{...t,done:true,doneAt:TODAY,doneText:`✓ Angebot an Kunden verschickt · ${m.deal.company}${m.deal.pkgName?' · '+m.deal.pkgName:''} · ${eur(m.deal.total)}`}:t);save();updateBell();if(S.role==='admin')toast(`✓ Angebot an Kunden verschickt · ${m.deal.company}`,5000);return}
   onboardFromDeal(m)});
 const openTasks=()=>(S.tasks||[]).filter(t=>!t.done&&(t.for===S.role||S.role==='admin'));
 function updateBell(){if(S.role){renderNav();syncNav()}const d=$('#notif-n');if(!d)return;const n=htGlocke().length;d.textContent=n;d.hidden=!n}
 function slug(n){return n.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'')}
 function onboardFromDeal(m){const d=m.deal;let c=allClients().find(x=>x.name.toLowerCase()===d.company.toLowerCase());const existed=!!c;
   if(!c){c={id:Date.now(),name:d.company,handle:slug(d.company),branche:d.branche||'Handwerk',pf:['IG','FB'],soll:8,smm:'NA',gr:'AR',followers:'—',v:((S.clients.length+3)%8)+1,contact:d.contact,fromDeal:{id:d.id,title:d.title,value:d.value,source:d.source,owner:d.owner,wonAt:d.wonAt,summary:m.summary||'',offer:d.offer||null},firma:d.firma||null,goal:d.goal||'',createdAt:TODAY};if(d.firma&&d.firma.branche)c.branche=d.firma.branche;applyPackage(c,d.pkg||(d.offer&&d.offer.pkg)||'growth',(d.offer&&d.offer.modules)||[]);S.clients.push(c);
-    const b=brand(c.id);const budget=(m.summary||'').match(/(\d[\d.]*)\s*€/);b.proposal={from:'Call-Mitschrift · Sales-Agent',note:m.summary||'',budget:d.adBudget||(budget?+budget[1].replace('.',''):1000)};b.adBudget=b.proposal.budget;
-    b.learned.unshift({text:`Aus dem Verkaufsgespräch: ${(m.summary||'').split('. ').slice(1,3).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean).join('. ')||'Ziele und Budget übernommen'}.`,src:'CRM · Deal „'+d.title+'“',at:'Heute'});
+    const b=brand(c.id);b.proposal={from:'Übergabe aus dem CRM',note:m.summary||'',budget:+d.adBudget||0};if(b.proposal.budget)b.adBudget=b.proposal.budget;
+    if((m.summary||'').trim())b.learned.unshift({text:`Aus dem Verkaufsgespräch: ${m.summary.trim()}`,src:'CRM · Deal „'+d.title+'“',at:'Heute'});
     const topics=[['Vorstellung: Wer wir sind','Feed'],['Team-Einblick','Carousel'],['Hinter den Kulissen','Reel'],['Erstes Angebot für Neukunden','Feed']];
     if(c.soll>0)topics.slice(0,Math.min(4,c.soll)).forEach((t,i)=>S.posts.push({id:Date.now()+i+1,client:c.id,title:t[0],type:t[1],date:shift(DEF_DATE,i*6),pf:'Instagram + Facebook',status:'konzept',v:((c.v+i)%8)+1,caption:captionFor(c,t[0]),hashtags:'#'+c.handle.replace(/\./g,''),comments:[{who:'Agent',text:'Konzept-Vorschlag vom Content-Agent aus dem Markenprofil-Entwurf. Bitte prüfen oder anpassen.',at:'Heute'}]}));
     const fp=BRIEF_AUTO&&c.soll>0?S.posts.filter(p=>p.client===c.id)[0]:null;if(fp)addSugg({key:'briefing:'+fp.id,kind:'briefing',agent:'Content-Agent',client:c.id,ref:fp.id,title:'Briefing für „'+fp.title+'“',text:briefingFor(fp,''),why:'Erster Beitrag des neuen Kunden – aus Markenprofil-Entwurf und Call-Notizen.'});
-    S.camps.push({id:Date.now()+99,client:c.id,name:'Startkampagne · '+(d.title||'Leads'),goal:'Leads',pf:'Meta',start:DEF_START,end:DEF_END,budget:b.proposal.budget,aud:'Umkreis 20 km · Zielgruppe laut Call',cre:[topics[3][0]],status:'entwurf',comments:[{who:'Agent',text:`Budget-Vorschlag ${eur(b.proposal.budget)} laut Verkaufsgespräch. Startet erst nach Freigabe durch ${d.contact||'den Kunden'}.`,at:'Heute'}]});
+    S.camps.push({id:Date.now()+99,client:c.id,name:'Startkampagne · '+(d.title||'Leads'),goal:'Leads',pf:'Meta',start:DEF_START,end:DEF_END,budget:b.proposal.budget,aud:'',cre:[topics[3][0]],status:'entwurf',comments:[{who:'Agent',text:`${b.proposal.budget?`Budget ${eur(b.proposal.budget)} laut Angebot.`:'Budget fehlt noch, bitte eintragen.'} Startet erst nach Freigabe durch ${d.contact||'den Kunden'}.`,at:'Heute'}]});
     if(d.email&&!S.users.find(u=>u.email===d.email))S.users.push({id:(d.contact||d.company).split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(),name:d.contact||d.company,email:d.email,role:'kunde',client:c.id,invited:false});}
   else if(m.type==='wemedia.deal.handoff'){brand(c.id).onb.vertrag=true}
   save();if(S.role&&S.access[S.role].includes('social')){rAll();toast(existed?`${c.name}: Übergabe aus CRM bestätigt`:`✦ Neuer Kunde aus CRM: ${c.name} – Profil, Markenprofil-Vorschlag, 4 Konzepte und Startkampagne angelegt · antippen zum Öffnen`,7000);const t=$('#toast');t.style.cursor='pointer';t.onclick=()=>{profClient=planClient=c.id;kpTab='profil';location.hash='kunde';if(location.hash==='#kunde')route()}}}
@@ -1513,7 +1515,7 @@ function rKunde(){const c=cl(profClient)||allClients()[0];if(!c){location.hash='
   const n=planned(c.id),fg=ps.filter(p=>p.status==='freigabe').length,ae=ps.filter(p=>p.status==='aenderung').length,ak=ks.filter(k=>k.status==='aktiv'),kf=ks.filter(k=>['freigabe','aenderung'].includes(k.status));
   $('#kp-kpis').innerHTML=[nurAds(c)?['Kampagnen vereinbart',esc(c.kamp||'–'),[c.kamp?'pro '+(c.kampZeit||'Monat'):'',c.creat?esc(c.creat)+' Creatives pro Kampagne':''].filter(Boolean).join(' · ')||'Reiner Performance-Kunde']:[fokus().label.split(' ')[0]+' geplant',c.soll?`${brSoll(c,fokus().ym).n} / ${c.soll}`:'–',c.soll?`Planung bis ${lastDate(c.id)}`:'Keine organischen Beiträge im Paket'],['Freigaben offen',fg+kf.length,`${fg} Beiträge · ${kf.length} Kampagnen-Budgets${ae?` · ${ae} Änderung`:''}`],['Kampagnen aktiv',ak.length,`${eur(sum(ak,k=>k.budget))} Budget · ${eur(sum(ak,k=>k.spend))} ausgegeben`],['Zu tun',brZahl(c,'social'),(o=>o?htZ(o,'Beitrag','Beiträge')+' noch ohne Bild':'prüfen und Änderungen')(ps.filter(p=>!grBild(p)&&['konzept','intern'].includes(p.status)).length)]].map(x=>`<div class="card kpi"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('');mtKachel(c);ptZeile(c);
   $('#kp-learn').textContent=`Lernstand ${learnScore(c.id)} %`;
-  const prop=b.proposal?`<div class="alert" style="display:block;background:var(--accent-soft);color:var(--ink);font-weight:400"><div style="display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:6px"><span class="co" style="width:26px;height:26px;background:var(--accent);font-size:12px">✦</span>Vorschlag vom Sales-Agent – aus der Call-Mitschrift</div><div style="font-size:13px;color:var(--muted);margin-bottom:10px">${esc(b.proposal.note.slice(0,260))}${b.proposal.note.length>260?' …':''}</div><div style="font-size:13px;margin-bottom:10px">Markenprofil unten wurde aus Branche <b>${esc(c.branche)}</b> + Gesprächsnotizen vorbefüllt. Werbebudget (Ad-Spend) laut Gespräch: <b>${eur(b.proposal.budget)}/Monat</b> – das ist der Rahmen für Kampagnen.</div><div style="display:flex;gap:8px"><button class="btn primary sm" id="kb-accept">Vorschlag bestätigen</button><button class="btn sm" id="kb-edit">Erst anpassen</button></div></div>`:'';
+  const prop=b.proposal?`<div class="alert" style="display:block;background:var(--accent-soft);color:var(--ink);font-weight:400"><div style="display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:6px"><span class="co" style="width:26px;height:26px;background:var(--accent);font-size:12px">✦</span>Übergabe aus dem CRM</div>${b.proposal.note?`<div style="font-size:13px;color:var(--muted);margin-bottom:10px">${esc(b.proposal.note.slice(0,260))}${b.proposal.note.length>260?' …':''}</div>`:''}<div style="font-size:13px;margin-bottom:10px">Markenprofil unten wurde aus Branche <b>${esc(c.branche)}</b> + Gesprächsnotizen vorbefüllt. Werbebudget (Ad-Spend): <b>${b.proposal.budget?eur(b.proposal.budget)+'/Monat':'fehlt noch'}</b>. Das ist der Rahmen für Kampagnen.</div><div style="display:flex;gap:8px"><button class="btn primary sm" id="kb-accept">Vorschlag bestätigen</button><button class="btn sm" id="kb-edit">Erst anpassen</button></div></div>`:'';
   $('#kp-brand').innerHTML=prop+`<div class="field"><label>Positionierung</label><textarea id="kb-pos" style="min-height:56px">${esc(b.pos)}</textarea></div><div class="field"><label>Tonalität</label><textarea id="kb-tone" style="min-height:56px">${esc(b.tone)}</textarea></div><div class="field"><label>Zielgruppe</label><input id="kb-aud" value="${esc(b.aud)}"></div>
     <div class="f-row"><div class="field"><label>Do</label><div class="chips">${b.dos.map(x=>`<i class="yes">${esc(x)}</i>`).join('')}</div><input id="kb-dos" value="${esc(b.dos.join(', '))}" style="margin-top:8px"></div><div class="field"><label>Don't</label><div class="chips">${b.donts.map(x=>`<i class="no">${esc(x)}</i>`).join('')}</div><input id="kb-donts" value="${esc(b.donts.join(', '))}" style="margin-top:8px"></div></div>
     <div class="f-row"><div class="field"><label>Farbwelt</label><div class="swatch">${b.colors.map(x=>`<i style="background:${x}" title="${x}"></i>`).join('')}<input id="kb-colors" value="${esc(b.colors.join(', '))}" style="height:28px;padding:0 10px;border-radius:8px;font-size:12px"></div></div><div class="field"><label>Stamm-Hashtags</label><input id="kb-tags" value="${esc(b.tags)}"></div></div>
@@ -2323,7 +2325,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-29-3';
+const APP_V='2026-12-29-4';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
