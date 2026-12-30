@@ -98,19 +98,23 @@ async function npSpeichern(weiter){if(bmBusy)return;const err=$('#np-err');err.t
   S.posts.push(p);save();updateBell();
   planClient=profClient=c.id;kpTab='plan';planMonth=date.slice(0,7);if(!PLAN_MONTHS.some(m=>m.ym===planMonth))planMonth=PLAN_MONTHS[0].ym;
   npLeer(!weiter);if(!weiter)close();location.hash='kunde';if(location.hash==='#kunde')route();
-  toast(status==='freigabe'?`„${t}“ angelegt und an ${c.name} zur Freigabe geschickt`:`„${t}“ angelegt${status==='intern'?' – noch nicht beim Kunden sichtbar':''}`);
+  if(status==='freigabe')fgGesendet(c,`„${t}“ angelegt und an ${c.name} zur Freigabe geschickt`);else toast(`„${t}“ angelegt${status==='intern'?' – noch nicht beim Kunden sichtbar':''}`);
   if(weiter){$('#m-post').classList.add('open');$('#scrim').classList.add('open');$('#m-post .box').scrollTop=0;$('#np-date').focus()}}
 
 // ---------- Im geöffneten Beitrag ----------
 function bmGalerie(p,edit,neu){const L=p.creative||[];return `<div class="bm-g">${L.map((x,k)=>{const v=bmVid(p,x),u=esc(mUrl(p.client,x));return `<div class="bm-i gross">${v?`<video src="${esc(mUrl(p.client,v))}" poster="${u}" controls playsinline preload="none"></video>`:`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt=""></a>`}${neu&&neu.includes(x)?'<span class="bm-n">neu, noch nicht freigegeben</span>':''}${edit?`<button type="button" class="bm-x" data-bmx="${k}" aria-label="entfernen">×</button>${L.length>1?`<div class="bm-p"><button type="button" data-bml="${k}" ${k?'':'disabled'} aria-label="nach vorne">‹</button><button type="button" data-bmr="${k}" ${k<L.length-1?'':'disabled'} aria-label="nach hinten">›</button></div>`:''}`:''}</div>`}).join('')}</div>`}
 // Videos, deren Titelbild weg ist, nicht mehr mitführen
 function bmSauber(p){if(!p.vids)return;const v={};(p.creative||[]).forEach(x=>{if(p.vids[x])v[x]=p.vids[x]});if(Object.keys(v).length)p.vids=v;else delete p.vids}
+// Nach einer Korrektur ersetzt der erste Upload das bemängelte Bild (die alte Fassung liegt in p.versionen). Sonst ginge das alte Bild mit an den Kunden.
+// Ergebnis: Stellen, die ersetzt werden, oder null = anhängen
+function bmKorrStellen(p,n){const L=p.creative||[],V=p.versionen||[],a=V.length&&V[V.length-1].creative||[];if(!L.length||!(p.korrektur||p.gr&&p.gr.st==='korr')||L.join()!==a.join())return null;
+  if(n===L.length)return L.map((_,k)=>k);const m=[...new Set((p.pins||[]).filter(x=>x.k!=null&&x.k<L.length).map(x=>x.k))].sort((x,y)=>x-y);return m.length===n?m:null}
 function bmBinden(p,wieder){const neu=()=>{bmSauber(p);p.creativeAt=TODAY;if(!wieder&&cur===p&&$('#dr-cap')&&!$('#dr-cap').readOnly){p.caption=$('#dr-cap').value;p.hashtags=$('#dr-tags').value;if($('#dr-date').value)p.date=$('#dr-date').value;p.headline=$('#dr-h1').value.trim();p.subline=$('#dr-subl').value.trim()}save();rAll();if(wieder)wieder();else if(cur===p)openPost(p.id)};
   const tausch=(a,b)=>{const L=p.creative.slice();L.splice(b,0,L.splice(a,1)[0]);p.creative=L;neu()};
   $$('#dr-body [data-bmx]').forEach(b=>b.onclick=()=>{if(!confirm(wieder?'Aus der Kampagne entfernen?':'Aus dem Beitrag entfernen?'))return;p.creative=p.creative.filter((_,k)=>k!==+b.dataset.bmx);neu()});
   $$('#dr-body [data-bml]').forEach(b=>b.onclick=()=>tausch(+b.dataset.bml,+b.dataset.bml-1));$$('#dr-body [data-bmr]').forEach(b=>b.onclick=()=>tausch(+b.dataset.bmr,+b.dataset.bmr+1));
   const u=$('#cr-up');if(u)u.onchange=async()=>{const fs=[...u.files];u.value='';if(bmBusy||!fs.length)return;const lab=$('#cr-lab'),it=await bmVorbereiten(fs);if(!it.length)return;
-    try{const r=await bmHoch(p.client,p.id,it,s=>{if(lab&&lab.isConnected)lab.textContent=s});p.creative=(p.creative||[]).concat(r.creative);p.vids={...(p.vids||{}),...r.vids};neu();toast('Hochgeladen')}
+    try{const r=await bmHoch(p.client,p.id,it,s=>{if(lab&&lab.isConnected)lab.textContent=s});const alt=p.creative||[],wo=bmKorrStellen(p,r.creative.length);p.creative=wo?alt.map((x,k)=>wo.includes(k)?r.creative[wo.indexOf(k)]:x):alt.concat(r.creative);p.vids={...(p.vids||{}),...r.vids};neu();toast(wo?wo.length===1&&alt.length>1?`Bild ${wo[0]+1} ist ersetzt`:'Neue Version ist da, die alte ist ersetzt':'Hochgeladen')}
     catch(e){toast('Hochladen hat nicht geklappt: '+e.message,7000);if(lab&&lab.isConnected)lab.textContent=BM_LAB}finally{it.forEach(i=>URL.revokeObjectURL(i.url))}};
   const d=$('#act-del');if(d)d.onclick=()=>{if(!confirm(`„${p.title}“ wirklich löschen?`+(['freigabe','aenderung','freigegeben','geplant'].includes(p.status)?' Der Beitrag verschwindet auch beim Kunden.':'')))return;S.posts=S.posts.filter(x=>x!==p);save();close();rAll();updateBell();toast('Beitrag gelöscht')}}
 // Dateien aus dem Monats-Material als fertige Bilder übernehmen: Bilder direkt, Videos bekommen ein Titelbild. Nur p.creative/p.vids sieht der Kunde.

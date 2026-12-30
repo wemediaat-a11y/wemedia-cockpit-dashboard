@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=49">
+<link rel="stylesheet" href="projekte.css?v=50">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -729,21 +729,21 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Weiter zur Vorschau</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=49"></script>
-<script src="protokoll.js?v=49"></script>
-<script src="wissen.js?v=49"></script>
-<script src="skript.js?v=49"></script>
-<script src="meta.js?v=49"></script>
-<script src="beitrag.js?v=49"></script>
-<script src="briefing.js?v=49"></script>
-<script src="performance.js?v=49"></script>
-<script src="grafik.js?v=49"></script>
-<script src="heute.js?v=49"></script>
-<script src="bericht.js?v=49"></script>
-<script src="angebot.js?v=49"></script>
-<script src="prozess.js?v=49"></script>
-<script src="bereiche.js?v=49"></script>
-<script src="projekte.js?v=49"></script>
+<script src="iso.js?v=50"></script>
+<script src="protokoll.js?v=50"></script>
+<script src="wissen.js?v=50"></script>
+<script src="skript.js?v=50"></script>
+<script src="meta.js?v=50"></script>
+<script src="beitrag.js?v=50"></script>
+<script src="briefing.js?v=50"></script>
+<script src="performance.js?v=50"></script>
+<script src="grafik.js?v=50"></script>
+<script src="heute.js?v=50"></script>
+<script src="bericht.js?v=50"></script>
+<script src="angebot.js?v=50"></script>
+<script src="prozess.js?v=50"></script>
+<script src="bereiche.js?v=50"></script>
+<script src="projekte.js?v=50"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -800,7 +800,7 @@ function brandFor(c){const B={Fitness:{pos:'Das Studio, in dem man sich nicht ve
   'E-Commerce':{pos:'Premium-Produkte, ehrlich erklärt – Qualität, die man sieht.',tone:'Modern, klar, selbstbewusst. Du-Form. Benefit vor Feature.',aud:'DACH, 25–45, kaufbereit, Interessen laut Shop-Daten',dos:['Produkt freigestellt + Lifestyle','UGC & Reviews','Inhaltsstoffe/Material erklären','Klare CTAs'],donts:['Überladene Grafiken','Fake-Rabatte','Stock-Models','Zu viele Hashtags'],colors:['#2b2b2b','#f1e6dc','#9a6b4f'],tags:'#shop #premium #newin'},
   Handwerk:{pos:'Meisterbetrieb aus der Region – verlässlich seit Generationen.',tone:'Sachlich, freundlich, stolz aufs Handwerk. Sie-Form bei Kunden, Du bei Lehrlingen.',aud:'Hausbesitzer:innen 35–65, Gewerbe, Lehrstellen-Suchende',dos:['Referenzprojekte','Team bei der Arbeit','Lehrlingsthemen','PV & Energie-Themen'],donts:['Baustellen-Chaos','Unscharfe Fotos','Preisangaben','Politik'],colors:['#00343f','#f3f3ef','#f59e0b'],tags:'#handwerk #elektro #region'}}[c.branche];
   if(LIVE&&!c.fromDeal)return {pos:'',tone:'',aud:'',dos:[],donts:[],colors:[],tags:'',learned:[],onb:Object.fromEntries(ONB.map(o=>[o[0],false]))};
-  const B2=B||{pos:'',tone:'Freundlich, klar, Du-Form.',aud:'',dos:['Echte Menschen zeigen'],donts:['Stockfotos'],colors:['#00343f','#f3f3ef','#c2ec86'],tags:''};return {...B2,dos:B2.dos.slice(),donts:B2.donts.slice(),learned:[],onb:Object.fromEntries(ONB.map((o,i)=>[o[0],c.fromDeal?o[0]==='vertrag':LIVE?false:c.id===1?true:i<(c.id%6)]))}}
+  const B2=B||{pos:'',tone:'Freundlich, klar, Du-Form.',aud:'',dos:['Echte Menschen zeigen'],donts:['Stockfotos'],colors:['#00343f','#f3f3ef','#c2ec86'],tags:''};return {...B2,dos:B2.dos.slice(),donts:B2.donts.slice(),learned:[],onb:Object.fromEntries(ONB.map((o,i)=>[o[0],c.fromDeal||LIVE?false:c.id===1?true:i<(c.id%6)]))}}
 const GRAFIK_ST=['briefing','produktion'];
 // Wer ist am Ball? Social Media ↔ Grafik beliebig oft, am Ende Kunde.
 function ballOf(p){return ({konzept:['smm','Social Media – Briefing fertigstellen'],themen:['kunde','Kunde – Themenfreigabe'],briefing:['grafik','Grafik – gestalten'],produktion:['grafik','Grafik – gestalten'],intern:['smm','Social Media – prüfen'],aenderung:['smm','Social Media – Kundenkorrektur prüfen'],freigabe:['kunde','Kunde – Freigabe']})[p.status]||['fertig','Fertig']}
@@ -900,7 +900,7 @@ function rHome(){const m=me(),A=S.access[S.role],cs=S.crmStats||{},n=s=>S.posts.
   $('#home-acts').innerHTML=(S.role==='admin'?[['social:kunden','Kunden'],['social:kalender','Kalender']]:S.role==='smm'?[['social:kunden','Kunden'],['social:kalender','Kalender']]:S.role==='grafik'?[['grafik','Meine Kunden'],['projekte','To-dos']]:S.role==='performance'?[['performance','Kampagnen'],['projekte','To-dos']]:[['crm','Pipeline'],['projekte','To-dos']]).filter(x=>A.includes(x[0].split(':')[0])).map((x,i)=>`<button class="btn ${i?'':'primary'}" data-go="${x[0]}">${x[1]} ${i?pf.replace('class="arr"','class="arr" style="background:#ffffff26"'):pf}</button>`).join('');
   rHeute();
   $('#home-ag').hidden=S.role!=='admin';if(S.role==='admin')$('#home-ag').innerHTML=kmHtml();brHomeDaten()}
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){let [v,t,ym]=g.dataset.go.split(':');if(v==='onb'||v==='kunde'||v==='plan'){if(t)profClient=planClient=+t;if(v==='plan'&&ym&&ym.length===7){planMonth=ym;planAll=false}if(v!=='onb')kpTab=v==='plan'?'plan':'profil';if(v==='plan')v='kunde';location.hash=v;if(location.hash==='#'+v)route();return}if(v==='social'&&t==='plan'){kpTab='plan';profClient=planClient;location.hash='kunde';if(location.hash==='#kunde')route();return}if(v==='social'&&t==='kampagnen'){location.hash='performance';return}location.hash=v;if(t){soTab=t;setTimeout(rSocial,0)}}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){let [v,t,ym]=g.dataset.go.split(':');if(v==='onb'||v==='kunde'||v==='plan'){if(t)profClient=planClient=+t;if(v==='onb'&&ym&&cl(+t)){const B=brand(+t).ob;if(B)B.step=+ym}if(v==='plan'&&ym&&ym.length===7){planMonth=ym;planAll=false}if(v!=='onb')kpTab=v==='plan'?'plan':'profil';if(v==='plan')v='kunde';location.hash=v;if(location.hash==='#'+v)route();return}if(v==='social'&&t==='plan'){kpTab='plan';profClient=planClient;location.hash='kunde';if(location.hash==='#kunde')route();return}if(v==='social'&&t==='kampagnen'){location.hash='performance';return}location.hash=v;if(t){soTab=t;setTimeout(rSocial,0)}}});
 function planned(cid,month=PLAN_MONTHS[0].ym){return S.posts.filter(p=>p.client==cid&&p.date.startsWith(month)&&p.status!=='konzept').length}
 
 // ---------- social ----------
@@ -1279,7 +1279,7 @@ function openReview(cid,ym){const c=cl(cid);const ps=mPosts(cid,ym).filter(p=>p.
   $('#dr-foot').innerHTML=`<button class="btn primary" id="rv-send" ${ok.length?'':'disabled'}>${ok.length} an ${esc(CONTACT[c.id]||c.contact||'Kunden')} zur Freigabe</button>${ps.some(p=>!p.reviewOk&&((p.creative||[]).length||(!p.br&&(p.media||[]).length)))?`<button class="btn" id="rv-alle">Alle mit Bild passen</button>`:''}<button class="btn ghost" id="rv-x" style="margin-left:auto">Schließen</button>`;
   $('#rv-x').onclick=close;
   if($('#rv-alle'))$('#rv-alle').onclick=()=>{ps.forEach(p=>{if((p.creative||[]).length||(!p.br&&(p.media||[]).length))p.reviewOk=true});save();openReview(cid,ym)};
-  $('#rv-send').onclick=async()=>{const b=$('#rv-send');b.disabled=true;b.textContent='Wird geschickt …';let raus=[];try{raus=await bmFuerKunde(ok)}catch(e){toast('Hat nicht geklappt: '+e.message,6000)}if(!raus.length){save();openReview(cid,ym);return}raus.forEach(p=>{p.status='freigabe';delete p.reviewOk;p.comments.push({who:me().user.name.split(' ')[0],text:'Intern geprüft ✓ – an Kunden zur Freigabe.',at:'Heute'})});save();close();rAll();updateBell();toast(`${raus.length} Creatives an ${c.name} zur Freigabe geschickt`)};
+  $('#rv-send').onclick=async()=>{const b=$('#rv-send');b.disabled=true;b.textContent='Wird geschickt …';let raus=[];try{raus=await bmFuerKunde(ok)}catch(e){toast('Hat nicht geklappt: '+e.message,6000)}if(!raus.length){save();openReview(cid,ym);return}raus.forEach(p=>{p.status='freigabe';delete p.reviewOk;p.comments.push({who:me().user.name.split(' ')[0],text:'Intern geprüft ✓ – an Kunden zur Freigabe.',at:'Heute'})});save();close();rAll();updateBell();fgGesendet(c,`${raus.length} Creatives an ${c.name} zur Freigabe geschickt`)};
   $$('#dr-body [data-rva]').forEach(b=>b.onclick=()=>{const el=b.closest('[data-rv]'),p=post(+el.dataset.rv);
     if(b.dataset.rva==='bild'){$('#drawer').classList.remove('open');bildAuf(p,'post');return}if(b.dataset.rva==='ok')p.reviewOk=true;if(b.dataset.rva==='undo')delete p.reviewOk;
     if(b.dataset.rva==='fix'){const t=el.querySelector('[data-rvt]').value.trim();if(!t){el.querySelector('[data-rvt]').focus();toast('Bitte kurz schreiben, was geändert werden soll');return}
@@ -1376,8 +1376,8 @@ function rPortal(){const c=cl(myClient()||planClient)||allClients()[0],cid=c?c.i
 
 // ---------- CRM → Kunde (Onboarding-Automatik) ----------
 window.addEventListener('message',e=>{const m=e.data;if(!m||typeof m.type!=='string'||![CRM_URL,location.origin].includes(e.origin))return;if(m.type==='wemedia.crm.stats'){S.crmStats=m.stats;save();if((location.hash.replace('#','')||'home')==='home'&&S.role)rHome();return}if(!m.type.startsWith('wemedia.deal.'))return;
-  if(m.type==='wemedia.deal.proposal'){S.tasks=S.tasks||[];if(!S.tasks.find(t=>t.kind==='offer'&&t.dealId===m.deal.id&&!t.done))S.tasks.unshift({id:Date.now(),kind:'offer',dealId:m.deal.id,title:`Angebot offen · ${m.deal.company} – Closer wählt Paket`,sub:`CRM · „${m.deal.title}“ · ${eur(m.deal.value)}${m.deal.need?` · Budget ${eur(m.deal.need.budget)}/Monat · ${m.deal.need.goal}`:''}`,for:'admin',done:false,at:TODAY});save();if(S.role==='admin'){toast(`✦ ${m.deal.company} ist auf „Angebot“ – der Closer wählt das Paket, du wirst informiert, sobald das Angebot raus ist`,7000)}updateBell();return}
-  if(m.type==='wemedia.deal.offer'){S.tasks=(S.tasks||[]).map(t=>t.kind==='offer'&&t.dealId===m.deal.id?{...t,done:true,doneAt:TODAY,doneText:`✓ Angebot an Kunden verschickt · ${m.deal.company}${m.deal.pkgName?' · '+m.deal.pkgName:''} · ${eur(m.deal.total)}`}:t);save();updateBell();if(S.role==='admin')toast(`✓ Angebot an Kunden verschickt · ${m.deal.company}`,5000);return}
+  if(m.type==='wemedia.deal.proposal'){S.tasks=S.tasks||[];if(!S.tasks.find(t=>t.kind==='offer'&&t.dealId===m.deal.id&&!t.done))S.tasks.unshift({id:Date.now(),kind:'offer',dealId:m.deal.id,title:`Angebot offen · ${m.deal.company} – Closer wählt Paket`,sub:`CRM · „${m.deal.title}“ · ${eur(m.deal.value)}${m.deal.need?` · Budget ${eur(m.deal.need.budget)}/Monat · ${m.deal.need.goal}`:''}`,for:'admin',done:false,at:TODAY});save();if(S.role==='admin'&&location.hash!=='#crm'){toast(`✦ ${m.deal.company} ist auf „Angebot“ – der Closer wählt das Paket, du wirst informiert, sobald das Angebot raus ist`,7000)}updateBell();return}
+  if(m.type==='wemedia.deal.offer'){S.tasks=(S.tasks||[]).map(t=>t.kind==='offer'&&t.dealId===m.deal.id?{...t,done:true,doneAt:TODAY,doneText:`✓ Angebot an Kunden verschickt · ${m.deal.company}${m.deal.pkgName?' · '+m.deal.pkgName:''} · ${eur(m.deal.total)}`}:t);save();updateBell();if(S.role==='admin'&&location.hash!=='#crm')toast(`✓ Angebot an Kunden verschickt · ${m.deal.company}`,5000);return}
   onboardFromDeal(m)});
 const openTasks=()=>(S.tasks||[]).filter(t=>!t.done&&(t.for===S.role||S.role==='admin'));
 function updateBell(){if(S.role){renderNav();syncNav()}const d=$('#notif-n');if(!d)return;const n=htGlocke().length;d.textContent=n;d.hidden=!n}
@@ -1391,8 +1391,7 @@ function onboardFromDeal(m){const d=m.deal;let c=allClients().find(x=>x.name.toL
     const fp=BRIEF_AUTO&&c.soll>0?S.posts.filter(p=>p.client===c.id)[0]:null;if(fp)addSugg({key:'briefing:'+fp.id,kind:'briefing',agent:'Content-Agent',client:c.id,ref:fp.id,title:'Briefing für „'+fp.title+'“',text:briefingFor(fp,''),why:'Erster Beitrag des neuen Kunden – aus Markenprofil-Entwurf und Call-Notizen.'});
     S.camps.push({id:Date.now()+99,client:c.id,name:'Startkampagne · '+(d.title||'Leads'),goal:'Leads',pf:'Meta',start:DEF_START,end:DEF_END,budget:b.proposal.budget,aud:'',cre:[topics[3][0]],status:'entwurf',comments:[{who:'Agent',text:`${b.proposal.budget?`Budget ${eur(b.proposal.budget)} laut Angebot.`:'Budget fehlt noch, bitte eintragen.'} Startet erst nach Freigabe durch ${d.contact||'den Kunden'}.`,at:'Heute'}]});
     if(d.email&&!S.users.find(u=>u.email===d.email))S.users.push({id:(d.contact||d.company).split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(),name:d.contact||d.company,email:d.email,role:'kunde',client:c.id,invited:false});}
-  else if(m.type==='wemedia.deal.handoff'){brand(c.id).onb.vertrag=true}
-  save();if(S.role&&S.access[S.role].includes('social')){rAll();toast(existed?`${c.name}: Übergabe aus CRM bestätigt`:`✦ Neuer Kunde aus CRM: ${c.name} – Profil, Markenprofil-Vorschlag, 4 Konzepte und Startkampagne angelegt · antippen zum Öffnen`,7000);const t=$('#toast');t.style.cursor='pointer';t.onclick=()=>{profClient=planClient=c.id;kpTab='profil';location.hash='kunde';if(location.hash==='#kunde')route()}}}
+  save();if(S.role&&S.access[S.role].includes('social')){rAll();if(location.hash==='#crm')return;/* dort meldet es das CRM */toast(existed?`${c.name}: Übergabe aus CRM bestätigt`:`✦ Neuer Kunde aus CRM: ${c.name} – Profil, Markenprofil-Vorschlag, 4 Konzepte und Startkampagne angelegt · antippen zum Öffnen`,7000);const t=$('#toast');t.style.cursor='pointer';t.onclick=()=>{profClient=planClient=c.id;kpTab='profil';location.hash='kunde';if(location.hash==='#kunde')route()}}}
 const onbOpen=()=>allClients().filter(c=>{const b=S.brands[c.id];return c.fromDeal&&!(b&&b.ob&&b.ob.doneAt)});
 // ---------- Onboarding als eigener Bereich ----------
 // Neue Kunden vom Vertrieb stehen hier, bis das Onboarding abgeschlossen ist – erst dann erscheinen sie in Social Media.
@@ -1433,6 +1432,8 @@ function addFiles(c,b,kind,files,after){if(!files.length)return;if(LIVE)return a
 
 // ---------- Kunden-Onboarding-Formular + Mail ----------
 const onbLink=c=>{const t=LIVE?((S.brands[c.id]||{}).onbForm||{}).token:c.id;return location.origin+location.pathname+'?onboarding='+(t||'…')};
+// Der Kunden-Fragebogen läuft ohne Anmeldung. Die übrigen Skripte sind dort gesperrt, deshalb darf nichts aus ihnen gestartet werden.
+const FRAGEBOGEN=LIVE&&new URLSearchParams(location.search).has('onboarding');
 const onbFormId=()=>{const q=new URLSearchParams(location.search).get('onboarding');return q?q:location.hash.startsWith('#onboarding/')?location.hash.split('/')[1]:null};
 function onbMailDefault(c,b){const to=(c.firma&&c.firma.email)||(S.users.find(u=>u.client===c.id)||{}).email||'';const first=(c.contact||'').split(' ')[0];
   return {to,subject:`Willkommen bei WEMEDIA – euer Onboarding für ${c.name}`,body:`Hallo ${first||'zusammen'},
@@ -1476,7 +1477,7 @@ function openOnbForm(){if(LIVE)return openOnbFormLive(String(onbFormId()));const
   if(b.onbForm&&b.onbForm.doneAt){$('#of-form').hidden=true;$('#of-done').hidden=false;return}
   $('#of-form').hidden=false;$('#of-done').hidden=true;
   // Vorbefüllung aus Markenprofil-Vorschlag
-  const v=(id,val)=>{const el=$('#'+id);if(el&&!el.value)el.value=val||''};v('of-pos',b.proposal?'':b.pos);v('of-aud',b.aud);v('of-colors',(b.colors||[]).join(', '));v('of-tags',b.tags);v('of-goal',c.goal);v('of-approver',[c.contact,(c.firma||{}).email].filter(Boolean).join(', '));
+  const v=(id,val)=>{const el=$('#'+id);if(el&&!el.value)el.value=val||''};v('of-pos',b.proposal?'':b.pos);if(!b.proposal){v('of-aud',b.aud);v('of-colors',(b.colors||[]).join(', '));v('of-tags',b.tags)}v('of-goal',c.goal);v('of-approver',[c.contact,(c.firma||{}).email].filter(Boolean).join(', '));
   $('#of-tonechips').innerHTML=TONES.map(t=>`<button type="button" class="${ofTones.includes(t)?'on':''}" data-tone="${t}">${t}</button>`).join('');$$('#of-tonechips button').forEach(x=>x.onclick=()=>{const t=x.dataset.tone;ofTones=ofTones.includes(t)?ofTones.filter(y=>y!==t):[...ofTones,t];x.classList.toggle('on')});
   rOfFiles(c,b);
   const prog=()=>{const ids=['of-pos','of-aud','of-dos','of-goal','of-approver'];const n=ids.filter(i=>$('#'+i).value.trim()).length+(ofTones.length||$('#of-tone').value?1:0)+((b.files||[]).length?1:0)+($('#of-donts').value||$('#of-colors').value?1:0);$('#of-bar').style.width=Math.round(n/8*100)+'%'};$('#of-form').oninput=prog;prog();
@@ -1676,7 +1677,7 @@ let obShowMiss=false;
 // --- step bodies ---
 function obBody(c,b,sid,miss){const d=obData(c,b),sc=scopeOf(c);
   if(sid==='uebergabe'){const f=c.firma||{};const note=(b.proposal&&b.proposal.note)||(c.fromDeal&&c.fromDeal.summary)||'';
-    return `<div class="ob-card"><h3>Aus dem CRM</h3><div class="sub">${c.fromDeal?`Deal „${esc(c.fromDeal.title)}“ · gewonnen ${dDE(c.fromDeal.wonAt)} · Closer ${esc(c.fromDeal.owner||'—')}`:'Kunde wurde manuell angelegt – kein Deal im CRM.'}</div>
+    return `<div class="ob-card"><h3>Aus dem CRM</h3><div class="sub">${c.fromDeal?`Deal „${esc(c.fromDeal.title)}“ · gewonnen ${dDE(c.fromDeal.wonAt)} · verkauft von ${esc(((S.users||[]).find(u=>u.id===c.fromDeal.owner)||{}).name||c.fromDeal.owner||'—')}`:'Kunde wurde manuell angelegt – kein Deal im CRM.'}</div>
       <div class="kv-light"><span>Firma</span><b>${esc(f.legal||c.name)}${f.uid?' · '+esc(f.uid):''}</b><span>Adresse</span><b>${esc([[f.street,f.nr].filter(Boolean).join(' '),[f.zip,f.city].filter(Boolean).join(' ')].filter(Boolean).join(', ')||'—')}</b>${f.web?`<span>Website</span><b>${esc(f.web)}</b>`:''}<span>Paket</span><b>${sc?esc(sc.pkg.name)+` · ${sc.posts||0} Beiträge${sc.stories?' + '+sc.stories+' Stories':''} · ${sc.creatives} Creatives/Monat · ${sc.shoots||0} Drehtage`:'<span style="color:var(--warn)">kein Paket hinterlegt</span>'}</b><span>Ad-Spend</span><b>${b.adBudget?eur(b.adBudget)+' / Monat':'noch offen'}</b></div>
       ${note?`<div class="ob-q"><span class="ql">Notizen aus dem Verkaufsgespräch</span><div class="hint" style="white-space:pre-wrap;color:var(--ink);background:#fff;border-radius:14px;padding:10px 14px;margin:6px 0 0">${esc(note)}</div></div>`:''}</div>
       <div class="ob-card"><h3>Kontakt & Kanäle</h3><div class="sub">Was fehlt, ergänzt du direkt hier – es landet im Kundenprofil.</div>
@@ -1708,7 +1709,7 @@ function obBody(c,b,sid,miss){const d=obData(c,b),sc=scopeOf(c);
       ${obQ(miss,'b.colors','Markenfarben','Hex-Codes, durch Komma getrennt. Die erste ist die Hauptfarbe.',`<div style="display:flex;gap:8px;align-items:center"><div class="swatch" id="ob-sw" style="flex:none">${(b.colors||[]).map(x=>`<i style="background:${esc(x)}"></i>`).join('')}</div>${obIn('b.colors',(b.colors||[]).join(', '),'#111111, #cefb56, #f3f3ef')}</div>${ciRowHtml(c,b)}`)}
       <div class="ob-2">${obQ(miss,'d.font','Hausschrift (Headlines)','Name der Schrift, z. B. „Montserrat“.',obIn('d.font',d.font,'z. B. Montserrat'),false)}${obQ(miss,'d.font2','Fließtext-Schrift','Leer lassen, wenn dieselbe.',obIn('d.font2',d.font2,'optional'),false)}</div></div>`}
   if(sid==='positionierung'){const prop=b.proposal?`<div class="ob-ok" style="background:var(--lav);color:var(--lav-ink);font-weight:400;margin-bottom:12px"><b>Vorschlag vom Agent:</b> Die Felder sind aus Branche und Call-Notizen vorbefüllt. Bitte mit dem Kunden prüfen und anpassen.</div>`:'';
-    const pf=b.prefill;const webv=(b.web||'').split(/\s+/)[0]||'';
+    const pf=b.prefill;const webv=(b.web||(c.firma&&c.firma.web)||'').split(/\s+/)[0]||'';
     return `<div class="ob-card ob-prefill"><h3>✦ Vom Agent vorausfüllen</h3><div class="sub">Website eintragen – der Agent liest Startseite, „Über uns“, Angebote & Co. und füllt alle leeren Felder unten vor. Du korrigierst nur noch.</div>
       <div class="pf-row"><input data-obweb="${c.id}" value="${esc(webv)}" placeholder="https://www.kunde.at"><button class="btn primary" type="button" data-obprefill="${c.id}">✦ Vorausfüllen</button></div>
       ${pf?`<div class="pf-done">✓ Vorausgefüllt aus <b>${esc(pf.url.replace(/^https?:\/\//,''))}</b> (${pf.pages} Seite${pf.pages>1?'n':''} gelesen, ${dDE(pf.at)}) – bitte mit dem Kunden prüfen.${pf.skipped?`<br>${pf.skipped} Feld${pf.skipped>1?'er waren':' war'} schon ausgefüllt (z. B. Vorschlag aus dem Call) und ${pf.skipped>1?'wurden':'wurde'} nicht überschrieben. <button class="btn sm" type="button" data-obpfall="${c.id}">Auch diese mit dem Website-Vorschlag ersetzen</button>`:''}${pf.note?`<br><span>Hinweis vom Agent: ${esc(pf.note)}</span>`:''}</div>`:''}</div>
@@ -2012,9 +2013,10 @@ function openPost(id){const p=post(id);if(!p)return;cur=p;const c=cl(p.client),r
   bind('act-approve',()=>{p.status='freigegeben';p.comments.push({who:'Kunde',text:'Freigegeben ✓',at:'Heute'});save();close();rAll();toast(`„${p.title}“ freigegeben – wird eingeplant`)});
   bind('act-change',()=>{const t=$('#dr-cmt').value.trim();if(!t){$('#dr-cmt').focus();toast('Bitte kurz beschreiben, was geändert werden soll');return}p.comments.push({who:'Kunde',text:t,at:'Heute'});p.status='aenderung';learn(p.client,t,'Änderung · '+p.title);save();close();rAll();toast('Änderung angefragt – geht an Social Media zurück · Agent merkt sich das Feedback')});
   bind('act-save',async()=>{p.caption=$('#dr-cap').value;if($('#dr-h1')&&!$('#dr-h1').readOnly){p.headline=$('#dr-h1').value.trim();p.subline=$('#dr-subl').value.trim()}p.hashtags=$('#dr-tags').value;const st=$('#dr-status').value;p.date=$('#dr-date').value||p.date;if(st==='freigabe'&&p.status!=='freigabe'){let ok=[];try{ok=await bmFuerKunde([p])}catch(e){toast('Hat nicht geklappt: '+e.message,6000)}if(ok.length)p.status=st}else p.status=st;save();close();rAll();toast(p.status===st?'Beitrag gespeichert':'Gespeichert, aber noch nicht an den Kunden geschickt',4000)});
-  bind('act-tofg',async()=>{const b=$('#act-tofg');b.disabled=true;let ok=[];try{ok=await bmFuerKunde([p])}catch(e){toast('Hat nicht geklappt: '+e.message,6000)}if(!ok.length){save();if(cur===p)openPost(p.id);return}p.status='freigabe';save();close();rAll();toast(`An ${c.name} zur Freigabe gesendet`)});
+  bind('act-tofg',async()=>{const b=$('#act-tofg');b.disabled=true;let ok=[];try{ok=await bmFuerKunde([p])}catch(e){toast('Hat nicht geklappt: '+e.message,6000)}if(!ok.length){save();if(cur===p)openPost(p.id);return}p.status='freigabe';save();close();rAll();fgGesendet(c,`An ${c.name} zur Freigabe gesendet`)});
   bind('act-back',()=>{const to=p.korrektur||p.reviewOk!==undefined?'intern':'konzept';p.status=to;p.comments.push({who:me().user.name,text:'Von '+teamName('grafik','Grafik')+' zurückgeholt.',at:'Heute'});save();close();rAll();updateBell();toast('Zurückgeholt – liegt wieder bei '+teamName('smm','Social Media'))});
-  bind('act-togr',()=>{const t=$('#dr-cmt').value.trim();const first=p.status==='konzept';if(!confirm(first?`„${p.title}“ an ${teamName('grafik','Grafik')} übergeben?`:`Korrektur an ${teamName('grafik','Grafik')} schicken?`))return;if(!first&&!t){$('#dr-cmt').focus();toast('Bitte kurz unten in den Kommentar schreiben, was Artur ändern soll');return}p.caption=$('#dr-cap').value;if($('#dr-h1')&&!$('#dr-h1').readOnly){p.headline=$('#dr-h1').value.trim();p.subline=$('#dr-subl').value.trim()}p.hashtags=$('#dr-tags').value;p.status=first?'briefing':'produktion';if(t){p.comments.push({who:me().user.name,text:(first?'':'Korrektur: ')+t,at:'Heute'});if(!first){p.korrektur=t;if((p.creative||[]).length)grFassung(p);delete p.abgabe}}p.comments.push({who:me().user.name,text:first?'Briefing final – an '+teamName('grafik','Grafik')+' übergeben.':'Zurück an '+teamName('grafik','Grafik')+'.',at:'Heute'});delete p.reviewOk;save();close();rAll();updateBell();toast(first?'An '+teamName('grafik','Grafik')+' übergeben – liegt jetzt in der Produktions-Queue':'Korrektur an '+teamName('grafik','Grafik')+' geschickt')});
+  bind('act-togr',()=>{const first=p.status==='konzept',kd=p.status==='aenderung'?((p.comments||[]).filter(x=>x.kunde||x.who==='Kunde').slice(-1)[0]||{}).text:'';// ohne eigenen Text geht der Wunsch des Kunden mit
+    const t=$('#dr-cmt').value.trim()||(kd?'Wunsch vom Kunden: '+kd:'');if(!first&&!t){$('#dr-cmt').focus();toast(`Bitte kurz unten in den Kommentar schreiben, was ${teamName('grafik','die Grafik')} ändern soll`);return}if(!confirm(first?`„${p.title}“ an ${teamName('grafik','Grafik')} übergeben?`:`Korrektur an ${teamName('grafik','Grafik')} schicken?\n\n${t}`))return;p.caption=$('#dr-cap').value;if($('#dr-h1')&&!$('#dr-h1').readOnly){p.headline=$('#dr-h1').value.trim();p.subline=$('#dr-subl').value.trim()}p.hashtags=$('#dr-tags').value;p.status=first?'briefing':'produktion';if(t){p.comments.push({who:me().user.name,text:(first?'':'Korrektur: ')+t,at:'Heute'});if(!first){p.korrektur=t;if((p.creative||[]).length)grFassung(p);delete p.abgabe}}p.comments.push({who:me().user.name,text:first?'Briefing final – an '+teamName('grafik','Grafik')+' übergeben.':'Zurück an '+teamName('grafik','Grafik')+'.',at:'Heute'});delete p.reviewOk;save();close();rAll();updateBell();toast(first?'An '+teamName('grafik','Grafik')+' übergeben – liegt jetzt in der Produktions-Queue':'Korrektur an '+teamName('grafik','Grafik')+' geschickt')});
   bind('act-plan',()=>{p.status='geplant';save();close();rAll();toast('Eingeplant · Veröffentlichung '+dDE(p.date))});
   bind('gr-bild',()=>{$('#drawer').classList.remove('open');bildAuf(p,'post')});
   bind('act-done',async()=>{if($('#dr-cap')&&!$('#dr-cap').readOnly){p.caption=$('#dr-cap').value;p.hashtags=$('#dr-tags').value}if(!(p.creative||[]).length&&(p.figma||($('#cr-link')&&$('#cr-link').value.trim())))await crFetch(true);save();grAbgabe(p,'post')});
@@ -2078,10 +2080,10 @@ document.addEventListener('click',e=>{const p=e.target.closest('[data-post]');if
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 // modals
 $$('[data-open]').forEach(b=>b.onclick=()=>{const k=b.dataset.open;if(k==='post'){const pc=location.hash.startsWith('#kunde')?profClient:planClient;$('#np-client').innerHTML=allClients().map(c=>`<option value="${c.id}" ${c.id===pc?'selected':''}>${esc(c.name)}</option>`).join('');npOffen()}if(k==='camp'){const pc=location.hash.startsWith('#kunde')?profClient:planClient;$('#nc-client').innerHTML=allClients().map(c=>`<option value="${c.id}" ${c.id===pc?'selected':''}>${esc(c.name)}</option>`).join('')}if(k==='user'){$('#nu-role').innerHTML=Object.entries(ROLES).map(([k,r])=>`<option value="${k}">${r.name}</option>`).join('')}$('#m-'+k).classList.add('open');$('#scrim').classList.add('open')});
-npInit();
-bfInit();
-pfInit();
-ncInit();
+if(!FRAGEBOGEN)npInit();
+if(!FRAGEBOGEN)bfInit();
+if(!FRAGEBOGEN)pfInit();
+if(!FRAGEBOGEN)ncInit();
 $$('[data-close]').forEach(b=>b.onclick=close);
 $('#nu-save').onclick=async()=>{const n=$('#nu-name').value.trim(),em=$('#nu-email').value.trim().toLowerCase();if(!n){$('#nu-name').focus();return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$('#nu-email').focus();toast('Bitte eine gültige E-Mail eingeben');return}if(S.users.some(u=>(u.email||'').toLowerCase()===em)){toast('Diese E-Mail ist im Team schon vergeben');return}
   const rolle=$('#nu-role').value;S.users.push({id:n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(),name:n,email:em,role:rolle});save();close();rTeam();$('#nu-name').value=$('#nu-email').value='';toast(n+' angelegt');
@@ -2234,7 +2236,7 @@ async function openOnbFormLive(token){$('#login').hidden=true;$('#app').hidden=t
   const {data:d,error}=await sb.rpc('onboarding_form_get',{p_token:token});if(error||!d)return bad('Link ungültig oder abgelaufen');
   $('#of-client').textContent=d.client;$('#of-title').textContent=`Willkommen, ${d.client}!`;if(d.done){$('#of-form').hidden=true;$('#of-done').hidden=false;return}
   $('#of-form').hidden=false;$('#of-done').hidden=true;const v=(id,val)=>{const el=$('#'+id);if(el&&!el.value)el.value=val||''};
-  v('of-pos',d.proposal?'':d.pos);v('of-aud',d.aud);v('of-colors',(d.colors||[]).join(', '));v('of-tags',d.tags);v('of-goal',d.goal);v('of-approver',[d.contact,d.email].filter(Boolean).join(', '));
+  v('of-pos',d.proposal?'':d.pos);if(!d.proposal){v('of-aud',d.aud);v('of-colors',(d.colors||[]).join(', '));v('of-tags',d.tags)}/* Vorschläge vom Cockpit sieht der Kunde nicht */v('of-goal',d.goal);v('of-approver',[d.contact,d.email].filter(Boolean).join(', '));
   $('#of-tonechips').innerHTML=TONES.map(t=>`<button type="button" class="${ofTones.includes(t)?'on':''}" data-tone="${t}">${t}</button>`).join('');$$('#of-tonechips button').forEach(x=>x.onclick=()=>{const t=x.dataset.tone;ofTones=ofTones.includes(t)?ofTones.filter(y=>y!==t):[...ofTones,t];x.classList.toggle('on')});
   const rf=()=>{$('#of-files').innerHTML=FSLOTS.filter(s=>s[0]!=='fonts').map(([k,t,dd,acc,multi])=>{const list=ofFiles.filter(f=>f.kind===k);return `<div class="fslot ${list.length?'has':''}"><div class="fh"><b>${k==='assets'?'Fotos & weitere Dateien':t}</b><span>${k==='assets'?'Team, Standort, Produkte – gerne mehrere':dd}</span></div>${list.map(f=>`<div class="frow"><span class="fp"><span class="ext">${esc((f.name.split('.').pop()||'').toUpperCase().slice(0,4))}</span></span><div class="fn"><b>${esc(f.name)}</b><span>${fmtB(f.size)} · hochgeladen ✓</span></div></div>`).join('')}${(!list.length||multi)?`<label class="fdrop"><input type="file" accept="${acc}" ${multi?'multiple':''} data-fkind="${k}" hidden><span>+ ${list.length?(k.startsWith('logo')?'weitere Version':'weitere Datei'):'Datei'} hochladen</span></label>`:''}</div>`}).join('');
     $$('#of-files input[type=file]').forEach(inp=>inp.onchange=async()=>{for(const f of [...inp.files]){if(f.size>50*1024*1024){toast(f.name+': max. 50 MB');continue}const path=`inbox/${token}/${Date.now()}-${f.name.replace(/[^\w.\-]+/g,'_')}`;inp.closest('.fslot').querySelector('.fdrop span').textContent='Wird hochgeladen …';
@@ -2317,7 +2319,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-29-7';
+const APP_V='2026-12-30-1';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});

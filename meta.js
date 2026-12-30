@@ -43,6 +43,9 @@ let PT=null,ptAm=0;
 const ptWann=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);if(m<2)return 'gerade eben';if(m<60)return 'vor '+m+' Min.';const d=new Date(t),o={timeZone:'Europe/Vienna'},z=d.toLocaleTimeString('de-AT',{...o,hour:'2-digit',minute:'2-digit'});return d.toLocaleDateString('de-AT',o)===new Date().toLocaleDateString('de-AT',o)?'heute um '+z:d.toLocaleDateString('de-AT',{...o,day:'2-digit',month:'2-digit'})+' um '+z};
 async function ptLaden(){if(!LIVE){PT=S.portalDemo||[];return}if(PT&&Date.now()-ptAm<25e3)return;const r=await sb.rpc('portal_stand');if(!r.error){PT=r.data||[];ptAm=Date.now()}}
 const ptVon=c=>(PT||[]).find(x=>x.client_id==c.id);
+// Kunde ohne eigene Freigabe-Seite und ohne Freigabe-Link: Er erfährt sonst nicht, dass etwas auf ihn wartet
+const fgOhne=c=>!!PT&&!ptVon(c)&&!(S.fgLink||{})[c.id];
+const fgGesendet=(c,t)=>{if(!fgOhne(c)){toast(t);return}toast(t+' · Er hat noch keinen Zugang, bitte hier den Freigabe-Link schicken',9000);const x=$('#toast');x.style.cursor='pointer';x.onclick=()=>{soTab='freigaben';location.hash='social';if(location.hash==='#social')route()}};
 const ptHinweis=c=>ptVon(c)?'Kommentar … (mit „An Kunde:“ davor sieht ihn auch der Kunde)':'Kommentar …';
 async function ptZeile(c){if(S.role==='kunde')return;const box=$('#kp-sub');box.parentElement.querySelector('.pt-l')?.remove();try{await ptLaden()}catch(e){return}
   if(profClient!==c.id)return;const p=ptVon(c);box.parentElement.querySelector('.pt-l')?.remove();if(!p)return;
