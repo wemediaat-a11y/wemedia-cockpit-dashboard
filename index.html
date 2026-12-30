@@ -496,7 +496,7 @@ td.r,th.r{text-align:right}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}.ob>*{min-width:0}.ob-steps{position:static}.ob-steps ol{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.ob-steps li button{width:auto;white-space:nowrap}.ob-steps li .lb span{display:none}}
 @media(max-width:620px){.ob-head{padding:22px 20px}.ob-head h2{font-size:23px}.ob-card{padding:18px}.ob-foot{border-radius:22px;flex-wrap:wrap}.ob-foot .sv{display:none}}
 </style>
-<link rel="stylesheet" href="projekte.css?v=51">
+<link rel="stylesheet" href="projekte.css?v=52">
 <script src="supabase.js"></script>
 <!-- LOGIN / ROLLENWAHL -->
 </head>
@@ -729,21 +729,21 @@ td.r,th.r{text-align:right}
   <div class="mf"><button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="nu-save">Weiter zur Vorschau</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="iso.js?v=51"></script>
-<script src="protokoll.js?v=51"></script>
-<script src="wissen.js?v=51"></script>
-<script src="skript.js?v=51"></script>
-<script src="meta.js?v=51"></script>
-<script src="beitrag.js?v=51"></script>
-<script src="briefing.js?v=51"></script>
-<script src="performance.js?v=51"></script>
-<script src="grafik.js?v=51"></script>
-<script src="heute.js?v=51"></script>
-<script src="bericht.js?v=51"></script>
-<script src="angebot.js?v=51"></script>
-<script src="prozess.js?v=51"></script>
-<script src="bereiche.js?v=51"></script>
-<script src="projekte.js?v=51"></script>
+<script src="iso.js?v=52"></script>
+<script src="protokoll.js?v=52"></script>
+<script src="wissen.js?v=52"></script>
+<script src="skript.js?v=52"></script>
+<script src="meta.js?v=52"></script>
+<script src="beitrag.js?v=52"></script>
+<script src="briefing.js?v=52"></script>
+<script src="performance.js?v=52"></script>
+<script src="grafik.js?v=52"></script>
+<script src="heute.js?v=52"></script>
+<script src="bericht.js?v=52"></script>
+<script src="angebot.js?v=52"></script>
+<script src="prozess.js?v=52"></script>
+<script src="bereiche.js?v=52"></script>
+<script src="projekte.js?v=52"></script>
 <script>
 const NOW=new Date();const TODAY=new Date(NOW.getTime()-NOW.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const MONTHS_DE=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const DAYS_DE=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
@@ -2319,7 +2319,7 @@ window.addEventListener('storage',e=>{if(LIVE||e.key!==KEY||!e.newValue)return;t
   if(!$('#onbform').hidden||!S.role)return;updateBell();route();const f=brand(profClient)&&brand(profClient).onbForm;if(location.hash==='#onb'&&f&&f.doneAt&&!f._seen){f._seen=true;toast('✓ Der Kunde hat den Fragebogen ausgefüllt – Antworten stehen in Schritt 4, 5 und 7',5000)}});
 
 // ---------- Neue Version erkennen: offene Tabs bekommen einen Hinweis statt alter Stände ----------
-const APP_V='2026-12-30-2';
+const APP_V='2026-12-30-3';
 function vBar(){if(document.getElementById('v-bar'))return;const d=document.createElement('div');d.id='v-bar';d.innerHTML='<span>Es gibt eine neue Version vom Cockpit.</span><button class="btn primary" type="button">Jetzt neu laden</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
 async function vCheck(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V)vBar()}catch(e){}}
 setTimeout(vCheck,4000);setInterval(vCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vCheck()});
